@@ -178,7 +178,9 @@ function bindPortrait(work, image, parts, report, layers) {
   const baseLayer=layers.find(layer=>layer.base);
   const baseParts = parts.map(part => partsFirst || (part.outline && layers.some(layer => !layer.base && layer.bind === part.name))
     ? {...part, prop:null, outline:null} : part);
-  const n=parts[1].keepout ? 24 : 12, grid=[], uvs=[], weights=[], triangles=[];
+  // A uniformly bound painted torso needs just two textured triangles.
+  // Preserve the finer grid for the earlier, deformable sample.
+  const n=partsFirst ? 1 : parts[1].keepout ? 24 : 12, grid=[], uvs=[], weights=[], triangles=[];
   // Rigby lists the boundary first, followed by interior vertices.
   for(let i=0;i<=n;i++) grid.push([i,0]);
   for(let j=1;j<=n;j++) grid.push([n,j]);
@@ -188,8 +190,16 @@ function bindPortrait(work, image, parts, report, layers) {
   for(let j=1;j<n;j++) for(let i=1;i<n;i++) grid.push([i,j]);
   grid.forEach(([x,y],k)=>byCell.set(y*(n+1)+x,k));
   for(const [x,y] of grid) {
-    const p=[x/n,y/n], point=world(p), scores=partsFirst ? parts.map(part=>part.name==='body'?1:0) : influences(p,baseParts), links=[];
+    const p=[x/n,y/n], point=world(p), links=[];
     uvs.push(...p);
+    if(partsFirst){
+      // This drawing is the isolated shirt/torso. Keep its ink rigid on the
+      // chest while the hip, chest and each separate limb articulate normally.
+      const bone=indices.get('chest'), [vx,vy]=matrices[bone].inverse().apply(point);
+      weights.push([{bone,x:vx,y:vy,weight:1}]);
+      continue;
+    }
+    const scores=influences(p,baseParts);
     for(const [i,part] of parts.entries()) {
       const chain=chains[part.name];
       const dx=part.b[0]-part.a[0],dy=part.b[1]-part.a[1];
@@ -310,6 +320,12 @@ async function build(id) {
   const atlas=packLayers(layers);
   await save(workspace,work,{});
   const operations=makeActions(c,chains,image.height,work.doc.bones).flat();
+  let signature;
+  if (partsFirst) {
+    const {makeSignature} = await import('./signature_actions.mjs');
+    signature=await makeSignature(id,chains,image.height,work.doc.bones);
+    operations.push(...signature.operations);
+  }
   // Large palms, abutting weapons and folded wings leave little room for
   // rotation. Keep full motion on every clip that passes the triangle test.
   const amplitudes={};
@@ -346,7 +362,7 @@ async function build(id) {
   for (const clip of doc.animations) {
     const beats=await tool('sample_pose',{path:relative,animation:clip.name,time:clip.duration*.45});
     if (!beats.bones?.length) throw Error('Pose has no bones: '+id);
-    const intervals=Math.max(1,Math.ceil(clip.duration*24));
+    const intervals=Math.max(1,Math.ceil(clip.duration*(clip.name==='signature' ? 48 : 24)));
     const data=Buffer.alloc((intervals+1)*geometry.uv.length*2);
     for(let i=0;i<=intervals;i++) {
       pose.reset(doc); pose.apply(doc,clip,clip.duration*i/intervals,1); pose.updateWorld(doc);
@@ -364,6 +380,7 @@ async function build(id) {
   if(minRatio<=0) throw Error(id+' mesh folded during pose: '+minRatio);
   const payload={texture:c.source,source_size:[full.width,full.height],bounds:c.visible_bbox_px,
     atlas_texture:'res://assets/animal_rigs/'+id+'.png',...geometry,actions};
+  if(signature) payload.signature=signature.label;
   await fs.writeFile(path.join(runtimeFolder,id+'.png'),encodePng(atlas));
   await fs.writeFile(path.join(runtimeFolder,id+'.json'),JSON.stringify(payload)+'\n');
   await fs.rename(scratch,target);

@@ -101,7 +101,8 @@ def build(sdk: str) -> None:
         card = cards[card_id]
         raw = (rigs / f"{card_id}.json").read_bytes()
         rig = json.loads(raw)
-        if rig["texture"] != card["art_path"] or set(rig["actions"]) != set(ACTIONS):
+        expected = set(ACTIONS) | ({"signature"} if PARTS_FIRST else set())
+        if rig["texture"] != card["art_path"] or set(rig["actions"]) != expected:
             raise ValueError(f"Incomplete runtime binding for {card_id}")
         art = (ROOT / rig["texture"].removeprefix("res://")).read_bytes()
         if digest(art) != supplied[card_id]["source_sha256"]:
@@ -146,6 +147,7 @@ def build(sdk: str) -> None:
         animals.append(dict(id=card_id, name=card["name"], rig_sha256=digest(raw),
                             source_sha256=digest(art), uv=rig["uv"], indices=rig["indices"],
                             actions=rig["actions"], draw_size=[w, h], skeleton=skeleton, view_bounds=view_bounds,
+                            signature=rig.get("signature"),
                             fully_redrawn=PARTS_FIRST or bool(painted),
                             original_png=base64.b64encode(art).decode()))
     if len(animals) != 10 or list(inspected) != list(IDS):
@@ -174,7 +176,10 @@ def build(sdk: str) -> None:
     payload = {"atlas": png_uri(atlases[0]), "extra_atlases": [png_uri(a) for a in atlases[1:]], "animals": animals}
     template = (HERE / "parts_sample.template.html").read_text(encoding="utf-8")
     if PARTS_FIRST:
-        template = template.replace("动物拆件样板","动物部件原画").replace(
+        template = template.replace("动物拆件样板","动物招牌动作").replace(
+            '<button data-action="celebrate" aria-pressed="true">','<button data-action="signature" aria-pressed="true">招牌技</button><button data-action="celebrate" aria-pressed="false">').replace(
+            '<span id="hint">','<label><input id="show-trails" type="checkbox" checked> 动作轨迹</label><span id="hint">').replace(
+            '<span class="count">','<a class="reel" href="signature-reel.mp4">播放十招合辑</a><span class="count">').replace(
             '<a id="source-rig">', '<a id="painted-sheet" target="_blank" rel="noopener">打开完整部件原画</a><a id="source-rig">').replace(
             '$("#source-rig").href=', '$("#painted-sheet").href="sheets/"+animal.id+".png"; $("#source-rig").href=')
     paw = base64.b64encode((ROOT / "assets/ui/approved/paw.svg").read_bytes()).decode()

@@ -6,6 +6,7 @@
       "name": "backpack",
       "cell": 7,
       "bind": "body",
+      "axis": [0.682,0.363,0.84,0.55],
       "rect": [
         0.6,
         0.271,

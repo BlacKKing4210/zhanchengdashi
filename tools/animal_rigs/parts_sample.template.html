@@ -68,6 +68,14 @@ body[data-display="art"] .legend{display:none}
 @media(max-width:780px){#board{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:580px){#board{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}.thumbs{grid-template-columns:repeat(3,minmax(0,1fr));margin:0 4px;gap:3px}.stage{height:99px}.count{white-space:normal;text-align:right}}
 </style>
+<style>
+.reel{margin-left:auto;font-weight:700;color:#265b40}.reel+.count{margin-left:12px}
+.technique{display:block;color:#665535;font-weight:700;text-align:center;font-size:14px;margin:0 4px 6px}
+.stage{background:none}
+#cue-buttons{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:9px 0}
+#cue-buttons button{border:1px solid var(--rule);padding:3px 10px}
+@media(max-width:580px){.reel{font-size:13px}.reel+.count{display:none}.actions{flex-wrap:wrap}.actions button{padding-inline:6px;white-space:nowrap}.actions [data-action="signature"]{min-width:64px}.technique{font-size:12px}}
+</style>
 <header class="mast"><img class="mark" src="__PAW__" alt=""><div><p class="brand">丛林法则</p><h1>动物拆件样板</h1></div><span class="count"><b>10</b> 只动物</span></header>
 <div class="rail"><div class="controls">
 <div class="actions" role="group" aria-label="全部角色的动作">
@@ -119,7 +127,11 @@ function prepare() {
       button.type="button";button.setAttribute("aria-label","放大"+animal.name+"的"+label);button.title=label+" · "+part.artwork;
       img.src=part.thumb;img.alt="";button.append(img,document.createTextNode(label));button.onclick=()=>inspect(animal,i);thumbs.append(button);
     }
-    card.append(stage, name);entry.append(card,thumbs);board.append(entry);animal.stage=stage;
+    card.append(stage, name);
+    if(animal.signature){
+      const technique=document.createElement("span");technique.className="technique";technique.textContent=animal.signature.name;card.append(technique);
+    }
+    entry.append(card,thumbs);board.append(entry);animal.stage=stage;
     animal.indices = Uint16Array.from(animal.indices);
     animal.uv = Float32Array.from(animal.uv);
   }
@@ -200,12 +212,30 @@ function setPart(i) {
   $("#part-info").textContent=p ? partLabel(p.name)+" · "+p.artwork+" · "+p.bones.length+" 根关联骨骼" : (focusAnimal.fully_redrawn?"全身由独立重绘的闭合部件组合。":"组合显示全部图层");
   $("#part-list").querySelectorAll("button").forEach((button,k)=>button.setAttribute("aria-pressed",String(k===i+1)));
   const zoom=$("#part-zoom");zoom.hidden=i<0;zoom.textContent=zoomPart?"切换到全身比例":"局部放大";
-  layoutDirty=true;setBone(-1);
+  layoutDirty=true;setBone(-1);refreshCues();
+}
+function refreshCues(){
+  let controls=$("#cue-buttons");
+  if(focusAnimal){
+    $("#spec-title").textContent=action==="signature" && focusAnimal.signature
+      ? focusAnimal.name+" · "+focusAnimal.signature.name : focusAnimal.name;
+  }
+  const visible=focusAnimal?.signature && action==="signature" && selectedPart<0 && !spread;
+  if(!controls && !visible)return;
+  if(!controls){controls=document.createElement("div");controls.id="cue-buttons";$("#closeup").after(controls);}
+  controls.hidden=!visible;controls.replaceChildren();
+  if(!visible)return;
+  for(const cue of focusAnimal.signature.cues){
+    const button=document.createElement("button");button.type="button";button.textContent=cue.text;
+    button.onclick=()=>{playing=false;seconds=cue.t*focusAnimal.actions.signature.duration;pictureDirty=true;updateControls();};
+    controls.append(button);
+  }
 }
 function updateArrangement(){
   $("#spread").hidden=!spread;$("#closeup").hidden=spread;
   $("#exploded").setAttribute("aria-pressed",String(spread));$("#combined").setAttribute("aria-pressed",String(!spread));
   layoutDirty=true;pictureDirty=true;
+  refreshCues();
 }
 $("#combined").onclick=()=>setPart(-1);
 $("#exploded").onclick=()=>{
@@ -281,8 +311,65 @@ $("#closeup").onclick=e=>{
   }
   setBone(nearest);
 };
+// Select a painted tip in setup UV space once, then follow that exact material
+// point through the baked poses, including rotation of a detached prop.
+const trailStyles={
+  rabbit:[["carrot",.55,.04,"#e9a622"]],
+  mouse:[["tail",.90,.23,"#4d96c7"],["hand_l",.18,.65,"#79bdd4"]],
+  sparrow:[["hand_l",.95,.25,"#b36b3a"],["hand_r",.05,.25,"#d49c57"]],
+  frog:[["staff",.49,.05,"#62a948"]],
+  chicken:[["hand_r",.25,.9,"#d77b2e"],["hand_l",.8,.9,"#e5ad55"]],
+  pigeon:[["hand_l",.80,.12,"#937eba"],["hand_r",.12,.15,"#b198c2"]],
+  hamster:[["shovel",.28,.12,"#ae835b"]],
+  cat:[["hand_l",.06,.30,"#9571bb"],["hand_r",.88,.2,"#68aab4"]],
+  dog:[["shield",.6,.18,"#6b92b2"],["bone_club",.10,.08,"#cd9558"]],
+  dolphin:[["tail_fluke",.9,.08,"#2dabb7"],["tail_fluke",.88,.86,"#74c9d7"]]
+};
+function drawTrail(ctx,{animal:a,place,stage}){
+  const clip=a.actions.signature, f=frameIndex(a),[ox,oy,s]=place,span=a.uv.length;
+  if(f<2)return;
+  if(!a.tipCache){
+    a.tipCache=[];
+    for(const [name,u,v,color] of trailStyles[a.id]||[]){
+      const part=a.skeleton.parts.find(p=>p.name===name);
+      if(!part)continue;
+      const indices=[...new Set(a.indices.slice(part.first,part.first+part.count))];
+      if(indices.length!==4)continue;
+      // Rigby regions are returned in TL, TR, BR, BL vertex order.
+      indices.sort((x,y)=>x-y);
+      a.tipCache.push({indices,w:[(1-u)*(1-v),u*(1-v),u*v,(1-u)*v],color});
+    }
+  }
+  ctx.save();ctx.beginPath();ctx.rect(stage.left,stage.top,stage.width,stage.height);ctx.clip();
+  ctx.lineCap="round";
+  for(const {indices,w,color} of a.tipCache){
+    const history=Math.ceil(clip.intervals*.09), start=Math.max(0,f-history);
+    let last=null;
+    for(let j=start;j<=f;j++){
+      let x=0,y=0;
+      for(let k=0;k<4;k++){
+        const offset=j*span+2*indices[k];x+=w[k]*clip.samples[offset]/16;y+=w[k]*clip.samples[offset+1]/16;
+      }
+      if(last){
+        const speed=Math.hypot(x-last.x,y-last.y)*clip.intervals/(clip.duration*a.draw_size[1]);
+        const gain=Math.min(1,Math.max(0,(speed-.42)/1.75)), age=(j-start)/history;
+        if(gain>.02){
+          ctx.strokeStyle=color;ctx.globalAlpha=.6*gain*age;
+          ctx.lineWidth=Math.max(.65,s*a.draw_size[1]*.016*age);
+          ctx.beginPath();ctx.moveTo(ox+s*last.x,oy+s*last.y);ctx.lineTo(ox+s*x,oy+s*y);ctx.stroke();
+        }
+      }
+      last={x,y};
+    }
+  }
+  ctx.restore();
+}
+$("#show-trails")?.addEventListener("change",()=>pictureDirty=true);
 function drawSkeletons() {
   const c=skeletonContext; c.setTransform(ratio,0,0,ratio,0,0);c.clearRect(0,0,width,height);
+  if(displayMode==="art" && action==="signature" && $("#show-trails")?.checked){
+    for(const view of views){if(!view.part)drawTrail(c,view);}
+  }
   if(displayMode==="art")return;
   const colors=["#ffcf67","#61eee0","#ef9ed9"];
   for(const {animal:a,big,part,stage,place} of views){
@@ -413,7 +500,7 @@ function createSoftware() {
 }
 function setAction(key) {
   action=key;seconds=0;lastTick=null;pictureDirty=true;
-  syncDuration();layoutDirty=true;
+  syncDuration();layoutDirty=true;refreshCues();
   document.querySelectorAll("[data-action]").forEach(b=>b.setAttribute("aria-pressed", String(b.dataset.action===key)));
   updateControls();
 }
@@ -447,7 +534,7 @@ Promise.all(textures.map((image,i)=>new Promise((resolve,reject)=>{
     prepare();
     try {render=createGPU() || createSoftware();} catch(e){render=softwareCanvas();}
     canvas.addEventListener("webglcontextlost", e=>{e.preventDefault();render=softwareCanvas();});
-    $("#status").textContent="";applyDisplay(displayMode);setAction("celebrate");
+    $("#status").textContent="";applyDisplay(displayMode);setAction(animals[0].actions.signature ? "signature" : "celebrate");
     openLinkedAnimal();
     requestAnimationFrame(tick);
   } catch(e) {$("#status").textContent="动作载入失败，请重新打开完整网页。";console.error(e);}

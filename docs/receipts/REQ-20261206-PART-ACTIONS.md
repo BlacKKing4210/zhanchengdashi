@@ -1,0 +1,13 @@
+# Ten signature actions for the parts-first animal cast
+
+The producer requested a bold individual action for each of the ten review characters. The starting point is 226dd70, with 77 painted pieces and five existing clips. The project retrieval pack REQ-20261206-PART-ACTIONS is READY. The confined write set is the review rigs, pose data, preview page, the new action authoring and offline motion preview. The three choreography assignments have disjoint source modules. Acceptance uses official Rigby pose samples, connected joints around peak action, loop closure, an inspectable slow-motion view, and a directly playable motion reel. The approved raw paintings and in-game assets are outside this change.
+
+## Review build
+
+`output/animal_parts_redraw/index.html` opens all ten characters on the new signature clip. Each actor has six editable clips, pose shortcuts and optional painted-tip trails. The standalone video `output/animal_parts_redraw/signature-reel.mp4` plays the ten signatures in pairs at normal speed and in slow motion. All ten source projects are in the sibling `rigs` directory. There were no modifications to the shipped Godot resources or client.
+
+The four bird and dolphin signatures use different impulses and silhouettes. Chicken and pigeon have independently hinged packs. The rabbit releases the carrot and catches it while airborne. The hamster and dog keep their weapons attached throughout their actions. Mouse and cat change direction with offset limb strikes. The frog brings its staff down after the vault.
+
+The Rigby SDK compared all 2,327 baked poses against the editable projects across 60 clips. All 77 painted pieces and 173 joints are represented. Each of the ten signature clips returned exactly to its initial quantized vertex positions across the 856 sampled poses. All ten torso meshes retained an oriented triangle area ratio of 1.0 with full authored rotation. In the rabbit signature the hand/carrot opaque-pixel overlap passes through 610, zero, and 611 pixels at rest, in flight, and at the catch. The hamster's shovel, dog's club and dog's shield retained at least 389, 931 and 1,830 contact pixels respectively across their full clips.
+
+Offline Edge playback was checked on the ten-card overview and each of the 60 clips, comparing rendered character pixels with trails hidden. All 43 pose buttons stopped at the corresponding frame. Playback, half-speed, trail toggling, and 360/390-pixel-wide touch emulation passed without console errors. Edge followed the reel link and decoded and sought the H.264 video. The complete 25.83-second, 1280 by 720, 30 fps stream also decoded without error in FFmpeg. Local reproducible evidence is in `temp/qa/animal-parts-first/`.
