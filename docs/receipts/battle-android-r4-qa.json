@@ -1,0 +1,306 @@
+{
+  "android": {
+    "package": "build\\android\\JungleLaw-battle-performance-r4.apk",
+    "version_code": 26120504,
+    "version_name": "1.0.20261205.4",
+    "sha256": "f2e7770d038b2231c503be066e0f583f1573ef407b3980c8c2cf5e8c79041a7e",
+    "bytes": 89585385,
+    "game_bytecode": {
+      "assets/scripts/app/main.gdc": {
+        "r4": "58ef326e5f94785a515a0a32dadce9ecfe3a2280b657c5b5f726db077fd146e4",
+        "r3": "1be5da27a0f0abba5b2a2676ac79fcaca3b85a6535d065cd6be2c7732edfcdfd"
+      },
+      "assets/scripts/app/ui/animal_rig_motion.gdc": {
+        "r4": "004dea4b8d77b29daa99b6939a45e4756b8737e9d3b61bb10224064cced2b3ff",
+        "r3": "004dea4b8d77b29daa99b6939a45e4756b8737e9d3b61bb10224064cced2b3ff"
+      },
+      "assets/scripts/app/ui/battle_terrain_mesh.gdc": {
+        "r4": "37816bf3a24d71ac27510f4142a701fd41a283cf894a630a5474788da74e47fc",
+        "r3": null
+      }
+    },
+    "rigs_checked_against_source": 40,
+    "gallery_and_QA_scene_excluded": true
+  },
+  "windows": {
+    "package": "build/windows/JungleLaw-battle-performance-r4.exe",
+    "version": "1.0.1205.4",
+    "sha256": "38fc1e4eda35f7cfb4c9202509375484370dac8b7ec1fedd126adcd34f75ad09",
+    "headless_boot_exit": 0
+  },
+  "normal_android_battles": {
+    "environment": "MuMu Android 12, 1080x1920, OpenGL ES 3.2 Compatibility, 60 Hz. SurfaceFlinger SurfaceView presentation intervals. Real six-team matches, separate random seeds, no purchases or settlement.",
+    "start_clock": "05:52 in all three captures",
+    "r3": {
+      "seconds": 15.438000000023749,
+      "present_count": 114,
+      "mean_ms": 135.84070253097346,
+      "p50_ms": 133.333328,
+      "p95_ms": 166.66666,
+      "p99_ms": 216.666658,
+      "fps": 7.361563812377861,
+      "probe_sha256": "f6e30eec5d9469b177f3db08a888e8430a852834fa8a9eaf8b47955afb1af101"
+    },
+    "r4_runs": [
+      {
+        "seconds": 15.171999999962281,
+        "present_count": 387,
+        "mean_ms": 39.119169419689115,
+        "p50_ms": 33.333332,
+        "p95_ms": 66.666664,
+        "p99_ms": 66.666664,
+        "fps": 25.56291492980137,
+        "probe_sha256": "f6e30eec5d9469b177f3db08a888e8430a852834fa8a9eaf8b47955afb1af101"
+      },
+      {
+        "seconds": 15.375,
+        "present_count": 463,
+        "mean_ms": 33.26118193073593,
+        "p50_ms": 33.333332,
+        "p95_ms": 49.999998,
+        "p99_ms": 49.999998,
+        "fps": 30.06507712451198,
+        "probe_sha256": "f6e30eec5d9469b177f3db08a888e8430a852834fa8a9eaf8b47955afb1af101"
+      }
+    ],
+    "excluded": [
+      "initial r4 capture was in the lobby"
+    ],
+    "r4_mid_match": {
+      "screen_clock_at_start": "04:53",
+      "account_preserved": true,
+      "source_image_sha256": "3f7ffd8d871eb7d331e1365c6717cb8a104104f764caecb40edcc086537cd8d4",
+      "seconds": 15.0,
+      "present_count": 247,
+      "mean_ms": 60.36585124390243,
+      "p50_ms": 66.666664,
+      "p95_ms": 83.33333,
+      "fps": 16.565657228282856
+    }
+  },
+  "desktop_terrain_command_generation": {
+    "tiles": 331,
+    "sample_frames": 73,
+    "r3_p50_us": 10275,
+    "r4_p50_us": 4226,
+    "r3_p95_us": 13380,
+    "r4_p95_us": 6386,
+    "occupancy_updates_without_remesh": true,
+    "pan_without_remesh": true
+  },
+  "rarity": {
+    "checks": 74,
+    "baseline_failures": 9,
+    "candidate_failures": 0
+  },
+  "rigs": {
+    "authored_cast": 40,
+    "existing_motion_cast": 20,
+    "desktop_live_unit_draw_checks": 13,
+    "failed": 0,
+    "action_scope": "idle/move/attack in battle; reveal in recruitment"
+  },
+  "web": {
+    "path": "output/animal_motion_compare/index.html",
+    "sha256": "f082a083c73a124d3f4b33d331172ff21825c5b46b6f4c455ee2189ba6611309",
+    "browser": "Edge 158, SwiftShader software WebGL",
+    "action_card_combinations": 160,
+    "checks": 1109,
+    "failures": 0,
+    "network_requests": 0
+  },
+  "camera_regression": {
+    "modes": [
+      "classic",
+      "duo",
+      "team",
+      "ffa",
+      "tall-ffa"
+    ],
+    "failures": 0
+  },
+  "source_screenshots": {
+    "output/qa/battle-android-r4/card-rarity.png": "4bcdfa5cf7868b3a403f9d40fb3f84a550c73daa5acfbfb12b96a27f403f6e66",
+    "output/qa/battle-android-r4/battle-rig-proof.png": "dc513671b305ab63316a71b69dcfaae8cda26d2fc8b6040a3d2b4f8b02d78c37"
+  },
+  "device_boundary": "Android emulator only. No physical phone was connected.",
+  "matched_android_stress": {
+    "description": "Same 72 units, 6 teams, 331 cells and motions. Fully visible central formation; fixed simulation time, advancing authored motion. Normal public launcher into a separate QA application with byte-identical production game scripts/rig data for each respective version. Godot process-frame intervals with a profiling wrapper, not ordinary match FPS.",
+    "probe_gdc_sha256": "17cc25e9afc5780bf99829f25acf7a3e3082a60f85ee0a71eccac748811beee5",
+    "renders": {
+      "r3": {
+        "compiled_game_scripts_matched": 54,
+        "rigs_matched": 40,
+        "qa_apk_sha256": "89e2ae9baa51b7173cd7395e816b9c0bfe182913c01c777e7feca478651ffda2",
+        "full_render_frames": 180,
+        "godot_p50_ms": 343.566,
+        "godot_p95_ms": 422.638,
+        "mean_cpu_draw_commands_ms": 326.428322222222,
+        "draw_calls": 1269.0,
+        "separate_flags": "physics, AI, account updates and screenshot readback excluded from timed intervals",
+        "isolation_shell": "com.godot.game.GodotAppLauncher",
+        "full_branch_examples": [
+          {
+            "action": "move",
+            "branch": "rig",
+            "card_id": "rabbit",
+            "draw_succeeded": true,
+            "time": 2.865,
+            "unit_id": 5
+          },
+          {
+            "action": "move",
+            "branch": "rig",
+            "card_id": "chicken",
+            "draw_succeeded": true,
+            "time": 3.038,
+            "unit_id": 6
+          },
+          {
+            "branch": "fallback",
+            "card_id": "bear",
+            "has_rig": false,
+            "unit_id": 13
+          },
+          {
+            "action": "move",
+            "branch": "rig",
+            "card_id": "rabbit",
+            "draw_succeeded": true,
+            "time": 5.114,
+            "unit_id": 18
+          },
+          {
+            "action": "attack",
+            "branch": "rig",
+            "card_id": "chicken",
+            "draw_succeeded": true,
+            "time": 0.02,
+            "unit_id": 19
+          },
+          {
+            "branch": "fallback",
+            "card_id": "bear",
+            "has_rig": false,
+            "unit_id": 26
+          },
+          {
+            "action": "attack",
+            "branch": "rig",
+            "card_id": "rabbit",
+            "draw_succeeded": true,
+            "time": 0.14,
+            "unit_id": 31
+          },
+          {
+            "action": "move",
+            "branch": "rig",
+            "card_id": "chicken",
+            "draw_succeeded": true,
+            "time": 7.536,
+            "unit_id": 32
+          },
+          {
+            "branch": "fallback",
+            "card_id": "bear",
+            "has_rig": false,
+            "unit_id": 39
+          }
+        ],
+        "device_log_sha256": "31a8e726bc5be2366aa78a6ce7ef544c61f33cfb67da2b21c64b04444636e541"
+      },
+      "r4": {
+        "compiled_game_scripts_matched": 55,
+        "rigs_matched": 40,
+        "qa_apk_sha256": "c537c95bd50c270c15fb73eee0c096d33dd70d1e34c13bee1d351542196014a2",
+        "full_render_frames": 180,
+        "godot_p50_ms": 129.482,
+        "godot_p95_ms": 195.867,
+        "mean_cpu_draw_commands_ms": 126.994338888889,
+        "draw_calls": 653.0,
+        "separate_flags": "physics, AI, account updates and screenshot readback excluded from timed intervals",
+        "isolation_shell": "com.godot.game.GodotAppLauncher",
+        "full_branch_examples": [
+          {
+            "action": "move",
+            "branch": "rig",
+            "card_id": "rabbit",
+            "draw_succeeded": true,
+            "time": 2.865,
+            "unit_id": 5
+          },
+          {
+            "action": "move",
+            "branch": "rig",
+            "card_id": "chicken",
+            "draw_succeeded": true,
+            "time": 3.038,
+            "unit_id": 6
+          },
+          {
+            "branch": "fallback",
+            "card_id": "bear",
+            "has_rig": false,
+            "unit_id": 13
+          },
+          {
+            "action": "move",
+            "branch": "rig",
+            "card_id": "rabbit",
+            "draw_succeeded": true,
+            "time": 5.114,
+            "unit_id": 18
+          },
+          {
+            "action": "attack",
+            "branch": "rig",
+            "card_id": "chicken",
+            "draw_succeeded": true,
+            "time": 0.02,
+            "unit_id": 19
+          },
+          {
+            "branch": "fallback",
+            "card_id": "bear",
+            "has_rig": false,
+            "unit_id": 26
+          },
+          {
+            "action": "attack",
+            "branch": "rig",
+            "card_id": "rabbit",
+            "draw_succeeded": true,
+            "time": 0.14,
+            "unit_id": 31
+          },
+          {
+            "action": "move",
+            "branch": "rig",
+            "card_id": "chicken",
+            "draw_succeeded": true,
+            "time": 7.536,
+            "unit_id": 32
+          },
+          {
+            "branch": "fallback",
+            "card_id": "bear",
+            "has_rig": false,
+            "unit_id": 39
+          }
+        ],
+        "device_log_sha256": "7b939f39d52760c8c190ddb75675aa8e9beb6807d1f84e61e0e46ea67cdfc3b0"
+      }
+    }
+  },
+  "extra_checks": {
+    "deck_and_ordinary_lobby_and_battle_rarity_pixels": {
+      "checks": 107,
+      "failures": 0
+    },
+    "temp_QA_stages_cleanup": {
+      "retained": "QA packages and receipts",
+      "free_space_delta": 284246016,
+      "logical_bytes": 280054855
+    }
+  }
+}

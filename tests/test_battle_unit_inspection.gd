@@ -173,19 +173,29 @@ func _test_status_and_empty_skill_contracts() -> void:
 	var status_text = String(app.call("_unit_status_text", unit))
 	for expected in ["盾2", "晕1.2s", "缓0.8s", "毒0.6s", "快0.4s"]:
 		_expect_true(status_text.contains(expected), "active status %s is available to the unit panel" % expected)
-	var duck: Dictionary = app.call("_card_by_id", "duck")
-	_expect_equal(String(app.call("_card_skill_text", duck)), "", "empty skill_text remains empty for the unit panel")
+	var empty_skill = _animal_skill_fixture("", 0.0)
+	_expect_equal(String(app.call("_card_skill_text", empty_skill)), "", "empty skill_text remains empty for the unit panel")
+
+
+func _animal_skill_fixture(skill_text: String, attack_range: float) -> Dictionary:
+	# Test presentation contracts without depending on live animal balance/skills.
+	return {
+		"id": "inspection_animal_fixture",
+		"tags": ["animal"],
+		"skill_text": skill_text,
+		"base_attack_range": attack_range,
+	}
 
 
 func _test_animal_card_range_is_part_of_skill_text() -> void:
-	var rabbit: Dictionary = app.call("_card_by_id", "rabbit")
-	var sparrow: Dictionary = app.call("_card_by_id", "sparrow")
-	var parrot: Dictionary = app.call("_card_by_id", "parrot")
-	var eagle: Dictionary = app.call("_card_by_id", "eagle")
-	_expect_equal(String(app.call("_card_ui_skill_text", rabbit)), "", "melee animal with no authored skill shows no synthetic skill")
-	_expect_equal(String(app.call("_card_ui_skill_text", sparrow)), "远程", "ranged animal with no authored skill shows range in the skill area")
-	_expect_true(String(app.call("_card_ui_skill_text", parrot)).begins_with("远程 · "), "ranged animal prefixes its authored skill with range")
-	_expect_true(String(app.call("_card_ui_skill_text", eagle)).begins_with("超远程 · "), "ultra-ranged animal prefixes its authored skill with range")
+	var melee = _animal_skill_fixture("", 0.0)
+	var ranged_empty = _animal_skill_fixture("", 1.0)
+	var ranged_skill = _animal_skill_fixture("测试技能", 1.0)
+	var ultra_ranged_skill = _animal_skill_fixture("测试技能", 3.0)
+	_expect_equal(String(app.call("_card_ui_skill_text", melee)), "", "melee animal with no authored skill shows no synthetic skill")
+	_expect_equal(String(app.call("_card_ui_skill_text", ranged_empty)), "远程", "ranged animal with no authored skill shows range in the skill area")
+	_expect_true(String(app.call("_card_ui_skill_text", ranged_skill)).begins_with("远程 · "), "ranged animal prefixes its authored skill with range")
+	_expect_true(String(app.call("_card_ui_skill_text", ultra_ranged_skill)).begins_with("超远程 · "), "ultra-ranged animal prefixes its authored skill with range")
 
 
 func _test_battle_summary_title_contract() -> void:

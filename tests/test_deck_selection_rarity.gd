@@ -1,7 +1,8 @@
 extends Node
-## Same evaluator before/after: actual card pixels and native deck pointer input.
+## Actual card pixels and native pointer input; battle selection keeps rarity fill.
 const MAIN_PATH = "res://scripts/app/main.gd"
 const Main = preload(MAIN_PATH)
+const ApprovedPalette = preload("res://scripts/app/ui/handdrawn_ui_skin.gd")
 const OUT = "res://temp/qa/deck-home-world-20261205/deck/"
 
 class TestApp extends Main:
@@ -201,13 +202,29 @@ func pending_and_clicks() -> void:
 
 func nondeck_regression() -> void:
 	app.screen = "battle"
-	app.isolated_card = app._card_by_id("mouse")
 	app.isolate_nondeck = true
+	for rarity in ["common", "rare", "epic", "legendary"]:
+		var card: Dictionary = {}
+		for candidate in app.cards:
+			if String(candidate.get("rarity", "")) == rarity and app._card_kind(candidate) == "animal":
+				card = candidate
+				break
+		check(not card.is_empty(), "battle fixture has formal quality " + rarity)
+		if card.is_empty(): continue
+		app.isolated_card = card
+		var battle = await picture()
+		await capture("nondeck-battle-selected-" + rarity)
+		if gpu:
+			check(battle.get_pixel(306, 404).to_html(false) == ApprovedPalette.rarity(rarity).to_html(false), "battle selected card preserves formal quality " + rarity, battle.get_pixel(306, 404).to_html(false))
+			check(battle.get_pixel(306, 262).to_html(false) == "f2ad1e", "battle selected card retains gold outer rim " + rarity)
+			check(battle.get_pixel(306, 264).to_html(false) == "ffffff", "battle selected card retains white inner rim " + rarity)
+	# The battle override must not change other pages' intentional gold selection.
+	app.screen = "lobby"
+	app.isolated_card = app._card_by_id("mouse")
 	var im = await picture()
-	await capture("nondeck-shared-card")
-	if gpu and run_name != "baseline" and FileAccess.file_exists(OUT + "baseline-nondeck-shared-card.png"):
-		var baseline = Image.load_from_file(ProjectSettings.globalize_path(OUT + "baseline-nondeck-shared-card.png"))
-		check(im.get_data() == baseline.get_data(), "nondeck shared card rendering is pixel-identical to baseline")
+	await capture("nondeck-lobby-selected-gold")
+	if gpu:
+		check(im.get_pixel(306, 404).to_html(false) == ApprovedPalette.GOLD.to_html(false), "lobby selected card retains intentional gold fill", im.get_pixel(306, 404).to_html(false))
 
 
 func changes(a: Image, b: Image, rect: Rect2) -> int:

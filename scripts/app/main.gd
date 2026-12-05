@@ -239,7 +239,9 @@ var online_projectile_visual_seen = {}
 var online_projectile_visual_match = ""
 var online_projectile_visual_highest = 0
 var animal_texture_visible_rect_cache = {}
+var animal_region_visible_rect_cache = {}
 var cards = []
+var card_indices_by_id: Dictionary = {}
 var deck = []
 var enemy_deck = []
 var enemy_card_levels = {}
@@ -398,6 +400,7 @@ var ui_time = 0.0
 var board_origin = Vector2.ZERO # Classic-mode board origin only.
 var board_pan = Vector2.ZERO # Multiplayer camera pan; never store it in world state.
 var multiplayer_board_bounds = Rect2(Vector2.ZERO, Vector2.ZERO)
+var battle_ground = preload("res://scripts/app/ui/battle_terrain_mesh.gd").new()
 var ground_navigation: AStar2D = AStar2D.new()
 var ground_navigation_ids = {}
 var canvas_scale = 1.0
@@ -1081,6 +1084,7 @@ func _battle_base_key(team: int) -> Vector2i:
 
 func _load_cards() -> void:
 	cards.clear()
+	card_indices_by_id.clear()
 	if ConfigDB.has_table("cards"):
 		var rows = ConfigDB.get_table("cards")
 		if typeof(rows) == TYPE_ARRAY:
@@ -5817,8 +5821,13 @@ func _all_cards_for_kind(kind: String) -> Array:
 
 
 func _card_by_id(card_id: String) -> Dictionary:
-	for card in cards:
+	var known = int(card_indices_by_id.get(card_id, -1))
+	if known >= 0 and known < cards.size() and cards[known].get("id", "") == card_id:
+		return cards[known]
+	for i in cards.size():
+		var card: Dictionary = cards[i]
 		if String(card.get("id", "")) == card_id:
+			card_indices_by_id[card_id] = i
 			return card
 	return {}
 
@@ -6309,12 +6318,17 @@ func _multiplayer_timeout_placement() -> int:
 
 
 func _multiplayer_live_ranking() -> Array:
+	var owned = {}
+	for key in tiles:
+		var team = BoardRules.visual_owner(tiles[key])
+		owned[team] = int(owned.get(team, 0)) + 1
 	var scores = []
 	for team in _active_multiplayer_teams():
+		var alive = _is_multiplayer_team_alive(int(team))
 		scores.append({
 			"team": int(team),
-			"alive": _is_multiplayer_team_alive(int(team)),
-			"tiles": _multiplayer_tile_score(int(team)),
+			"alive": alive,
+			"tiles": int(owned.get(int(team), 0)) if alive else 0,
 		})
 	scores.sort_custom(Callable(self, "_is_multiplayer_tile_score_before"))
 	for index in range(scores.size()):
@@ -6325,11 +6339,11 @@ func _multiplayer_live_ranking() -> Array:
 func _multiplayer_tile_score(team: int) -> int:
 	if not _is_multiplayer_team_alive(team):
 		return 0
-	var score = 0
-	for tile in tiles.values():
-		if BoardRules.visual_owner(tile) == team:
-			score += 1
-	return score
+	var count = 0
+	for key in tiles:
+		if BoardRules.visual_owner(tiles[key]) == team:
+			count += 1
+	return count
 
 
 func _multiplayer_side_visual_tile_count(side: int) -> int:
@@ -6384,8 +6398,8 @@ func _multiplayer_side_scoreboard_accent(side: int) -> Color:
 	return Color(total.r / team_ids.size(), total.g / team_ids.size(), total.b / team_ids.size())
 
 
-func _multiplayer_team_rank(team: int) -> int:
-	for entry in _multiplayer_live_ranking():
+func _multiplayer_team_rank(team: int, ranking: Array = []) -> int:
+	for entry in (_multiplayer_live_ranking() if ranking.is_empty() else ranking):
 		if int(entry.get("team", NEUTRAL)) == team:
 			return int(entry.get("rank", 0))
 	return 0
@@ -8226,29 +8240,39 @@ func _draw_deck_slot_breath(rect: Rect2, index: int) -> void:
 func _draw_battle_screen() -> void:
 	drawing_battle_world = true
 	BattleWoodland.draw(self, _battle_view_rect(), _world_to_canvas(Vector2.ZERO), _battle_camera_zoom())
-	for key in tiles.keys():
-		_draw_tile(key, tiles[key])
+	var axial = _uses_axial_battle_map()
+	battle_ground.draw(self, tiles, axial, Vector2.ZERO if axial else board_origin, _battle_camera_zoom(), battle_mode == BATTLE_MODE_MULTIPLAYER and not multiplayer_free_for_all, battle_match_seed)
 	var local_team = _local_control_team()
+	var purchasable_centers = PackedVector2Array()
+	var purchasable_prices = PackedInt32Array()
+	var view = _battle_view_rect().grow(HEX_SIZE * 1.5 * _battle_camera_zoom())
 	for key in tiles:
 		var tile: Dictionary = tiles[key]
-		var center = _hex_center(key)
-		if _uses_axial_battle_map() and not _is_world_pos_visible(center, HEX_SIZE * 1.5):
+		var center = _world_to_canvas(_hex_center(key))
+		if axial and not view.has_point(center):
 			continue
 		var can_buy = _can_unlock(key, local_team)
-		if can_buy or not String(tile["building"]).is_empty():
-			_draw_world_tile_content(_world_to_canvas(center), tile, can_buy, _unlock_cost(key, local_team) if can_buy else 0)
-	_draw_unlockable_tile_borders()
+		if can_buy:
+			var price = _unlock_cost(key, local_team)
+			_draw_world_tile_content(center, tile, true, price)
+			purchasable_centers.append(center)
+			purchasable_prices.append(price)
+		elif not String(tile["building"]).is_empty():
+			_draw_world_tile_content(center, tile, false, 0)
+	_draw_unlockable_tile_borders(purchasable_centers, purchasable_prices, _gold_for_team(local_team))
 	for unit in units:
 		_draw_unit(unit)
 	for effect in effects:
 		_draw_effect(effect)
 	drawing_battle_world = false
 	_draw_top_bar()
-	_draw_match_status()
+	var ranked_ffa = battle_mode == BATTLE_MODE_MULTIPLAYER and multiplayer_free_for_all
+	var ranking = _multiplayer_live_ranking() if ranked_ffa else []
+	_draw_match_status(ranking)
 	if _should_draw_3v3_team_scoreboard():
 		_draw_3v3_team_scoreboard()
-	if battle_mode == BATTLE_MODE_MULTIPLAYER and multiplayer_free_for_all:
-		_draw_multiplayer_leaderboard()
+	if ranked_ffa:
+		_draw_multiplayer_leaderboard(ranking)
 	_draw_selection_panel()
 	_draw_pause_button()
 	if pause_open:
@@ -8266,12 +8290,12 @@ func _draw_top_bar() -> void:
 	_resource(Rect2(488, 18, 186, 44), "券", str(gacha_tickets), COLOR_BLUE)
 
 
-func _draw_match_status() -> void:
+func _draw_match_status(ranking: Array = []) -> void:
 	if battle_mode == BATTLE_MODE_MULTIPLAYER and not multiplayer_free_for_all:
 		return
 	var rect = Rect2(250, 18, 220, 44)
 	_box(rect, HanddrawnSkin.NAVY, COLOR_LINE, 3)
-	_draw_text_center(_match_status_text(), rect, 19, Color.WHITE)
+	_draw_text_center(_match_status_text(ranking), rect, 19, Color.WHITE)
 
 
 func _should_draw_3v3_team_scoreboard() -> bool:
@@ -8313,11 +8337,10 @@ func _draw_3v3_team_scoreboard() -> void:
 		_draw_text_right("%d 格" % int(entry.get("tiles", 0)), Rect2(rect.position + Vector2(194, 4), Vector2(94, 26)), 20, Color.WHITE)
 
 
-func _draw_multiplayer_leaderboard() -> void:
+func _draw_multiplayer_leaderboard(ranking: Array) -> void:
 	var panel = Rect2(500, 148, 148, 184)
 	_box(panel, HanddrawnSkin.NAVY, Color(0.05, 0.06, 0.08, 0.95), 3.0)
 	_draw_text_center("地块排名", Rect2(panel.position + Vector2(8, 5), Vector2(panel.size.x - 16, 28)), 17, Color.WHITE)
-	var ranking = _multiplayer_live_ranking()
 	for index in range(ranking.size()):
 		var entry: Dictionary = ranking[index]
 		var team = int(entry.get("team", NEUTRAL))
@@ -8333,9 +8356,9 @@ func _draw_multiplayer_leaderboard() -> void:
 		_draw_text_right("%d格" % int(entry.get("tiles", 0)), Rect2(row.position + Vector2(82, 0), Vector2(row.size.x - 86, row.size.y)), 14, text_color)
 
 
-func _match_status_text() -> String:
+func _match_status_text(ranking: Array = []) -> String:
 	if battle_mode == BATTLE_MODE_MULTIPLAYER and multiplayer_free_for_all:
-		return "%s  第%d/6" % [_countdown_text(battle_timer), maxi(1, _multiplayer_team_rank(_local_control_team()))]
+		return "%s  第%d/6" % [_countdown_text(battle_timer), maxi(1, _multiplayer_team_rank(_local_control_team(), ranking))]
 	return _legacy_match_status_text()
 
 
@@ -8400,20 +8423,6 @@ func _draw_board_view_mask() -> void:
 	pass # Viewport edges provide clipping; no board-sized UI mask.
 
 
-func _draw_tile(key: Vector2i, tile: Dictionary) -> void:
-	var world_center = _hex_center(key)
-	if _uses_axial_battle_map() and not _is_world_pos_visible(world_center, HEX_SIZE * 1.1):
-		return
-	var center = _world_to_canvas(world_center)
-	var visual_team = BoardRules.visual_owner(tile)
-	var is_eliminated_gray = int(tile.get("eliminated_team", NEUTRAL)) != NEUTRAL and visual_team == NEUTRAL
-	var terrain_id = 3 if is_eliminated_gray else HanddrawnSkin.terrain_index(visual_team, battle_mode == BATTLE_MODE_MULTIPLAYER and not multiplayer_free_for_all, battle_match_seed)
-	var points = _hex_points(center)
-	draw_colored_polygon(points, HanddrawnSkin.TERRAIN_COLORS[terrain_id])
-	draw_polyline(_closed_points(points), Color("f5e8c4"), 1.8, true)
-
-
-
 func _draw_world_tile_content(center: Vector2, tile: Dictionary, can_unlock: bool, unlock_cost: int) -> void:
 	var camera_zoom = _battle_camera_zoom()
 	if not is_equal_approx(camera_zoom, 1.0):
@@ -8431,18 +8440,10 @@ func _draw_world_tile_content(center: Vector2, tile: Dictionary, can_unlock: boo
 		_set_tracked_draw_transform(canvas_offset, 0.0, Vector2(canvas_scale, canvas_scale))
 
 
-func _draw_unlockable_tile_borders() -> void:
-	var local_team = _local_control_team()
-	for key in tiles.keys():
-		var tile: Dictionary = tiles[key]
-		if not _can_unlock(key, local_team):
-			continue
-		var world_center = _hex_center(key)
-		if _uses_axial_battle_map() and not _is_world_pos_visible(world_center, HEX_SIZE * 1.1):
-			continue
-		var unlock_cost = _unlock_cost(key, local_team)
-		var points = _closed_points(_hex_points(_world_to_canvas(world_center)))
-		if _gold_for_team(local_team) >= unlock_cost:
+func _draw_unlockable_tile_borders(centers: PackedVector2Array, prices: PackedInt32Array, gold: int) -> void:
+	for i in centers.size():
+		var points = _closed_points(_hex_points(centers[i]))
+		if gold >= prices[i]:
 			# A narrow gold under-stroke keeps bright yellow readable on yellow land.
 			draw_polyline(points, HanddrawnSkin.TILE_READY_EDGE, 6.0, true)
 			draw_polyline(points, HanddrawnSkin.TILE_READY, 3.5, true)
@@ -8693,11 +8694,11 @@ func _draw_unit(unit: Dictionary) -> void:
 	var card = _unit_card(unit)
 	var card_id = String(card.get("id", ""))
 	var visual_scale = _animal_rarity_visual_scale(card)
-	var art_visual_scale = _battle_animal_art_visual_scale(card)
 	var camera_zoom = _battle_camera_zoom()
-	if _uses_axial_battle_map() and not _is_world_pos_visible(world_pos, 54.0 * _animal_art_visual_scale(card)):
-		return
+	var art_visual_scale = visual_scale * _animal_art_display_scale(card) * camera_zoom
 	var pos = _world_to_canvas(world_pos)
+	if _uses_axial_battle_map() and not _battle_view_rect().grow(54.0 * art_visual_scale).has_point(pos):
+		return
 	var team = int(unit["team"])
 	if int(unit.get("id", -1)) == selected_unit_id:
 		var selection_center = pos + Vector2(0.0, 14.0 - 22.0 * visual_scale)
@@ -8724,8 +8725,7 @@ func _draw_unit(unit: Dictionary) -> void:
 	for direction_key in ["motion_direction", "motion_move_direction", "motion_pending_direction"]:
 		if visual_unit.has(direction_key):
 			visual_unit[direction_key] = _battle_view_vector(Vector2(visual_unit[direction_key]))
-	var pose = UnitMotionFeedback.pose(visual_unit)
-	pose["offset"] = Vector2(pose.get("offset", Vector2.ZERO)) + Vector2(sin(float(unit.get("dodge_time", 0)) / 0.3 * PI) * 18, -float(unit.get("jump_height", 0)))
+	var pose: Dictionary
 	var bottom_padding_ratio = _animal_art_bottom_padding_ratio(card)
 	var source_rect = Rect2()
 	var rig_drawn = false
@@ -8735,6 +8735,8 @@ func _draw_unit(unit: Dictionary) -> void:
 		if rig_drawn:
 			pose = rig_state["pose"]
 	if not rig_drawn:
+		pose = UnitMotionFeedback.pose(visual_unit)
+		pose["offset"] = Vector2(pose.get("offset", Vector2.ZERO)) + Vector2(sin(float(unit.get("dodge_time", 0)) / 0.3 * PI) * 18, -float(unit.get("jump_height", 0)))
 		# Existing fox sequences remain the first fallback when no usable rig exists.
 		var sequence_sample = UnitSequenceAnimation.sample_for_unit(card_id, unit, Time.get_ticks_msec() * 0.001)
 		if not sequence_sample.is_empty():
@@ -8834,9 +8836,16 @@ func _draw_animal_rig_at_foot(card: Dictionary, foot: Vector2, size: Vector2, po
 func _animal_texture_visible_rect(texture: Texture2D, source_rect: Rect2 = Rect2()) -> Rect2:
 	var full = Rect2(0, 0, 1, 1)
 	if texture == null: return full
-	var cache_key = "%d:%s" % [texture.get_instance_id(), str(source_rect)]
-	if animal_texture_visible_rect_cache.has(cache_key):
-		return animal_texture_visible_rect_cache[cache_key]
+	var texture_id = texture.get_instance_id()
+	var cache = animal_texture_visible_rect_cache
+	var cache_key: Variant = texture_id
+	if source_rect.has_area():
+		if not animal_region_visible_rect_cache.has(texture_id):
+			animal_region_visible_rect_cache[texture_id] = {}
+		cache = animal_region_visible_rect_cache[texture_id]
+		cache_key = source_rect
+	if cache.has(cache_key):
+		return cache[cache_key]
 	var image = texture.get_image()
 	if image == null: return full
 	if image.is_compressed(): image.decompress()
@@ -8847,7 +8856,7 @@ func _animal_texture_visible_rect(texture: Texture2D, source_rect: Rect2 = Rect2
 		var used = image.get_region(region).get_used_rect()
 		if used.has_area():
 			visible = Rect2(Vector2(used.position) / Vector2(region.size), Vector2(used.size) / Vector2(region.size))
-	animal_texture_visible_rect_cache[cache_key] = visible
+	cache[cache_key] = visible
 	return visible
 
 
@@ -8859,6 +8868,8 @@ func _animal_texture_canvas_bounds(foot: Vector2, size: Vector2, pose: Dictionar
 	var scale = _animal_texture_draw_scale(pose, visual_scale)
 	var origin = foot + Vector2(pose.get("offset", Vector2.ZERO))
 	var rotation = float(pose.get("rotation", 0.0))
+	if rotation == 0.0 and scale.x >= 0.0 and scale.y >= 0.0:
+		return Rect2(origin + rect.position * scale, rect.size * scale)
 	var points = [rect.position, Vector2(rect.end.x, rect.position.y), rect.end, Vector2(rect.position.x, rect.end.y)]
 	var bounds = Rect2(origin + (Vector2(points[0]) * scale).rotated(rotation), Vector2.ZERO)
 	for point in points:
@@ -9557,8 +9568,8 @@ func _draw_card_frame(rect: Rect2, fill: Color = HanddrawnSkin.SURFACE) -> void:
 
 
 func _draw_card_surface(rect: Rect2, fill: Color, selected: bool) -> void:
-	# Battle inspection shares this helper and retains its existing presentation.
-	var surface_fill = fill if screen == SCREEN_DECK else (HanddrawnSkin.GOLD if selected else fill)
+	# Battle selection highlights the rim without replacing the rarity face.
+	var surface_fill = fill if screen == SCREEN_DECK or screen == SCREEN_BATTLE else (HanddrawnSkin.GOLD if selected else fill)
 	var style = HanddrawnSkin.panel(surface_fill, 12, false).duplicate()
 	style.border_color = Color("f2ad1e") if selected else fill.darkened(0.28)
 	style.set_border_width_all(3 if selected else 2)
