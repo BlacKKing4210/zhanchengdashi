@@ -123,7 +123,11 @@ func _test_all_cards() -> void:
 		reveal.draw()
 		check(probe.portraits.size() == 1 and probe.portraits[0].texture == card.art_path, "existing formal portrait " + card.id)
 		check(probe.texts.any(func(item): return item.text == card.name), "full Chinese name " + card.id)
-		check(probe.texts.size() == 2 and probe.texts[1].text == "继续", "hero only shows name and continue " + card.id)
+		var expected_slogan = CardRules.string_from_value(card.get("slogan", "")).strip_edges()
+		var displayed_slogan = ""
+		for item in probe.texts:
+			if Rect2(64, 936, 592, 128).encloses(item.rect): displayed_slogan += String(item.text)
+		check(probe.texts.any(func(item): return item.text == "继续") and displayed_slogan == expected_slogan, "hero retains name, configured slogan and continue " + card.id)
 		_check_text_bounds(card.id + " hero")
 		for portrait in probe.portraits:
 			check(Rect2(90, 254, 540, 548).encloses(portrait.target), "hero illustration stays above name " + card.id)
@@ -139,7 +143,7 @@ func _test_long_skill() -> void:
 	reveal.update(Reveal.FLIP_SECONDS)
 	probe.reset()
 	reveal.draw()
-	check(probe.texts.size() == 2, "long ability cannot leak into the clean celebration")
+	check(not probe.texts.any(func(item): return String(item.text).contains("攻击敌人后")) and probe.texts.any(func(item): return item.text == "继续"), "long ability cannot leak into the clean celebration")
 	check(reveal.current.skill_text == stress.skill_text, "ability data remains intact for collection")
 	reveal.tap()
 	check(not reveal.active(), "continue exits in one tap regardless of ability length")

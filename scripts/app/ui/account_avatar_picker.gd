@@ -7,7 +7,7 @@ signal panel_closed
 
 const AccountIdentityRules = preload("res://scripts/shared/account_identity_rules.gd")
 
-const COLOR_BACKDROP = Color(0.03, 0.04, 0.06, 0.82)
+const COLOR_BACKDROP = Color(0.03, 0.04, 0.06, 0.64)
 const COLOR_PANEL = UISkin.RAISED
 const COLOR_INK = Color(0.09, 0.12, 0.18, 1.0)
 const COLOR_MUTED = Color(0.32, 0.30, 0.28, 1.0)
@@ -39,6 +39,7 @@ var title_label: Label
 var count_label: Label
 var footer_label: Label
 var tile_buttons: Array[Button] = []
+var ui_font: SystemFont
 
 
 func _ready() -> void:
@@ -215,7 +216,7 @@ func _create_avatar_button(entry: Dictionary, tile_size: Vector2) -> Button:
 	var unlocked = AccountIdentityRules.avatar_is_unlocked(avatar_id, card_counts, current_avatar_id)
 	var selected = avatar_id == selected_avatar_id
 	var border_color = COLOR_SELECTED if selected else (rarity_color if unlocked else COLOR_LOCKED)
-	var fill_color = UISkin.PRIMARY if selected else (UISkin.rarity(rarity) if unlocked else UISkin.SURFACE)
+	var fill_color = Color("ffe5a3") if selected else (UISkin.rarity(rarity) if unlocked else Color("eee8da"))
 	var button = Button.new()
 	button.name = "Avatar_%s" % String(entry.get("card_id", avatar_id))
 	button.text = ""
@@ -255,7 +256,7 @@ func _create_avatar_button(entry: Dictionary, tile_size: Vector2) -> Button:
 
 	var name_label = _label(String(entry.get("name", entry.get("card_id", "动物"))), 18, COLOR_INK if unlocked else Color(0.22, 0.22, 0.22))
 	name_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	name_label.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	name_label.text_overrun_behavior = TextServer.OVERRUN_NO_TRIMMING
 	content.add_child(name_label)
 	var rarity_label = _label(String(RARITY_NAMES.get(rarity, "普通")), 16, rarity_color.darkened(0.38) if unlocked else COLOR_LOCKED)
 	rarity_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -300,10 +301,13 @@ func _button(text: String) -> Button:
 	button.text = text
 	button.mouse_filter = Control.MOUSE_FILTER_STOP
 	button.add_theme_font_size_override("font_size", 23)
-	button.add_theme_color_override("font_color", UISkin.INK)
-	button.add_theme_stylebox_override("normal", _style_box(Color(0.47, 0.50, 0.63), COLOR_INK, 3, 8))
-	button.add_theme_stylebox_override("hover", _style_box(Color(0.55, 0.59, 0.74), COLOR_SELECTED, 3, 8))
-	button.add_theme_stylebox_override("pressed", _style_box(Color(0.39, 0.42, 0.56), COLOR_INK, 3, 8))
+	button.add_theme_font_override("font", _get_ui_font())
+	button.add_theme_color_override("font_color", Color.WHITE)
+	button.add_theme_color_override("font_hover_color", Color.WHITE)
+	button.add_theme_color_override("font_pressed_color", Color.WHITE)
+	button.add_theme_stylebox_override("normal", _style_box(UISkin.NAVY, COLOR_INK, 3, 12))
+	button.add_theme_stylebox_override("hover", _style_box(UISkin.NAVY.lightened(0.10), COLOR_INK, 3, 12))
+	button.add_theme_stylebox_override("pressed", _style_box(UISkin.NAVY.darkened(0.10), COLOR_INK, 3, 12))
 	return button
 
 
@@ -311,12 +315,23 @@ func _label(text: String, font_size: int, color: Color) -> Label:
 	var label = Label.new()
 	label.text = text
 	label.add_theme_font_size_override("font_size", font_size)
+	label.add_theme_font_override("font", _get_ui_font())
 	label.add_theme_color_override("font_color", color)
 	return label
 
 
-func _style_box(fill: Color, _border: Color, _border_width: int, radius: int) -> StyleBoxFlat:
+func _get_ui_font() -> SystemFont:
+	if ui_font == null:
+		ui_font = SystemFont.new()
+		ui_font.font_names = PackedStringArray(["Microsoft YaHei", "Noto Sans CJK SC", "sans-serif"])
+		ui_font.font_weight = 700
+	return ui_font
+
+
+func _style_box(fill: Color, border: Color, border_width: int, radius: int) -> StyleBoxFlat:
 	var style = UISkin.panel(UISkin.surface_color(fill), radius).duplicate()
+	style.border_color = border
+	style.set_border_width_all(border_width)
 	style.content_margin_left = 10.0
 	style.content_margin_top = 8.0
 	style.content_margin_right = 10.0

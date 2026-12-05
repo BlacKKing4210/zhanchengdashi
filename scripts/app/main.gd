@@ -33,6 +33,7 @@ const AccountAvatarPicker = preload("res://scripts/app/ui/account_avatar_picker.
 const HomeRules = preload("res://scripts/shared/home_rules.gd")
 const HomeView = preload("res://scripts/app/ui/home_view.gd")
 const GachaNewHeroReveal = preload("res://scripts/app/ui/gacha_new_hero_reveal.gd")
+const GachaView = preload("res://scripts/app/ui/gacha_view.gd")
 
 const DESIGN_SIZE = Vector2(720.0, 1280.0)
 const HEX_SIZE = 43.0
@@ -250,6 +251,7 @@ var gacha_fx_timer = 0.0
 var gacha_reveal_timer = 0.0
 var gacha_new_card_ids: Dictionary = {}
 var gacha_hero_reveal
+var gacha_view
 var rank_db = {}
 var active_match_mirror = {}
 var active_match_rank_key = ""
@@ -416,7 +418,10 @@ var text_draw_scale = Vector2.ONE
 func _ready() -> void:
 	randomize()
 	reward_rng.randomize()
-	font = ThemeDB.fallback_font
+	var ui_font = SystemFont.new()
+	ui_font.font_names = PackedStringArray(["Microsoft YaHei", "Noto Sans CJK SC", "Noto Sans CJK", "Droid Sans Fallback", "sans-serif"])
+	ui_font.font_weight = 700
+	font = ui_font
 	main_page_layout = MainPageLayout.new(DESIGN_SIZE)
 	page_router = PageRouter.new()
 	for nav_item in NAV_ITEMS:
@@ -468,6 +473,8 @@ func _process(delta: float) -> void:
 	_update_account_clipboard_expiry(delta)
 	_update_building_card_preview(delta)
 	_update_gacha_animation(delta)
+	if gacha_view != null:
+		gacha_view.update()
 	result_ack_delay = maxf(0.0, result_ack_delay - delta)
 	_update_account_fields_layout()
 	_update_online_room_code_field_layout()
@@ -494,6 +501,10 @@ func _process(delta: float) -> void:
 
 
 func _input(event: InputEvent) -> void:
+	if screen == SCREEN_GACHA and gacha_view != null and gacha_view.history_open and event is InputEventKey and event.pressed and event.keycode == KEY_ESCAPE:
+		gacha_view.history_open = false
+		get_viewport().set_input_as_handled()
+		return
 	if _new_hero_reveal_active() and event is InputEventKey:
 		return
 	if event is InputEventKey and event.pressed and not event.echo:
@@ -804,8 +815,12 @@ func _end_board_pointer(screen_pos: Vector2) -> void:
 func _handle_tap(screen_pos: Vector2) -> void:
 	_layout(get_viewport_rect().size)
 	var pos = _screen_to_canvas(screen_pos)
+	if gacha_view != null:
+		gacha_view.sync_identity()
 	if _new_hero_reveal_active():
 		gacha_hero_reveal.tap()
+		return
+	if screen == SCREEN_GACHA and gacha_view != null and gacha_view.tap_modal(pos):
 		return
 	if screen == SCREEN_HOME and home_view != null and (not home_view.modal.is_empty() or home_view.busy):
 		home_view.tap(pos)
@@ -914,6 +929,8 @@ func _draw() -> void:
 
 	if screen != SCREEN_BATTLE:
 		_draw_nav()
+	if screen == SCREEN_GACHA and gacha_view != null:
+		gacha_view.draw_modal()
 	if account_center_open:
 		_draw_account_center()
 	if screen == SCREEN_HOME and home_view != null and not home_view.modal.is_empty():
@@ -927,7 +944,17 @@ func _draw() -> void:
 
 func _draw_full_bleed_background(view_size: Vector2) -> void:
 	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
-	draw_rect(Rect2(Vector2.ZERO, view_size), HanddrawnSkin.PAPER)
+	if screen == SCREEN_LOBBY:
+		draw_rect(Rect2(Vector2.ZERO, view_size), HanddrawnSkin.PAPER)
+	else:
+		_draw_forest(Rect2(Vector2.ZERO, view_size))
+
+
+func _draw_forest(rect: Rect2) -> void:
+	var texture_size = HanddrawnSkin.FOREST.get_size()
+	var scale_factor = maxf(rect.size.x / texture_size.x, rect.size.y / texture_size.y)
+	var crop = rect.size / scale_factor
+	draw_texture_rect_region(HanddrawnSkin.FOREST, rect, Rect2((texture_size - crop) * 0.5, crop))
 
 
 func _layout(view_size: Vector2) -> void:
@@ -6487,16 +6514,14 @@ func _roll_rarity() -> String:
 	return CardRules.roll_rarity(randf() * 100.0)
 
 
+func _ensure_gacha():
+	if gacha_view == null:
+		gacha_view = GachaView.new(self)
+	return gacha_view
+
+
 func _handle_gacha_tap(pos: Vector2) -> void:
-	if _is_gacha_animating():
-		return
-	if _gacha_ten_draw_rect().has_point(pos):
-		_draw_gacha_rewards(10)
-		return
-	if _gacha_draw_rect().has_point(pos):
-		_draw_gacha_rewards(1)
-		return
-	# Results are a reward showcase. Collection management stays on the deck page.
+	_ensure_gacha().tap(pos)
 
 
 func _draw_gacha_rewards(count: int) -> void:
@@ -6520,6 +6545,7 @@ func _draw_gacha_rewards(count: int) -> void:
 	if gacha_pending_cards.is_empty():
 		return
 	GameAudio.play_sfx("gacha_open")
+	_ensure_gacha().begin_draw(gacha_pending_cards)
 	gacha_fx_timer = GACHA_FX_SECONDS
 	gacha_reveal_timer = 0.0
 
@@ -6683,6 +6709,7 @@ func _handle_nav(pos: Vector2) -> bool:
 			screen = SCREEN_DECK
 		elif id == SCREEN_GACHA:
 			screen = SCREEN_GACHA
+			_ensure_gacha().enter()
 			gacha_detail_card_id = ""
 			pending_equip_card_id = ""
 		elif id == SCREEN_LOBBY:
@@ -6837,14 +6864,11 @@ func _collection_card_at(pos: Vector2) -> Dictionary:
 
 
 func _draw_lobby_screen() -> void:
-	_draw_background()
 	_draw_top_bar()
-	_draw_text_center("丛林法则", Rect2(40, 66, 640, 64), 46, Color.WHITE)
+	_draw_text_center("丛林法则", Rect2(40, 66, 640, 64), 46, HanddrawnSkin.INK)
 	var scene_rect = Rect2(58, 144, 604, 680)
-	_box(scene_rect, HanddrawnSkin.SAGE, COLOR_LINE, 0)
-	for index in range(16):
-		var dot = scene_rect.position + Vector2(36 + (index * 113) % 524, 48 + (index * 137) % 582)
-		draw_circle(dot, 3.0, Color(0.48, 0.55, 0.30, 0.12))
+	draw_style_box(HanddrawnSkin.panel(HanddrawnSkin.INK), scene_rect)
+	_draw_forest(scene_rect.grow(-4))
 	_draw_rank_castle(Rect2(224, 218, 272, 280))
 	_draw_lobby_deck_animals(scene_rect.grow(-34))
 	_draw_rank_panel(Rect2(58, 842, 604, 92))
@@ -6896,16 +6920,18 @@ func _setup_account_fields() -> void:
 
 
 func _apply_handdrawn_input_theme(field: LineEdit) -> void:
-	var normal = HanddrawnSkin.panel(HanddrawnSkin.RAISED, 10, false).duplicate()
+	var normal = HanddrawnSkin.panel(Color("ede7d8"), 9, false).duplicate()
+	normal.set_border_width_all(2)
 	normal.content_margin_left = 12
 	normal.content_margin_right = 12
 	var focus = normal.duplicate()
-	focus.bg_color = HanddrawnSkin.PRIMARY.lightened(0.30)
-	focus.border_color = Color("9c772b")
-	focus.set_border_width_all(2)
+	focus.bg_color = HanddrawnSkin.RAISED
+	focus.border_color = Color("b78321")
+	focus.set_border_width_all(3)
 	field.add_theme_stylebox_override("normal", normal)
 	field.add_theme_stylebox_override("read_only", normal)
 	field.add_theme_stylebox_override("focus", focus)
+	field.add_theme_font_override("font", font)
 	field.add_theme_color_override("font_color", HanddrawnSkin.INK)
 	field.add_theme_color_override("font_uneditable_color", Color("675e51"))
 	field.add_theme_color_override("caret_color", HanddrawnSkin.INK)
@@ -7620,12 +7646,12 @@ func _handle_account_center_tap(pos: Vector2) -> void:
 
 
 func _draw_account_center() -> void:
-	draw_rect(Rect2(0, 0, DESIGN_SIZE.x, DESIGN_SIZE.y), Color(0.03, 0.04, 0.05, 0.72))
+	draw_rect(Rect2(0, 0, DESIGN_SIZE.x, DESIGN_SIZE.y), Color(0.03, 0.04, 0.05, 0.64))
 	var panel = _account_panel_rect()
-	_box(panel, Color(0.93, 0.82, 0.57), COLOR_LINE, 6)
+	_box(panel, HanddrawnSkin.SURFACE, COLOR_LINE, 4)
 	_draw_text_center("玩家协议" if player_agreement_open else "设置与账号", _account_title_rect(), 34, COLOR_LINE)
 	_cta(_account_close_rect(), "关闭", false)
-	draw_line(Vector2(92, 264), Vector2(628, 264), Color(0.36, 0.27, 0.16, 0.45), 2.0)
+	draw_line(Vector2(92, 264), Vector2(628, 264), Color("b8b2a1"), 2.0)
 	if player_agreement_open:
 		_draw_paragraph("欢迎使用《丛林法则》。请文明游戏并妥善保管账号。游戏进度由服务器保存；禁止利用漏洞、外挂或干扰其他玩家。我们仅处理提供账号与游戏服务所需的数据。账号中心可切换本机拥有的档案；新建账号会从全新进度开始。", Rect2(108, 294, 504, 468), 24, COLOR_LINE)
 		_cta(_agreement_back_rect(), "返回账号中心", true)
@@ -7635,7 +7661,7 @@ func _draw_account_center() -> void:
 		return
 	var user_id = OnlineRoom.current_user_id
 	_draw_text_fit("账号登录" if user_id.is_empty() else "账号信息", Rect2(104, 284, 120, 32), 22, COLOR_LINE)
-	draw_line(Vector2(230, 301), Vector2(616, 301), Color(0.36, 0.27, 0.16, 0.34), 2.0)
+	draw_line(Vector2(230, 301), Vector2(616, 301), Color("b8b2a1"), 2.0)
 	if user_id.is_empty() or account_manual_login_open:
 		_draw_text_fit("账号", Rect2(104, 334, 80, 58), 21, COLOR_LINE)
 		_draw_text_fit("密码", Rect2(104, 416, 80, 58), 21, COLOR_LINE)
@@ -7643,12 +7669,15 @@ func _draw_account_center() -> void:
 		_cta(_account_register_rect(), "注册", false)
 		_draw_text_fit("连接状态：" + online_connection_state, Rect2(104, 570, 512, 30), 17, COLOR_LINE)
 	else:
-		_box(Rect2(104, 318, 512, 264), Color(1.0, 0.95, 0.79), COLOR_LINE, 4)
+		_box(Rect2(104, 318, 512, 264), HanddrawnSkin.RAISED, COLOR_LINE, 3)
 		var avatar_frame = Rect2(116, 340, 96, 96)
 		var avatar_definition = _account_avatar_definition(account_selected_avatar_id)
 		var avatar_rarity = String(avatar_definition.get("rarity", "common"))
 		var avatar_rarity_color = _rarity_color(avatar_rarity)
-		_box(avatar_frame, Color(0.93, 0.82, 0.57), avatar_rarity_color, 5)
+		var avatar_style = HanddrawnSkin.panel(HanddrawnSkin.SAGE.lightened(0.25), 11, false).duplicate()
+		avatar_style.border_color = avatar_rarity_color
+		avatar_style.set_border_width_all(4)
+		draw_style_box(avatar_style, avatar_frame)
 		_draw_account_avatar(account_selected_avatar_id, avatar_frame.grow(-7.0))
 		_draw_text_center(_account_avatar_rarity_label(avatar_rarity), Rect2(116, 442, 96, 25), 16, avatar_rarity_color.darkened(0.18))
 		_draw_text_center("点击更换", Rect2(116, 470, 96, 24), 15, COLOR_PURPLE)
@@ -7673,7 +7702,7 @@ func _draw_account_center() -> void:
 		_draw_text_center("保存中…" if account_identity_saving else "点击头像选择全部动物；用户名允许重名", Rect2(104, 686, 512, 20), 15, Color(0.35, 0.29, 0.22))
 	_cta(_account_agreement_rect(), "玩家协议", false)
 	_draw_text_fit("声音设置", Rect2(104, 806, 120, 32), 22, COLOR_LINE)
-	draw_line(Vector2(230, 823), Vector2(616, 823), Color(0.36, 0.27, 0.16, 0.34), 2.0)
+	draw_line(Vector2(230, 823), Vector2(616, 823), Color("b8b2a1"), 2.0)
 	_cta(_account_music_rect(), "音乐：开" if GameAudio.music_enabled else "音乐：关", false)
 	_cta(_account_sfx_rect(), "音效：开" if GameAudio.sfx_enabled else "音效：关", false)
 	if not user_id.is_empty() and not account_manual_login_open:
@@ -7683,7 +7712,7 @@ func _draw_account_center() -> void:
 
 func _draw_account_switcher() -> void:
 	_draw_text_fit("选择要使用的账号", Rect2(104, 284, 512, 30), 22, COLOR_LINE)
-	draw_line(Vector2(104, 320), Vector2(616, 320), Color(0.36, 0.27, 0.16, 0.34), 2.0)
+	draw_line(Vector2(104, 320), Vector2(616, 320), Color("b8b2a1"), 2.0)
 	if account_switch_entries.is_empty():
 		_draw_text_center("正在读取账号列表…" if account_switch_loading else "暂无可切换账号", Rect2(104, 382, 512, 54), 22, COLOR_LINE)
 	else:
@@ -7694,7 +7723,7 @@ func _draw_account_switcher() -> void:
 			var entry: Dictionary = entry_value
 			var row = _account_switch_row_rect(index)
 			var is_active = bool(entry.get("is_active", false))
-			_box(row, Color(1.0, 0.91, 0.60) if is_active else Color(1.0, 0.97, 0.84), COLOR_LINE, 3)
+			_box(row, Color("fff0b2") if is_active else HanddrawnSkin.SURFACE, COLOR_LINE, 3)
 			_draw_account_avatar(String(entry.get("avatar_id", AccountIdentityRules.DEFAULT_AVATAR_ID)), Rect2(row.position + Vector2(7, 6), Vector2(40, 40)))
 			var entry_account = String(entry.get("account", "")).strip_edges()
 			var entry_username = String(entry.get("username", "")).strip_edges()
@@ -7715,32 +7744,31 @@ func _draw_account_switcher() -> void:
 func _draw_lobby_multiplayer_button() -> void:
 	var rect = _multiplayer_start_rect()
 	_box(rect, HanddrawnSkin.PROMOTED, COLOR_LINE, 0)
-	_draw_text_center("多人对战", _multiplayer_button_title_rect(), 25, Color.WHITE)
+	_draw_text_center("多人对战", _multiplayer_button_title_rect(), 26, HanddrawnSkin.INK)
 	_draw_multiplayer_hot_badge()
 
 
 func _draw_multiplayer_hot_badge() -> void:
 	var rect = _multiplayer_hot_badge_rect()
-	draw_style_box(HanddrawnSkin.panel(Color("ddab91"), 7), rect)
+	draw_style_box(HanddrawnSkin.panel(Color("c43a39"), 7), rect)
 	_draw_text_center(MULTIPLAYER_HOT_BADGE_TEXT, rect.grow(-2.0), 15, Color.WHITE)
 
 
 func _draw_room_screen() -> void:
-	_draw_background()
 	_draw_top_bar()
 	_draw_text_center("互联网房间", Rect2(40, 68, 640, 58), 42, Color.WHITE)
 	_draw_text_center("选择双方人数", Rect2(52, 128, 616, 32), 22, Color.WHITE)
 	for players_per_side in range(1, 4):
 		var mode_rect = _room_mode_rect(players_per_side)
 		var selected = players_per_side == room_players_per_side
-		_box(mode_rect, HanddrawnSkin.PRIMARY if selected else HanddrawnSkin.SECONDARY, COLOR_LINE, 0)
-		_draw_text_center("%dV%d" % [players_per_side, players_per_side], mode_rect, 24, Color.WHITE)
+		_box(mode_rect, HanddrawnSkin.PROMOTED if selected else HanddrawnSkin.NAVY, COLOR_LINE, 0)
+		_draw_text_center("%dV%d" % [players_per_side, players_per_side], mode_rect, 24, HanddrawnSkin.INK if selected else Color.WHITE)
 	if not online_room_active:
 		_draw_online_room_entry()
 		return
 
 	var code_panel = Rect2(48, 232, 624, 82)
-	_box(code_panel, Color(1.0, 0.94, 0.72), COLOR_LINE, 4)
+	_box(code_panel, HanddrawnSkin.SURFACE, COLOR_LINE, 4)
 	_draw_text_fit("房间码", Rect2(70, 248, 108, 28), 21, COLOR_LINE)
 	_draw_text_center(room_invite_code, Rect2(172, 244, 250, 38), 30, COLOR_PURPLE)
 	_cta(_room_code_copy_rect(), "复制", true)
@@ -7750,7 +7778,7 @@ func _draw_room_screen() -> void:
 	_draw_room_team_panel(1, "B方·冷色", Color(0.38, 0.56, 0.70))
 
 	var fill_rect = _room_ai_fill_rect()
-	_box(fill_rect, Color(1.0, 0.96, 0.82), COLOR_LINE, 4)
+	_box(fill_rect, HanddrawnSkin.SURFACE, COLOR_LINE, 4)
 	_draw_text_fit("随机玩家补位", Rect2(fill_rect.position + Vector2(20, 13), Vector2(190, 32)), 24, COLOR_LINE)
 	var toggle_rect = Rect2(fill_rect.position + Vector2(fill_rect.size.x - 92, 12), Vector2(72, 36))
 	draw_style_box(HanddrawnSkin.panel(HanddrawnSkin.SAGE if room_fill_with_ai else HanddrawnSkin.LOCKED, 18, false), toggle_rect)
@@ -7766,13 +7794,13 @@ func _draw_online_room_entry() -> void:
 	var panel = Rect2(48, 240, 624, 650)
 	_box(panel, HanddrawnSkin.SURFACE, COLOR_LINE, 0)
 	var status_text = "正在连接服务器…"
-	var status_color = COLOR_YELLOW
+	var status_color = HanddrawnSkin.INK
 	if online_connection_state == "connected":
 		status_text = "服务器已连接 · UDP %s:%d" % [
 			String(online_room_service.get("server_host")),
 			int(online_room_service.get("server_port")),
 		]
-		status_color = COLOR_GREEN
+		status_color = Color("2a7f3d")
 	elif online_connection_state == "error" or online_connection_state == "unavailable":
 		status_text = "服务器连接失败，请检查地址或公网服务"
 		status_color = COLOR_RED
@@ -7781,7 +7809,7 @@ func _draw_online_room_entry() -> void:
 	_draw_text_center(status_text, Rect2(72, 264, 576, 34), 19, status_color)
 
 	_cta(_room_online_create_rect(), "创建 %dV%d 房间" % [room_players_per_side, room_players_per_side], true, online_connection_state == "connected")
-	_draw_text_center("或输入房主分享的6位房间码", Rect2(72, 418, 576, 30), 18, Color.WHITE)
+	_draw_text_center("或输入房主分享的6位房间码", Rect2(72, 418, 576, 30), 18, HanddrawnSkin.INK)
 	if online_room_code_field == null:
 		_box(_room_online_code_input_rect(), Color(1.0, 0.96, 0.83), COLOR_LINE, 4)
 		var code_text = online_room_join_code
@@ -7791,14 +7819,14 @@ func _draw_online_room_entry() -> void:
 	_cta(_room_online_join_rect(), "加入房间", true, online_connection_state == "connected" and online_room_join_code.length() == ONLINE_ROOM_CODE_LENGTH)
 
 	var fill_rect = _room_entry_ai_fill_rect()
-	_box(fill_rect, Color(1.0, 0.96, 0.82), COLOR_LINE, 4)
+	_box(fill_rect, HanddrawnSkin.SURFACE, COLOR_LINE, 4)
 	_draw_text_fit("创建时随机补位", Rect2(fill_rect.position + Vector2(20, 12), Vector2(250, 32)), 22, COLOR_LINE)
 	var toggle_rect = Rect2(fill_rect.position + Vector2(fill_rect.size.x - 92, 10), Vector2(72, 36))
 	draw_style_box(HanddrawnSkin.panel(HanddrawnSkin.SAGE if room_fill_with_ai else HanddrawnSkin.LOCKED, 18, false), toggle_rect)
 	var knob_x = toggle_rect.position.x + (toggle_rect.size.x - 18.0 if room_fill_with_ai else 18.0)
 	draw_circle(Vector2(knob_x, toggle_rect.get_center().y), 13, Color.WHITE)
 	_cta(_room_online_retry_rect(), "重新连接", false)
-	_draw_text_center("客户端只需出站连接；公网服务器需开放 UDP 24567", Rect2(72, 836, 576, 28), 16, Color(0.84, 0.88, 1.0))
+	_draw_text_center("客户端只需出站连接；公网服务器需开放 UDP 24567", Rect2(72, 836, 576, 28), 16, HanddrawnSkin.DISABLED_INK)
 
 
 func _draw_room_team_panel(side_index: int, title: String, accent: Color) -> void:
@@ -7820,7 +7848,7 @@ func _draw_room_slot(rect: Rect2, team: int, active: bool) -> void:
 		if kind == "human":
 			var is_host = bool(slot.get("is_host", false))
 			var ready = _room_slot_ready_for_display(slot)
-			fill = Color(0.35, 0.72, 0.40) if ready else Color(0.90, 0.65, 0.18)
+			fill = Color("6ac86a") if ready else HanddrawnSkin.PROMOTED
 			title = "%d号 · %s" % [team, _room_human_display_name(slot)]
 			var tags = []
 			if is_host:
@@ -7840,7 +7868,7 @@ func _draw_room_slot(rect: Rect2, team: int, active: bool) -> void:
 			detail = "点击可移动到此槽位"
 	elif active:
 		if room_human_teams.has(team):
-			fill = Color(0.35, 0.72, 0.40)
+			fill = Color("6ac86a")
 			title = "%d号 · %s" % [team, String(room_human_teams[team])]
 			detail = "房主 · 本机" if team == PLAYER else "玩家已加入"
 		elif room_pending_invites.has(team):
@@ -7859,7 +7887,7 @@ func _draw_room_slot(rect: Rect2, team: int, active: bool) -> void:
 	var name_lines = _split_text_for_width(title, rect.size.x - 28, 20, 2)
 	for line_index in range(name_lines.size()):
 		_draw_text_native(String(name_lines[line_index]), Rect2(rect.position + Vector2(14, 10 + line_index * 26), Vector2(rect.size.x - 28, 26)), 20, HanddrawnSkin.INK, HORIZONTAL_ALIGNMENT_LEFT)
-	_draw_text_fit(detail, Rect2(rect.position + Vector2(14, 16 + name_lines.size() * 26), Vector2(rect.size.x - 28, 22)), 14, Color(0.94, 0.95, 1.0))
+	_draw_text_fit(detail, Rect2(rect.position + Vector2(14, 16 + name_lines.size() * 26), Vector2(rect.size.x - 28, 22)), 18, HanddrawnSkin.INK)
 
 
 func _online_slot_for_team(team: int) -> Dictionary:
@@ -7902,7 +7930,7 @@ func _draw_lobby_animal(area: Rect2, card: Dictionary, anchor: Vector2, index: i
 	var bob = sin(phase * 2.2) * 5.0
 	var base_pos = area.position + Vector2(area.size.x * anchor.x, area.size.y * anchor.y)
 	var pos = base_pos + wander + Vector2(0, bob)
-	var size = Vector2(92, 92) * (0.92 + 0.06 * sin(phase + float(index)))
+	var size = Vector2(103, 103) * (0.92 + 0.06 * sin(phase + float(index)))
 	draw_circle(pos + Vector2(0, size.y * 0.35), size.x * 0.26, Color(0, 0, 0, 0.16))
 	_draw_animal_art_in_rect(card, Rect2(pos - size * 0.5, size))
 
@@ -7960,34 +7988,11 @@ func _draw_star_track(rect: Rect2, stars: int, max_stars: int, filled_color: Col
 	radius = maxf(2.0, radius)
 	for i in range(max_stars):
 		var center = rect.position + Vector2(radius + float(i) * (radius * 2.0 + gap), rect.size.y * 0.5)
-		draw_circle(center, radius, filled_color if i < stars else empty_color)
+		draw_texture_rect(HanddrawnSkin.STAR, Rect2(center - Vector2.ONE * (radius + 2), Vector2.ONE * (radius + 2) * 2), false, Color.WHITE if i < stars else Color(0.46, 0.47, 0.5, 0.85))
 
 
 func _draw_gacha_screen() -> void:
-	_draw_background()
-	_draw_top_bar()
-	_draw_text_center("抽卡", Rect2(40, 68, 640, 58), 46, Color.WHITE)
-	_resource(Rect2(238, 130, 244, 48), "抽卡券", str(gacha_tickets), COLOR_YELLOW)
-
-	var reward_panel = Rect2(46, 208, 628, 822)
-	_box(reward_panel, Color(0.19, 0.16, 0.45), COLOR_LINE, 5)
-	_draw_text_center("最近获得", Rect2(reward_panel.position + Vector2(0, 28), Vector2(reward_panel.size.x, 42)), 30, Color.WHITE)
-	var display_count = last_gacha_cards.size() + gacha_pending_cards.size()
-	if gacha_fx_timer > 0.0:
-		_draw_gacha_fx(reward_panel)
-	elif last_gacha_cards.is_empty() and display_count <= 0:
-		_draw_text_center("暂无记录", Rect2(reward_panel.position + Vector2(0, 238), Vector2(reward_panel.size.x, 42)), 24, Color.WHITE)
-	else:
-		for i in range(display_count):
-			if i < last_gacha_cards.size():
-				var card = _card_by_id(String(last_gacha_cards[i]))
-				_draw_gacha_reward_card(i, card, display_count)
-			else:
-				_draw_gacha_card_back(_gacha_reward_card_rect(i, display_count), i)
-
-	var can_draw = not _is_gacha_animating()
-	_cta(_gacha_draw_rect(), "抽1次", true, can_draw and gacha_tickets > 0)
-	_cta(_gacha_ten_draw_rect(), "抽10次", true, can_draw and gacha_tickets >= 10)
+	_ensure_gacha().draw()
 
 
 func _draw_gacha_reward_card(index: int, card: Dictionary, count: int) -> void:
@@ -8080,12 +8085,11 @@ func _draw_gacha_fx(panel: Rect2) -> void:
 
 
 func _draw_gacha_card_back(rect: Rect2, index: int) -> void:
-	var wave = (sin(ui_time * TAU * 1.1 + float(index) * 0.4) + 1.0) * 0.5
-	_box(rect, Color(0.18, 0.34, 0.88).lerp(COLOR_PURPLE, 0.35), COLOR_LINE, 4)
-	var inner = rect.grow(-10)
-	draw_rect(inner, Color(1.0, 0.78, 0.18, 0.20 + wave * 0.08))
-	draw_rect(inner, COLOR_YELLOW, false, 3)
-	_draw_gacha_star(rect.get_center(), minf(rect.size.x, rect.size.y) * 0.18, COLOR_YELLOW)
+	_box(rect, Color("304f76"), HanddrawnSkin.INK, 4)
+	var inner = rect.grow(-12)
+	draw_style_box(_ensure_gacha().card_back_frame(), inner)
+	var star_size = minf(rect.size.x, rect.size.y) * 0.40
+	draw_texture_rect(HanddrawnSkin.STAR, Rect2(rect.get_center() - Vector2.ONE * star_size * 0.5, Vector2.ONE * star_size), false)
 
 
 func _draw_gacha_card_glow(rect: Rect2, progress: float) -> void:
@@ -8106,10 +8110,10 @@ func _draw_gacha_star(center: Vector2, radius: float, color: Color) -> void:
 
 
 func _draw_deck_screen() -> void:
-	_draw_background()
 	_draw_top_bar()
+	_draw_card_frame(Rect2(220, 68, 280, 58), Color("bd8652"))
 	_draw_text_center("出战编组", Rect2(40, 68, 640, 58), 42, Color.WHITE)
-	_box(Rect2(34, 140, 652, 360), HanddrawnSkin.SURFACE, COLOR_LINE, 0)
+	_draw_card_frame(Rect2(34, 140, 652, 360))
 	for i in range(DECK_SIZE):
 		var slot_rect = _deck_slot_rect(i)
 		var card_id = String(deck[i])
@@ -8117,9 +8121,10 @@ func _draw_deck_screen() -> void:
 		if pending_equip_card_id != "":
 			_draw_deck_slot_breath(slot_rect, i)
 	_draw_card_detail(Rect2(34, 520, 652, 128))
+	_draw_card_frame(Rect2(220, 663, 280, 56), Color("bd8652"))
 	_draw_text_center("所有卡牌", Rect2(0, 670, DESIGN_SIZE.x, 42), 34, Color.WHITE)
 	var collection_frame = _collection_frame_rect()
-	_box(collection_frame, HanddrawnSkin.SURFACE, COLOR_LINE, 0)
+	_draw_card_frame(collection_frame)
 	var collection_view = _collection_view_rect()
 	var collection_cards = _available_collection_cards()
 	deck_scroll = clampf(deck_scroll, 0.0, _collection_max_scroll_for_count(collection_cards.size()))
@@ -8142,10 +8147,18 @@ func _draw_deck_slot_breath(rect: Rect2, index: int) -> void:
 
 
 func _draw_battle_screen() -> void:
-	_draw_background()
 	drawing_battle_world = true
 	for key in tiles.keys():
 		_draw_tile(key, tiles[key])
+	var local_team = _local_control_team()
+	for key in tiles:
+		var tile: Dictionary = tiles[key]
+		var center = _hex_center(key)
+		if _uses_axial_battle_map() and not _is_world_pos_visible(center, HEX_SIZE * 1.5):
+			continue
+		var can_buy = _can_unlock(key, local_team)
+		if can_buy or not String(tile["building"]).is_empty():
+			_draw_world_tile_content(_world_to_canvas(center), tile, can_buy, _unlock_cost(key, local_team) if can_buy else 0)
 	_draw_unlockable_tile_borders()
 	for unit in units:
 		_draw_unit(unit)
@@ -8167,7 +8180,7 @@ func _draw_battle_screen() -> void:
 
 
 func _draw_background() -> void:
-	draw_rect(_battle_view_rect(), HanddrawnSkin.PAPER)
+	_draw_forest(Rect2(Vector2.ZERO, DESIGN_SIZE))
 
 
 func _draw_top_bar() -> void:
@@ -8179,8 +8192,8 @@ func _draw_match_status() -> void:
 	if battle_mode == BATTLE_MODE_MULTIPLAYER and not multiplayer_free_for_all:
 		return
 	var rect = Rect2(250, 18, 220, 44)
-	_box(rect, Color(0.15, 0.12, 0.34, 0.92), COLOR_LINE, 3)
-	_draw_text_center(_match_status_text(), rect, 17, Color.WHITE)
+	_box(rect, HanddrawnSkin.NAVY, COLOR_LINE, 3)
+	_draw_text_center(_match_status_text(), rect, 19, Color.WHITE)
 
 
 func _should_draw_3v3_team_scoreboard() -> bool:
@@ -8202,9 +8215,7 @@ func _draw_3v3_team_scoreboard() -> void:
 		var entry: Dictionary = entry_value
 		var side = int(entry.get("side", -1))
 		var rect = _multiplayer_team_scoreboard_rect(side)
-		var accent = _multiplayer_side_scoreboard_accent(side)
-		var fill = accent.darkened(0.55)
-		fill.a = 0.94
+		var fill = HanddrawnSkin.NAVY
 		_box(rect, fill, COLOR_LINE, 2.0)
 		var is_local = bool(entry.get("is_local", false))
 		if is_local:
@@ -8220,13 +8231,13 @@ func _draw_3v3_team_scoreboard() -> void:
 				draw_circle(center, 5.0, team_color)
 				draw_circle(center, 5.0, COLOR_LINE, false, 1.0)
 		var label = "%s方 · %s" % ["A" if side == 0 else "B", "我方" if is_local else "敌方"]
-		_draw_text_fit(label, Rect2(rect.position + Vector2(64, 7), Vector2(126, 20)), 14, Color.WHITE)
+		_draw_text_fit(label, Rect2(rect.position + Vector2(64, 7), Vector2(126, 20)), 18, Color.WHITE)
 		_draw_text_right("%d 格" % int(entry.get("tiles", 0)), Rect2(rect.position + Vector2(194, 4), Vector2(94, 26)), 20, Color.WHITE)
 
 
 func _draw_multiplayer_leaderboard() -> void:
 	var panel = Rect2(500, 148, 148, 184)
-	_box(panel, Color(0.10, 0.11, 0.15, 0.88), Color(0.05, 0.06, 0.08, 0.95), 3.0)
+	_box(panel, HanddrawnSkin.NAVY, Color(0.05, 0.06, 0.08, 0.95), 3.0)
 	_draw_text_center("地块排名", Rect2(panel.position + Vector2(8, 5), Vector2(panel.size.x - 16, 28)), 17, Color.WHITE)
 	var ranking = _multiplayer_live_ranking()
 	for index in range(ranking.size()):
@@ -8283,39 +8294,24 @@ func _rank_result_text() -> String:
 
 
 func _draw_nav() -> void:
-	draw_rect(Rect2(0, 1138, DESIGN_SIZE.x, 142), HanddrawnSkin.PAPER)
 	for i in range(NAV_ITEMS.size()):
 		var item = NAV_ITEMS[i]
 		var rect = _nav_rect(i)
 		var id = String(item["id"])
 		var active = (screen == id) or (screen == SCREEN_LOBBY and id == SCREEN_LOBBY)
 		_box(rect, HanddrawnSkin.PRIMARY if active else HanddrawnSkin.NAV_IDLE, COLOR_LINE, 0)
-		if active:
-			draw_style_box(HanddrawnSkin.panel(Color("a67719"), 3, false), Rect2(rect.get_center().x - 15, rect.end.y - 8, 30, 5))
 		_draw_nav_icon(rect, i, bool(item.get("locked", false)))
-		_draw_text_center(String(item["label"]), Rect2(rect.position + Vector2(0, 84), Vector2(rect.size.x, 34)), 23, Color.WHITE)
+		_draw_text_center(String(item["label"]), Rect2(rect.position + Vector2(0, 84), Vector2(rect.size.x, 34)), 24, HanddrawnSkin.INK if active else Color.WHITE)
 		if id == SCREEN_HOME and home_view != null and home_view.has_dot():
 			draw_circle(rect.position + Vector2(rect.size.x - 8, 8), 9, HanddrawnSkin.UPGRADE_DOT)
 
 
 func _draw_nav_icon(rect: Rect2, index: int, locked: bool) -> void:
-	var c = rect.position + Vector2(rect.size.x * 0.5, 42)
-	if index == 0:
-		_draw_texture_contained(BUILDING_ART["base"], Rect2(c + Vector2(-38, -36), Vector2(76, 76)))
-	elif index == 1:
-		draw_style_box(HanddrawnSkin.panel(HanddrawnSkin.PRIMARY, 4, false), Rect2(c + Vector2(-28, -26), Vector2(46, 58)))
-		draw_style_box(HanddrawnSkin.panel(HanddrawnSkin.LILAC, 4, false), Rect2(c + Vector2(-8, -22), Vector2(46, 58)))
-	elif index == 2:
-		draw_line(c + Vector2(-26, -22), c + Vector2(22, 22), Color.WHITE, 8, true)
-		draw_line(c + Vector2(26, -22), c + Vector2(-22, 22), Color.WHITE, 8, true)
-	elif index == 3:
-		draw_circle(c, 30, COLOR_GOLD)
-		draw_circle(c, 18, Color(1.0, 0.95, 0.55))
-		_draw_text_center("抽", Rect2(c + Vector2(-24, -22), Vector2(48, 44)), 24, COLOR_LINE)
-	else:
-		draw_style_box(HanddrawnSkin.panel(HanddrawnSkin.PEACH, 4, false), Rect2(c + Vector2(-26, -24), Vector2(52, 52)))
+	var size = Vector2(74, 74)
+	var pos = rect.position + Vector2((rect.size.x - size.x) * 0.5, 7)
+	draw_texture_rect(HanddrawnSkin.NAV_ICONS[index], Rect2(pos, size), false)
 	if locked:
-		_draw_lock(c + Vector2(34, -30))
+		_draw_lock(pos + Vector2(69, 8))
 
 
 func _draw_board_frame() -> void:
@@ -8331,21 +8327,13 @@ func _draw_tile(key: Vector2i, tile: Dictionary) -> void:
 	if _uses_axial_battle_map() and not _is_world_pos_visible(world_center, HEX_SIZE * 1.1):
 		return
 	var center = _world_to_canvas(world_center)
-	var local_team = _local_control_team()
-	var can_unlock = _can_unlock(key, local_team)
-	var unlock_cost = _unlock_cost(key, local_team)
 	var visual_team = BoardRules.visual_owner(tile)
 	var is_eliminated_gray = int(tile.get("eliminated_team", NEUTRAL)) != NEUTRAL and visual_team == NEUTRAL
 	var terrain_id = 3 if is_eliminated_gray else HanddrawnSkin.terrain_index(visual_team, battle_mode == BATTLE_MODE_MULTIPLAYER and not multiplayer_free_for_all, battle_match_seed)
-	var points = _terrain_hex_points(center)
-	var radius = HEX_SIZE * _battle_camera_zoom() * 0.96
-	var uv = PackedVector2Array()
-	for point in points:
-		uv.append((point - center) / (Vector2(radius * 2.0, radius * sqrt(3.0)) * 1.08) + Vector2(0.5, 0.5))
-	# Clip slightly inside the irregular PNG alpha edge. Regular geometry makes
-	# every seam equal without changing original pixels or the approved opacity.
-	draw_polygon(points, PackedColorArray([Color(1, 1, 1, 0.78)]), uv, HanddrawnSkin.TERRAIN[terrain_id])
-	_draw_world_tile_content(center, tile, can_unlock, unlock_cost)
+	var points = _hex_points(center)
+	draw_colored_polygon(points, HanddrawnSkin.TERRAIN_COLORS[terrain_id])
+	draw_polyline(_closed_points(points), Color("f5e8c4"), 1.8, true)
+
 
 
 func _draw_world_tile_content(center: Vector2, tile: Dictionary, can_unlock: bool, unlock_cost: int) -> void:
@@ -8406,14 +8394,10 @@ func _draw_site_icon(center: Vector2, tile: Dictionary) -> void:
 
 
 func _draw_site_cost(center: Vector2, cost: int, affordable: bool) -> void:
-	var coin_color = COLOR_YELLOW if affordable else Color(0.84, 0.64, 0.28)
-	var text_color = COLOR_LINE if affordable else Color(0.50, 0.27, 0.16)
-	var coin_center = center + Vector2(-15, 0)
-	draw_circle(coin_center + Vector2(0, 2), 6.0, Color(0, 0, 0, 0.16))
-	draw_circle(coin_center, 6.0, coin_color)
-	draw_arc(coin_center, 6.8, 0.0, TAU, 18, COLOR_LINE, 1.4, true)
-	var size = 15 if cost < 100 else 14
-	_draw_text_center(str(cost), Rect2(center + Vector2(-2, -12), Vector2(38, 22)), size, text_color)
+	var tint = Color.WHITE if affordable else Color("a4a6a8")
+	draw_texture_rect(HanddrawnSkin.COIN, Rect2(center + Vector2(-25, -10), Vector2(20, 20)), false, tint)
+	_draw_text_center(str(cost), Rect2(center + Vector2(-7, -13), Vector2(41, 26)), 17, HanddrawnSkin.INK)
+
 
 
 func _draw_mystery_site_icon(center: Vector2, ink: Color, shadow: Color) -> void:
@@ -8423,18 +8407,18 @@ func _draw_mystery_site_icon(center: Vector2, ink: Color, shadow: Color) -> void
 
 
 func _draw_mine_site_icon(center: Vector2, ink: Color, shadow: Color) -> void:
-	_draw_mine_icon(center, ink, Color(0.04, 0.05, 0.08, 0.95), shadow)
+	_draw_mine_icon(center, Color("686874"), ink, Color("aaa69c"))
 
 
 func _draw_quality_camp(center: Vector2, rarity: String, unlocked: bool) -> void:
-	var main = _rarity_color(rarity) if unlocked else Color(0.07, 0.09, 0.14, 0.88)
+	var main = _rarity_color(rarity) if unlocked else Color("71583f")
 	var outline = COLOR_LINE if unlocked else Color(0.04, 0.05, 0.08, 0.95)
 	var accent = main.lightened(0.30) if unlocked else Color(0.26, 0.28, 0.33, 0.90)
 	_draw_camp_icon(center, main, outline, accent)
 
 
 func _draw_quality_tower(center: Vector2, rarity: String, unlocked: bool) -> void:
-	var main = _rarity_color(rarity) if unlocked else Color(0.07, 0.09, 0.14, 0.88)
+	var main = _rarity_color(rarity) if unlocked else Color("566071")
 	var outline = COLOR_LINE if unlocked else Color(0.04, 0.05, 0.08, 0.95)
 	var accent = main.lightened(0.34) if unlocked else Color(0.26, 0.28, 0.33, 0.90)
 	_draw_tower_icon(center, main, outline, accent)
@@ -9163,7 +9147,7 @@ func _draw_unit_value_icon(center: Vector2, stat: String, color: Color, shadow: 
 
 func _draw_selection_panel() -> void:
 	var rect = Rect2(26, 1132, 668, 118)
-	_box(rect, Color(0.12, 0.10, 0.31, 0.92), Color(0.30, 0.28, 0.62), 4)
+	_box(rect, HanddrawnSkin.SURFACE, Color(0.30, 0.28, 0.62), 4)
 	if _draw_selected_unit_card_panel(rect):
 		return
 	if _draw_selected_building_card_panel(rect):
@@ -9205,8 +9189,8 @@ func _draw_selection_panel() -> void:
 		else:
 			title = "未连接地块"
 			detail = "先扩张到相邻地块。"
-	_draw_text_fit(title, Rect2(rect.position + Vector2(24, 14), Vector2(620, 32)), 24, Color.WHITE)
-	_draw_text_fit(detail, Rect2(rect.position + Vector2(24, 52), Vector2(620, 26)), 19, Color(0.84, 0.88, 1.0))
+	_draw_text_fit(title, Rect2(rect.position + Vector2(24, 14), Vector2(620, 32)), 24, HanddrawnSkin.INK)
+	_draw_text_fit(detail, Rect2(rect.position + Vector2(24, 52), Vector2(620, 26)), 19, HanddrawnSkin.INK)
 
 
 func _draw_selected_unit_card_panel(rect: Rect2) -> bool:
@@ -9229,14 +9213,14 @@ func _draw_unit_card_summary(rect: Rect2, unit: Dictionary, card: Dictionary) ->
 	var team_color = _team_color(team)
 	draw_circle(rect.position + Vector2(7, 14), 6.0, team_color)
 	draw_circle(rect.position + Vector2(7, 14), 6.0, COLOR_LINE, false, 1.0)
-	_draw_text_fit(title, Rect2(rect.position + Vector2(18, 0), Vector2(rect.size.x - 18, 28)), 23, Color.WHITE)
-	_draw_detail_stat_icon_value(rect.position + Vector2(0, 31), "attack", str(int(roundi(float(unit.get("attack", 0.0))))), COLOR_ORANGE, Color(0.84, 0.88, 1.0), 66.0)
-	_draw_detail_stat_icon_value(rect.position + Vector2(102, 31), "hp", "%d/%d" % [int(roundi(float(unit.get("hp", 0.0)))), int(roundi(float(unit.get("max_hp", 0.0))))], COLOR_RED, Color(0.84, 0.88, 1.0), 104.0)
+	_draw_text_fit(title, Rect2(rect.position + Vector2(18, 0), Vector2(rect.size.x - 18, 28)), 23, HanddrawnSkin.INK)
+	_draw_detail_stat_icon_value(rect.position + Vector2(0, 31), "attack", str(int(roundi(float(unit.get("attack", 0.0))))), COLOR_ORANGE, HanddrawnSkin.INK, 66.0)
+	_draw_detail_stat_icon_value(rect.position + Vector2(102, 31), "hp", "%d/%d" % [int(roundi(float(unit.get("hp", 0.0)))), int(roundi(float(unit.get("max_hp", 0.0))))], COLOR_RED, HanddrawnSkin.INK, 104.0)
 	if status_text != "":
-		_draw_text_fit(status_text, Rect2(rect.position + Vector2(252, 34), Vector2(rect.size.x - 252, 24)), 17, Color(0.84, 0.88, 1.0))
+		_draw_text_fit(status_text, Rect2(rect.position + Vector2(252, 34), Vector2(rect.size.x - 252, 24)), 17, HanddrawnSkin.INK)
 	var skill_text = _card_ui_skill_text(card)
 	if skill_text != "":
-		_draw_text_fit("技能：" + skill_text, Rect2(rect.position + Vector2(0, 62), Vector2(rect.size.x, 24)), 17, Color(0.78, 0.86, 1.0))
+		_draw_text_fit("技能：" + skill_text, Rect2(rect.position + Vector2(0, 62), Vector2(rect.size.x, 24)), 17, HanddrawnSkin.NAVY)
 
 
 func _unit_card_summary_title(unit: Dictionary, card: Dictionary) -> String:
@@ -9295,15 +9279,15 @@ func _draw_building_card_summary(rect: Rect2, card: Dictionary, team: int) -> vo
 	var team_color = _team_color(team)
 	draw_circle(rect.position + Vector2(7, 14), 6.0, team_color)
 	draw_circle(rect.position + Vector2(7, 14), 6.0, COLOR_LINE, false, 1.0)
-	_draw_text_fit(_building_card_summary_title(card, team), Rect2(rect.position + Vector2(18, 0), Vector2(rect.size.x - 18, 28)), 23, Color.WHITE)
+	_draw_text_fit(_building_card_summary_title(card, team), Rect2(rect.position + Vector2(18, 0), Vector2(rect.size.x - 18, 28)), 23, HanddrawnSkin.INK)
 	var is_defense = _card_kind(card) == CARD_KIND_DEFENSE
 	var attack_x = 158.0 if is_defense else 0.0
 	var hp_x = 260.0 if is_defense else 92.0
-	_draw_detail_stat_icon_value(rect.position + Vector2(attack_x, 31), "attack", str(int(stats["attack"])), COLOR_ORANGE, Color(0.84, 0.88, 1.0), 54.0)
-	_draw_detail_stat_icon_value(rect.position + Vector2(hp_x, 31), "hp", str(int(stats["max_hp"])), COLOR_RED, Color(0.84, 0.88, 1.0), 58.0)
+	_draw_detail_stat_icon_value(rect.position + Vector2(attack_x, 31), "attack", str(int(stats["attack"])), COLOR_ORANGE, HanddrawnSkin.INK, 54.0)
+	_draw_detail_stat_icon_value(rect.position + Vector2(hp_x, 31), "hp", str(int(stats["max_hp"])), COLOR_RED, HanddrawnSkin.INK, 58.0)
 	var skill_text = _card_ui_skill_text(card)
 	if skill_text != "":
-		_draw_text_center_wrapped("技能：" + skill_text, Rect2(rect.position + Vector2(0, 59), Vector2(rect.size.x, 31)), 14 if is_defense else 17, Color(0.78, 0.86, 1.0), 2)
+		_draw_text_center_wrapped("技能：" + skill_text, Rect2(rect.position + Vector2(0, 59), Vector2(rect.size.x, 31)), 14 if is_defense else 17, HanddrawnSkin.NAVY, 2)
 
 
 func _building_card_summary_title(card: Dictionary, team: int) -> String:
@@ -9316,24 +9300,25 @@ func _building_card_summary_title(card: Dictionary, team: int) -> String:
 
 func _draw_pause_button() -> void:
 	var rect = _pause_button_rect()
-	_box(rect, Color(1, 1, 1, 0.92), COLOR_LINE, 3)
-	draw_rect(Rect2(rect.position + Vector2(19, 15), Vector2(8, 26)), COLOR_LINE)
-	draw_rect(Rect2(rect.position + Vector2(35, 15), Vector2(8, 26)), COLOR_LINE)
+	_box(rect, HanddrawnSkin.NAVY, COLOR_LINE, 3)
+	draw_rect(Rect2(rect.position + Vector2(19, 15), Vector2(8, 26)), Color.WHITE)
+	draw_rect(Rect2(rect.position + Vector2(35, 15), Vector2(8, 26)), Color.WHITE)
 
 
 func _draw_pause_overlay() -> void:
-	draw_rect(Rect2(Vector2.ZERO, DESIGN_SIZE), Color(0, 0, 0, 0.48))
+	draw_rect(_battle_view_rect(), Color(0, 0, 0, 0.48))
 	var panel = Rect2(120, 430, 480, 330)
-	_box(panel, Color(1.0, 0.96, 0.78), COLOR_LINE, 5)
+	_box(panel, HanddrawnSkin.SURFACE, COLOR_LINE, 5)
 	_draw_text_center("战斗暂停", Rect2(panel.position + Vector2(0, 38), Vector2(panel.size.x, 52)), 38, COLOR_LINE)
 	_cta(_pause_continue_rect(), "继续战斗", true)
 	_cta(_pause_exit_rect(), "退出战斗", false)
 
 
 func _draw_result_overlay() -> void:
-	draw_rect(Rect2(Vector2.ZERO, DESIGN_SIZE), Color(0, 0, 0, 0.42))
+	draw_rect(_battle_view_rect(), Color(0, 0, 0, 0.42))
 	var panel = Rect2(60, 176, 600, 824)
-	_box(panel, Color(1.0, 0.96, 0.78), COLOR_LINE, 5)
+	_box(panel, HanddrawnSkin.SURFACE, COLOR_LINE, 5)
+	_box(Rect2(panel.position, Vector2(panel.size.x, 82)), HanddrawnSkin.NAVY, COLOR_LINE, 3)
 	var result_color = COLOR_YELLOW if result_text == "胜利" else (COLOR_BLUE if result_text == "平局" else COLOR_RED)
 	if battle_mode == BATTLE_MODE_MULTIPLAYER and multiplayer_free_for_all:
 		result_color = COLOR_YELLOW if multiplayer_placement == 1 else (COLOR_BLUE if multiplayer_placement <= 3 else COLOR_RED)
@@ -9382,7 +9367,7 @@ func _draw_result_rewards() -> void:
 
 
 func _draw_result_player_row(rect: Rect2, entry: Dictionary, is_local: bool) -> void:
-	var fill = Color(1.0, 0.84, 0.30, 0.24) if is_local else Color(1.0, 1.0, 1.0, 0.72)
+	var fill = Color("f7edcf") if is_local else HanddrawnSkin.RAISED
 	var line = COLOR_GOLD if is_local else Color(0.20, 0.18, 0.28, 0.46)
 	_box(rect, fill, line, 4 if is_local else 2)
 	var placement = int(entry.get("placement", 0))
@@ -9398,6 +9383,30 @@ func _draw_result_player_row(rect: Rect2, entry: Dictionary, is_local: bool) -> 
 	_draw_text_right(delta_text, Rect2(rect.end.x - 58, rect.position.y + rect.size.y * 0.5 - 13, 44, 26), 19, delta_color)
 
 
+func _draw_card_frame(rect: Rect2, fill: Color = HanddrawnSkin.SURFACE) -> void:
+	_box(rect, fill, COLOR_LINE, 3)
+	var frame = StyleBoxTexture.new()
+	frame.texture = preload("res://assets/ui/approved/pages/deck_wood_frame.png")
+	frame.texture_margin_left = 20
+	frame.texture_margin_top = 20
+	frame.texture_margin_right = 20
+	frame.texture_margin_bottom = 20
+	draw_style_box(frame, rect)
+
+
+func _draw_card_surface(rect: Rect2, fill: Color, selected: bool) -> void:
+	var style = HanddrawnSkin.panel(HanddrawnSkin.GOLD if selected else fill, 12, false).duplicate()
+	style.border_color = Color("f2ad1e") if selected else fill.darkened(0.28)
+	style.set_border_width_all(3 if selected else 2)
+	draw_style_box(style, rect)
+	if selected:
+		var rim = style.duplicate()
+		rim.bg_color = Color.TRANSPARENT
+		rim.border_color = Color.WHITE
+		rim.set_border_width_all(2)
+		draw_style_box(rim, rect.grow(-4))
+
+
 func _draw_card(rect: Rect2, card: Dictionary, selected: bool, show_collection_state: bool = true, show_name: bool = true) -> void:
 	if card.is_empty():
 		_box(rect, Color(0.35, 0.36, 0.40), COLOR_LINE, 4)
@@ -9410,7 +9419,7 @@ func _draw_card(rect: Rect2, card: Dictionary, selected: bool, show_collection_s
 		if screen == SCREEN_DECK:
 			var tip = rect.end + Vector2(-rect.size.x * 0.5, 7)
 			draw_colored_polygon(PackedVector2Array([tip + Vector2(-8, 0), tip + Vector2(8, 0), tip + Vector2(0, 8)]), Color("b78121"))
-	_box(rect, fill if owned else HanddrawnSkin.LOCKED, COLOR_LINE, 0)
+	_draw_card_surface(rect, fill if owned else HanddrawnSkin.LOCKED, selected)
 	var tint = Color.WHITE if owned else Color(0.35, 0.35, 0.35, 0.85)
 	var card_id = String(card.get("id", ""))
 	var name_rect = Rect2(rect.position + Vector2(8, rect.size.y - 48), Vector2(rect.size.x - 16, 22))
@@ -9423,15 +9432,15 @@ func _draw_card(rect: Rect2, card: Dictionary, selected: bool, show_collection_s
 	if not show_name:
 		return
 	if not show_collection_state:
-		_draw_text_center(String(card.get("name", "")), name_rect, 15, Color.WHITE)
+		_draw_text_center(String(card.get("name", "")), name_rect, 15, HanddrawnSkin.INK)
 	elif owned:
-		_draw_text_center(String(card.get("name", "")), name_rect, 16, Color.WHITE)
+		_draw_text_center(String(card.get("name", "")), name_rect, 16, HanddrawnSkin.INK)
 		_draw_upgrade_progress(progress_rect, card_id, true)
 		_draw_card_level_badge(Rect2(rect.position + Vector2(4, rect.size.y - 30), Vector2(28, 28)), card_id)
 		_draw_card_upgrade_dot(rect, card_id, rect.grow(5.0))
 	else:
 		_draw_lock(art_rect.get_center())
-		_draw_text_center(String(card.get("name", "")), name_rect, 15, Color.WHITE)
+		_draw_text_center(String(card.get("name", "")), name_rect, 15, HanddrawnSkin.INK)
 		_draw_empty_progress(progress_rect)
 
 
@@ -9446,7 +9455,10 @@ func _draw_card_clipped(rect: Rect2, card: Dictionary, selected: bool, clip_rect
 	var fill = _rarity_color(String(card.get("rarity", "common")))
 	if selected:
 		_box_clipped(rect.grow(5), HanddrawnSkin.RAISED, Color.TRANSPARENT, 0, clip_rect)
-	_box_clipped(rect, fill if owned else HanddrawnSkin.LOCKED, COLOR_LINE, 0, clip_rect)
+	if clip_rect.encloses(rect):
+		_draw_card_surface(rect, fill if owned else HanddrawnSkin.LOCKED, selected)
+	else:
+		_box_clipped(rect, HanddrawnSkin.GOLD if selected else (fill if owned else HanddrawnSkin.LOCKED), COLOR_LINE, 0, clip_rect)
 	var tint = Color.WHITE if owned else Color(0.35, 0.35, 0.35, 0.85)
 	var card_id = String(card.get("id", ""))
 	var name_rect = Rect2(rect.position + Vector2(8, rect.size.y - 48), Vector2(rect.size.x - 16, 22))
@@ -9457,7 +9469,7 @@ func _draw_card_clipped(rect: Rect2, card: Dictionary, selected: bool, clip_rect
 	var art_rect = Rect2(Vector2(rect.position.x + (rect.size.x - art_size) * 0.5, art_top), Vector2(art_size, art_size))
 	_draw_animal_art_in_rect(card, art_rect, tint, clip_rect)
 	if owned:
-		_draw_text_center_clipped(String(card.get("name", "")), name_rect, 16, Color.WHITE, clip_rect)
+		_draw_text_center_clipped(String(card.get("name", "")), name_rect, 16, HanddrawnSkin.INK, clip_rect)
 		_draw_upgrade_progress_clipped(progress_rect, card_id, true, clip_rect)
 		var badge = Rect2(rect.position + Vector2(4, rect.size.y - 30), Vector2(28, 28))
 		if clip_rect.encloses(badge): _draw_card_level_badge(badge, card_id)
@@ -9465,7 +9477,7 @@ func _draw_card_clipped(rect: Rect2, card: Dictionary, selected: bool, clip_rect
 		_draw_card_upgrade_dot(rect, card_id, clip_rect.grow(5.0))
 	else:
 		if clip_rect.encloses(art_rect): _draw_lock(art_rect.get_center())
-		_draw_text_center_clipped(String(card.get("name", "")), name_rect, 15, Color.WHITE, clip_rect)
+		_draw_text_center_clipped(String(card.get("name", "")), name_rect, 15, HanddrawnSkin.INK, clip_rect)
 		_draw_empty_progress_clipped(progress_rect, clip_rect)
 
 
@@ -9490,7 +9502,7 @@ func _card_upgrade_dot_visible(card_id: String) -> bool:
 
 
 func _draw_card_level_badge(rect: Rect2, card_id: String) -> void:
-	draw_style_box(HanddrawnSkin.panel(HanddrawnSkin.PRIMARY, 10, false), rect)
+	draw_style_box(HanddrawnSkin.panel(HanddrawnSkin.GOLD, 10, false), rect)
 	_draw_text_center(str(_card_level(card_id)), rect, 18, HanddrawnSkin.INK)
 
 
@@ -9503,7 +9515,10 @@ func _draw_card_detail(rect: Rect2, detail_card_id: String = "") -> void:
 	if detail_pulse_timer > 0.0:
 		var progress = 1.0 - detail_pulse_timer / DETAIL_PULSE_SECONDS
 		pop = sin(progress * PI) * 6.0
-	_box(rect.grow(pop), Color(1, 1, 1, 0.92), COLOR_LINE, 3)
+	if screen == SCREEN_DECK:
+		_draw_card_frame(rect.grow(pop))
+	else:
+		_box(rect.grow(pop), HanddrawnSkin.SURFACE, COLOR_LINE, 3)
 	if card.is_empty():
 		return
 	var card_id = String(card["id"])
@@ -9520,7 +9535,7 @@ func _draw_card_detail(rect: Rect2, detail_card_id: String = "") -> void:
 	_box(name_rect, rarity_fill, Color(1, 1, 1, 0.18), 1)
 	# Keep the complete tower/animal name, including long names, at normal type size.
 	_draw_card_level_badge(Rect2(name_rect.position, Vector2(26, name_rect.size.y)), card_id)
-	_draw_text_center(String(card.get("name", "")), Rect2(name_rect.position + Vector2(28, 0), Vector2(name_rect.size.x - 28, name_rect.size.y)), 15, Color.WHITE)
+	_draw_text_center(String(card.get("name", "")), Rect2(name_rect.position + Vector2(28, 0), Vector2(name_rect.size.x - 28, name_rect.size.y)), 15, HanddrawnSkin.INK)
 	var kind = _card_kind(card)
 	if kind == CARD_KIND_MINE:
 		_draw_detail_stat_icon_value(rect.position + Vector2(170, 18), "hp", str(int(stats["max_hp"])), COLOR_RED)
@@ -9564,22 +9579,11 @@ func _draw_detail_stat_icon_value(pos: Vector2, icon: String, value: String, col
 
 
 func _draw_paw_icon(center: Vector2, color: Color) -> void:
-	draw_circle(center + Vector2(0, 5), 6.0, color)
-	draw_circle(center + Vector2(-8, -2), 3.4, color)
-	draw_circle(center + Vector2(-2.5, -7), 3.4, color)
-	draw_circle(center + Vector2(3.8, -7), 3.4, color)
-	draw_circle(center + Vector2(9, -2), 3.4, color)
+	draw_texture_rect(HanddrawnSkin.PAW, Rect2(center - Vector2(14, 14), Vector2(28, 28)), false)
 
 
 func _draw_heart_icon(center: Vector2, color: Color) -> void:
-	draw_circle(center + Vector2(-4, -3), 5.2, color)
-	draw_circle(center + Vector2(4, -3), 5.2, color)
-	var points = PackedVector2Array([
-		center + Vector2(-10, -1),
-		center + Vector2(10, -1),
-		center + Vector2(0, 11),
-	])
-	draw_polygon(points, PackedColorArray([color, color, color]))
+	draw_texture_rect(HanddrawnSkin.HEART, Rect2(center - Vector2(14, 14), Vector2(28, 28)), false)
 
 
 func _draw_boot_icon(center: Vector2, color: Color) -> void:
@@ -9597,9 +9601,7 @@ func _draw_boot_icon(center: Vector2, color: Color) -> void:
 
 
 func _draw_coin_icon(center: Vector2, color: Color) -> void:
-	draw_circle(center, 11.0, color)
-	draw_circle(center, 6.2, color.lightened(0.28))
-	draw_arc(center, 11.4, 0.0, TAU, 20, COLOR_LINE, 2.0, true)
+	draw_texture_rect(HanddrawnSkin.COIN, Rect2(center - Vector2(14, 14), Vector2(28, 28)), false)
 
 
 func _draw_upgrade_progress(rect: Rect2, card_id: String, show_label: bool) -> void:
@@ -9717,42 +9719,40 @@ func _draw_toast() -> void:
 	if toast_timer <= 0.0:
 		return
 	if _new_hero_reveal_active() or (screen == SCREEN_HOME and home_view != null and not home_view.modal.is_empty()): return
+	if screen == SCREEN_GACHA and gacha_view != null and gacha_view.history_open: return
 	var alpha = clampf(toast_timer / 1.4, 0.0, 1.0)
 	var rect = Rect2(130, 1018, 460, 58)
+	if screen == SCREEN_GACHA and (gacha_fx_timer > 0.0 or last_gacha_cards.size() + gacha_pending_cards.size() <= 1): rect = Rect2(130, 966, 460, 62)
 	if screen == SCREEN_HOME: rect = Rect2(90, 274, 540, 58)
 	_box(rect, Color(0.05, 0.06, 0.10, 0.82 * alpha), Color(1, 1, 1, 0.18 * alpha), 2)
 	_draw_text_center(toast_text, rect, 23, Color(1, 1, 1, alpha))
 
 
 func _resource(rect: Rect2, label: String, value: String, color: Color) -> void:
-	_box(rect, HanddrawnSkin.SURFACE, COLOR_LINE, 0)
-	_draw_resource_icon(rect.position + Vector2(24, rect.size.y * 0.5), label, color)
-	_draw_text_right(value, Rect2(rect.position + Vector2(46, 0), Vector2(rect.size.x - 60, rect.size.y)), 22, HanddrawnSkin.INK)
+	draw_style_box(HanddrawnSkin.panel(HanddrawnSkin.NAVY, 14), rect)
+	var icon_size = rect.size.y + 26.0
+	var icon_rect = Rect2(rect.position + Vector2(-23, (rect.size.y - icon_size) * 0.5), Vector2.ONE * icon_size)
+	draw_texture_rect(_resource_texture(label), icon_rect, false)
+	var text_rect = Rect2(rect.position + Vector2(icon_size - 17, 0), Vector2(rect.size.x - icon_size + 7, rect.size.y))
+	_draw_text_right(value, text_rect, 28, Color.WHITE)
+
+
+func _resource_texture(label: String) -> Texture2D:
+	if label.contains("券"):
+		return HanddrawnSkin.TICKET
+	if label == "星":
+		return HanddrawnSkin.STAR
+	return HanddrawnSkin.COIN
 
 
 func _draw_resource_icon(center: Vector2, label: String, color: Color) -> void:
-	if label.contains("券"):
-		# A notched blue ticket silhouette stays distinct from the round gold coin.
-		var points = PackedVector2Array()
-		for offset in [Vector2(-14, -10), Vector2(14, -10), Vector2(14, -4), Vector2(10, 0), Vector2(14, 4), Vector2(14, 10), Vector2(-14, 10), Vector2(-14, 4), Vector2(-10, 0), Vector2(-14, -4)]:
-			points.append(center + offset)
-		draw_colored_polygon(points, HanddrawnSkin.BLUE)
-		draw_polyline(_closed_points(points), HanddrawnSkin.INK, 2, true)
-		for y in [-5, 0, 5]: draw_circle(center + Vector2(5, y), 1, HanddrawnSkin.INK)
-	elif label == "星":
-		var points = PackedVector2Array()
-		for i in range(10):
-			points.append(center + Vector2.from_angle(-PI * 0.5 + i * PI / 5) * (12.0 if i % 2 == 0 else 5.5))
-		draw_colored_polygon(points, HanddrawnSkin.PRIMARY)
-		draw_polyline(_closed_points(points), HanddrawnSkin.INK, 1.5, true)
-	else:
-		_draw_coin_icon(center, color)
+	draw_texture_rect(_resource_texture(label), Rect2(center - Vector2(18, 18), Vector2(36, 36)), false)
 
 
 func _cta(rect: Rect2, label: String, primary: bool, enabled: bool = true) -> void:
 	# Secondary is an action, not a disabled primary or an information panel.
 	_box(rect, HanddrawnSkin.action_fill(primary, enabled), COLOR_LINE, 0)
-	_draw_text_center(label, rect, 26, HanddrawnSkin.INK if enabled else HanddrawnSkin.DISABLED_INK)
+	_draw_text_center(label, rect, 26, (HanddrawnSkin.INK if primary else Color.WHITE) if enabled else HanddrawnSkin.DISABLED_INK)
 
 
 func _box(rect: Rect2, fill: Color, _line: Color, _width: float) -> void:
@@ -9840,8 +9840,7 @@ func _split_text_for_width(text: String, max_width: float, size: int, max_lines:
 
 
 func _draw_text_native(label: String, rect: Rect2, size: int, color: Color, alignment: HorizontalAlignment) -> void:
-	if not drawing_battle_world and color.v > 0.68:
-		color = Color(HanddrawnSkin.INK, color.a) if color.s < 0.42 else Color(color.darkened(0.40), color.a)
+	var outline = color.v > 0.80 and color.s < 0.28
 	var screen_rect = _text_screen_rect(rect)
 	var native_size = _native_font_size_for_scale(size, _effective_text_scale())
 	var restore_origin = text_draw_origin
@@ -9854,9 +9853,13 @@ func _draw_text_native(label: String, rect: Rect2, size: int, color: Color, alig
 			(screen_rect.size.x - native_text_size.x) * 0.5,
 			(screen_rect.size.y + native_text_size.y * 0.55) * 0.5
 		)
+		if outline:
+			draw_string_outline(font, position, label, HORIZONTAL_ALIGNMENT_LEFT, -1, native_size, maxi(2, roundi(native_size * 0.13)), Color(HanddrawnSkin.INK, color.a))
 		draw_string(font, position, label, HORIZONTAL_ALIGNMENT_LEFT, -1, native_size, color)
 	else:
 		var baseline_y = screen_rect.position.y + screen_rect.size.y * 0.5 + float(native_size) * 0.36
+		if outline:
+			draw_string_outline(font, Vector2(screen_rect.position.x, baseline_y), label, alignment, screen_rect.size.x, native_size, maxi(2, roundi(native_size * 0.13)), Color(HanddrawnSkin.INK, color.a))
 		draw_string(font, Vector2(screen_rect.position.x, baseline_y), label, alignment, screen_rect.size.x, native_size, color)
 	draw_set_transform(restore_origin, restore_rotation, restore_scale)
 

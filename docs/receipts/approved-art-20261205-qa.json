@@ -1,0 +1,400 @@
+{
+  "request_id": "REQ-20261205-ART-INTEGRATION",
+  "baseline": "06485e099b5852dd42409108de1121dda8b8e0e7",
+  "design_source": "output/visual_concepts/tata_battle_style/full_game/manifest.json",
+  "visual_review": {
+    "reviewer": "art_director",
+    "status": "RUNTIME_VISUAL_PASS_SCOPED",
+    "open_p0": 0,
+    "open_p1": 0,
+    "windows_export_window": [
+      405,
+      720
+    ],
+    "godot_gpu_states": 39,
+    "windows_export_states": 4
+  },
+  "evidence_root": "temp/qa/approved-art-20261205",
+  "captures": [
+    {
+      "path": "lobby.png",
+      "size": [
+        720,
+        1280
+      ],
+      "sha256": "22d52cf99393cc493737ae28c90f2e0827f3bc84e261ed126f9cf757abab9e22"
+    },
+    {
+      "path": "battle.png",
+      "size": [
+        720,
+        1280
+      ],
+      "sha256": "1bbf0ca4deb46bbca1227ce2326254f7f551936642c8a7b04a4dea73fe6c1816"
+    },
+    {
+      "path": "selected.png",
+      "size": [
+        720,
+        1280
+      ],
+      "sha256": "512fed7212dd5276467647fa1bec808de09717716011d57c550044210ea898f9"
+    },
+    {
+      "path": "purchase.png",
+      "size": [
+        720,
+        1280
+      ],
+      "sha256": "53ae9efd3877f3de514f4c490e358e464e2ce052ee2c98457a6fc0045a515a05"
+    },
+    {
+      "path": "hit.png",
+      "size": [
+        720,
+        1280
+      ],
+      "sha256": "b8876ed7759b1ab464f79ecb36dce0e5389faf7d5161829f8af0fd78b236f94b"
+    },
+    {
+      "path": "no-gold.png",
+      "size": [
+        720,
+        1280
+      ],
+      "sha256": "8e83bedd114f5766d34ee7243e4c92034fa80beb94100b9827b66ea152e1833a"
+    },
+    {
+      "path": "pause.png",
+      "size": [
+        720,
+        1280
+      ],
+      "sha256": "6005042bd693125152c33a1a553afb1f52fb94f689b7d1c59e0f3966042ccc3c"
+    },
+    {
+      "path": "victory.png",
+      "size": [
+        720,
+        1280
+      ],
+      "sha256": "41b8ba77f68707e639844735407eaf39f87d1bbd1e6ac824bb4bfc4c2ae2f028"
+    },
+    {
+      "path": "defeat.png",
+      "size": [
+        720,
+        1280
+      ],
+      "sha256": "1c1f78b98cfba5d1b63cf97a8fcb7a959ab4c7a0ebe2460d19a8d38853062c1e"
+    },
+    {
+      "path": "ffa-result.png",
+      "size": [
+        720,
+        1280
+      ],
+      "sha256": "5b22a7eedf409471bab6ebe509fe0df27afe281a9c1f7d85d3e162d214c58605"
+    },
+    {
+      "path": "team.png",
+      "size": [
+        720,
+        1280
+      ],
+      "sha256": "cc9f707b3f749832510866f4f195e086dd8650089ebc81b034fefe5b691f0133"
+    },
+    {
+      "path": "ffa.png",
+      "size": [
+        720,
+        1280
+      ],
+      "sha256": "a81eb647cba69df0547d0605eb23e9979a6ace0acbdd19d8fb033804e5db661a"
+    },
+    {
+      "path": "ffa-tall.png",
+      "size": [
+        720,
+        1560
+      ],
+      "sha256": "b63565a46f2fd709512a12a16bfd4837a5d838275ab1922240f2021d6537d395"
+    },
+    {
+      "path": "wallet-max.png",
+      "size": [
+        720,
+        1280
+      ],
+      "sha256": "b02241e2d5652a4f8025750614c469aa337b505ef6847f5fbd01b394c8a969d4"
+    },
+    {
+      "path": "pages/home-selected.png",
+      "size": [
+        720,
+        1280
+      ],
+      "sha256": "83cbcc49a94999bcb7b479c82707cd3535a493cada8ace3a07ac5ceea0e96a6f"
+    },
+    {
+      "path": "pages/home-tomorrow.png",
+      "size": [
+        720,
+        1280
+      ],
+      "sha256": "70443d9cfeeb789c0bc7ab141f4640556e4d83484344dc4b5b6b00db1c69478a"
+    },
+    {
+      "path": "pages/home-daily-rewards.png",
+      "size": [
+        720,
+        1280
+      ],
+      "sha256": "0b85042fb52b74d293d326fd0e07231201f0a46cc2360de932f228c4cc554d1c"
+    },
+    {
+      "path": "pages/home-reward-result.png",
+      "size": [
+        720,
+        1280
+      ],
+      "sha256": "e5dab0beca768e2de704d9b4e5b8407d1ee763446d212e0473b22bbcbdaf205b"
+    },
+    {
+      "path": "pages/home-night.png",
+      "size": [
+        720,
+        1280
+      ],
+      "sha256": "76e86965932dccc42a7a43f46f4650eb6c2534b2b955c125dadfd373f490d859"
+    },
+    {
+      "path": "pages/deck-main.png",
+      "size": [
+        720,
+        1280
+      ],
+      "sha256": "12ccfdbcbd4dc4cd5fcd9ae014ccd8c9a257b6976233a439df944a633be306cd"
+    },
+    {
+      "path": "pages/deck-upgrade.png",
+      "size": [
+        720,
+        1280
+      ],
+      "sha256": "a29f2998a40abecfef85be267cd6935778e2b337cae6112da471d0b9bbbb5b9d"
+    },
+    {
+      "path": "pages/deck-scroll.png",
+      "size": [
+        720,
+        1280
+      ],
+      "sha256": "b0a35feea73cecfd3b655e9922c750c5a0710fd732de2b53d2d8640b90219dd3"
+    },
+    {
+      "path": "pages/room-entry.png",
+      "size": [
+        720,
+        1280
+      ],
+      "sha256": "fc1b16a5579544c25f8c0729a482a1d5148ff05ad780fd37bfc946599f7a62bf"
+    },
+    {
+      "path": "pages/room-error.png",
+      "size": [
+        720,
+        1280
+      ],
+      "sha256": "0bd938dad8b001b6e679c4f2b28fe3d66208e069c5b13f3c956dc95a92310b3d"
+    },
+    {
+      "path": "pages/room-host.png",
+      "size": [
+        720,
+        1280
+      ],
+      "sha256": "93c026b2bd433527f0eab3b33df82a7e82066509cd0ec0292a07aa0dca5e9f2c"
+    },
+    {
+      "path": "pages/room-guest.png",
+      "size": [
+        720,
+        1280
+      ],
+      "sha256": "94f578f53fb36f42b8bd8d1513b47b0e3547ca5da05a6d178e1c1640a669c17a"
+    },
+    {
+      "path": "pages/room-ready.png",
+      "size": [
+        720,
+        1280
+      ],
+      "sha256": "b4ebde33448be88469f82590fe9db6d1376e6636205fe80c884b8ed153482da0"
+    },
+    {
+      "path": "pages/account-center.png",
+      "size": [
+        720,
+        1280
+      ],
+      "sha256": "1ab51405e167fa229acdbb140063fdc26991508c398b2664d563826e4450b396"
+    },
+    {
+      "path": "pages/account-agreement.png",
+      "size": [
+        720,
+        1280
+      ],
+      "sha256": "ef7f34f1dc44b2d9933610c3dbf632f8a448cd99e7877bff89ebe4eacef690d8"
+    },
+    {
+      "path": "pages/account-login.png",
+      "size": [
+        720,
+        1280
+      ],
+      "sha256": "627b921c762e20c2ef5295d4503b334621bba074fc8204610543a5df2be1aa32"
+    },
+    {
+      "path": "pages/account-switch.png",
+      "size": [
+        720,
+        1280
+      ],
+      "sha256": "21d2a7bf9ade64b8a9ea1e7a15fd792a05cc75386eeae9410c195732f3a76687"
+    },
+    {
+      "path": "pages/account-avatar.png",
+      "size": [
+        720,
+        1280
+      ],
+      "sha256": "5b6824357dd30334520b6f5bf453b25d4f35355edee9b0a5eac4ead337989dc8"
+    },
+    {
+      "path": "gacha/final-11-no-tickets.png",
+      "size": [
+        720,
+        1280
+      ],
+      "sha256": "3912eb6e39605cb66986313ec65abfce64b7b7d519090e50d165819b8cabf0ba"
+    },
+    {
+      "path": "gacha/final-history-empty.png",
+      "size": [
+        720,
+        1280
+      ],
+      "sha256": "d62e9075807513722cc23a0357452b19db5f796847b71434c348932cf6d7fad0"
+    },
+    {
+      "path": "gacha/final-06-poster.png",
+      "size": [
+        720,
+        1280
+      ],
+      "sha256": "fb6fb7970b679307b98fe3e6999a9a08f4547f807f1f77a7ef653e78cd716a89"
+    },
+    {
+      "path": "gacha/final-07-opening.png",
+      "size": [
+        720,
+        1280
+      ],
+      "sha256": "9702cb07399ed97cf01ed124d85534c45e43be510ad90a352349b05db6580321"
+    },
+    {
+      "path": "gacha/final-09-mouse-hero.png",
+      "size": [
+        720,
+        1280
+      ],
+      "sha256": "0e7d741b050a0f37f9bd0ce8166004b779e36b5dc139c28195c4cee2e943a6b6"
+    },
+    {
+      "path": "gacha/final-08-real-ten-result.png",
+      "size": [
+        720,
+        1280
+      ],
+      "sha256": "52cb3c753a5d5920f1721a8e01dc620b64093f69733e4228bf5d9cae38d901be"
+    },
+    {
+      "path": "gacha/final-10-real-recent-history.png",
+      "size": [
+        720,
+        1280
+      ],
+      "sha256": "49d6e42963abeac67d4b066eaf6ae71239fcac37aa755a3ab9c22caa611e971b"
+    },
+    {
+      "path": "export-loading.png",
+      "size": [
+        405,
+        720
+      ],
+      "sha256": "2b49891d367599c81fdaa72883c57fe16592b01fd3f8ec5b28fdd7a9bc9b9caa"
+    },
+    {
+      "path": "export-lobby.png",
+      "size": [
+        405,
+        720
+      ],
+      "sha256": "f6899e26797f396f15d9952bf40460a41006aa3d36a22127f9984587c8d61b04"
+    },
+    {
+      "path": "export-gacha.png",
+      "size": [
+        405,
+        720
+      ],
+      "sha256": "1784ef5791c168a0ccecd92963cbee117b1a51883c8d76fbe69d82c41aae98fb"
+    },
+    {
+      "path": "export-history.png",
+      "size": [
+        405,
+        720
+      ],
+      "sha256": "3636a7f01a4adaf5eab323e37de7f559f7faf463f9e432e6419bc8a197ff9243"
+    }
+  ],
+  "engine": "Godot 4.6.2 stable 71f334935",
+  "rendering": "OpenGL 3.3 Compatibility, RTX 4060 Laptop GPU; Windows build launched from its normal bootstrap.",
+  "gacha_gpu_checks": 176,
+  "gacha_headless_checks": 40,
+  "page_checks": 43,
+  "asset_check": {
+    "runtime_animal_cards": 60,
+    "alpha_bottom_unchanged": 60,
+    "native_card_size": [
+      480,
+      480
+    ],
+    "source_identities": "existing card IDs and original props",
+    "rigged_animation": "retained existing fox animation"
+  },
+  "evidence_limits": [
+    "Internet room and account visual states used isolated in-memory fixtures.",
+    "Android debug APK signature and arm64 ABI checked. No device gameplay test.",
+    "No online release or server deployment."
+  ],
+  "artifacts": [
+    {
+      "path": "build/windows/JungleLaw-art-20261205.exe",
+      "bytes": 162858936,
+      "sha256": "6f8786d4ec0d0f5cb1c9c84ff17c3d6abb019d900926001bed9a352e975917c6"
+    },
+    {
+      "path": "build/android/JungleLaw-art-20261205-debug.apk",
+      "bytes": 86471579,
+      "sha256": "e020280f796c1a4255744c10438a3cbd323cf13217c07c967764fb39b6b91bc0"
+    }
+  ],
+  "summary_image": {
+    "path": "output/qa/approved-art-20261205/runtime-overview.png",
+    "sha256": "26e455783093141f73659fc4f3412aba77d32e7fe6e685a0fa4a0589baa8e54b"
+  }
+}

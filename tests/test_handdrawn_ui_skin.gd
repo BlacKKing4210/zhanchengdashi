@@ -81,7 +81,9 @@ func _ready() -> void:
 	for texture in UISkin.TERRAIN:
 		check(texture.get_width() > 0 and texture.get_height() > 0, "terrain imported")
 	var style = UISkin.panel(UISkin.SURFACE)
-	check(style.border_width_left == 0 and style.border_width_top == 0, "B surfaces have no outline")
+	for side in [SIDE_LEFT, SIDE_TOP, SIDE_RIGHT, SIDE_BOTTOM]:
+		check(style.get_border_width(side) == 3, "forest panel outline")
+	check(style.border_color == UISkin.INK, "forest panel ink")
 	check(style.shadow_size <= 3, "shallow shadow")
 	check(style == UISkin.panel(UISkin.SURFACE), "style objects cached")
 	for field_name in ["account_username_field", "account_name_field", "account_password_field", "online_room_code_field"]:

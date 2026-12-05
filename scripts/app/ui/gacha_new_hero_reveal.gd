@@ -3,6 +3,8 @@ extends RefCounted
 signal hero_revealed(card: Dictionary)
 const CardRules = preload("res://scripts/app/systems/card_rules.gd")
 const UISkin = preload("res://scripts/app/ui/handdrawn_ui_skin.gd")
+const Effects = preload("res://scripts/app/ui/gacha_effects.gd")
+const MOUSE = preload("res://assets/ui/approved/gacha/mouse.webp")
 const REVEAL_SECONDS = 2.0
 const FLIP_SECONDS = 0.56
 const SIZE = Vector2(720, 1280)
@@ -84,10 +86,16 @@ func draw() -> void:
 	if not active():
 		return
 	var color = UISkin.rarity(String(current.get("rarity", "common")))
-	app.draw_rect(Rect2(Vector2.ZERO, SIZE), UISkin.PAPER)
-	app.draw_circle(Vector2(360, 525), 326, color.lerp(UISkin.PAPER, 0.68))
-	app.draw_circle(Vector2(360, 525), 254, color.lerp(UISkin.PAPER, 0.42))
-	_draw_rays(Vector2(360, 525), color)
+	if app.has_method("_draw_forest"):
+		app._draw_forest(Rect2(Vector2.ZERO, SIZE))
+		app.draw_rect(Rect2(Vector2.ZERO, SIZE), Color(0, 0, 0, 0.14))
+		Effects.draw(app, Vector2(360, 535), 419, elapsed)
+	else:
+		# Owners without the game forest renderer can still inspect this presenter.
+		app.draw_rect(Rect2(Vector2.ZERO, SIZE), UISkin.PAPER)
+		app.draw_circle(Vector2(360, 525), 326, color.lerp(UISkin.PAPER, 0.68))
+		app.draw_circle(Vector2(360, 525), 254, color.lerp(UISkin.PAPER, 0.42))
+		_draw_rays(Vector2(360, 525), color)
 	if stage == "hero":
 		_draw_hero()
 	else:
@@ -130,7 +138,7 @@ func _draw_paw(center: Vector2, color: Color) -> void:
 
 func _draw_hero() -> void:
 	_draw_portrait(Rect2(96, 260, 528, 528))
-	_text(String(current.get("name", current.get("id", ""))), Rect2(64, 840, 592, 64), 46)
+	_text(String(current.get("name", current.get("id", ""))), Rect2(64, 840, 592, 64), 46, Color("fff6d8") if app.has_method("_draw_forest") else UISkin.INK)
 	_draw_slogan()
 	app.draw_style_box(UISkin.panel(UISkin.PRIMARY, 18, true), Rect2(138, 1112, 444, 76))
 	_text("继续", Rect2(138, 1112, 444, 76), 34)
@@ -163,7 +171,7 @@ func _draw_slogan() -> void:
 
 
 func _draw_portrait(rect: Rect2, entrance_motion: bool = true) -> void:
-	var texture: Texture2D = app._card_art_texture_or_null(current)
+	var texture: Texture2D = _portrait_texture()
 	if texture == null:
 		return
 	var normalized: Rect2 = app._animal_texture_visible_rect(texture)
@@ -176,6 +184,13 @@ func _draw_portrait(rect: Rect2, entrance_motion: bool = true) -> void:
 	var offset = Vector2(0, 14 * (1.0 - entrance) + sin(elapsed * 1.5) * 3) if entrance_motion else Vector2.ZERO
 	var target = Rect2(rect.get_center() - size * 0.5 + offset, size)
 	app.draw_texture_rect_region(texture, target, source)
+
+
+func _portrait_texture() -> Texture2D:
+	# One runtime texture, also available to collection cards; never replace other IDs.
+	if String(current.get("id", "")) == "mouse" and app.has_method("_draw_forest"):
+		return MOUSE
+	return app._card_art_texture_or_null(current)
 
 
 func _text(content: String, rect: Rect2, font_size: int, color: Color = UISkin.INK) -> void:

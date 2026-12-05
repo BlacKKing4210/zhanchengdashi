@@ -1,27 +1,41 @@
 extends RefCounted
-## Approved B skin. Cached styles and original terrain, no gameplay state.
-const PAPER = Color("f4eee3")
-const SURFACE = Color("e9dfce")
-const RAISED = Color("f6f0e7")
-const INK = Color("332f29")
-const PRIMARY = Color("f3c454")
-const PROMOTED = Color("f5a13e")
-const SECONDARY = Color("87babb")
-const NAV_IDLE = Color("b6c9c6")
-const DISABLED = Color("ddd7cc")
-const DISABLED_INK = Color("625d55")
-const GOLD = Color("ecc45f")
-const UPGRADE_DOT = Color("e94b4f")
-const TILE_READY = Color("fff000")
+## Shared colors and separated artwork from the approved forest presentation.
+const PAPER = Color("fbf5e6")
+const SURFACE = Color("fbf5e6")
+const RAISED = Color("fffaf0")
+const INK = Color("10172c")
+const NAVY = Color("1d2e4c")
+const PRIMARY = Color("8bec38")
+const PROMOTED = Color("ffd331")
+const SECONDARY = NAVY
+const NAV_IDLE = NAVY
+const DISABLED = Color("c5c6c8")
+const DISABLED_INK = Color("505761")
+const GOLD = Color("ffd331")
+const UPGRADE_DOT = Color("ee4753")
+const TILE_READY = Color("fff03c")
 const TILE_READY_EDGE = Color("9d721b")
-const TILE_UNAVAILABLE = Color(0.78, 0.72, 0.62)
-const SAGE = Color("ced4a9")
-const BLUE = Color("b8cfdf")
-const LILAC = Color("cdb9d6")
+const TILE_UNAVAILABLE = Color("bab5a9")
+const SAGE = Color("bad68f")
+const BLUE = Color("85cae9")
+const LILAC = Color("c6a8d4")
 const PEACH = Color("eabca5")
-const PROGRESS = Color("518878")
-const LOCKED = Color("d3cbbd")
-const TERRAIN_COLORS = [Color("f5d46c"), Color("88c9df"), Color("c697d0"), Color("858580"), Color("b4d574"), Color("f4a372"), Color("e77e9a"), Color("f5e7ce")]
+const PROGRESS = Color("83da41")
+const LOCKED = Color("c5c6c8")
+const FOREST = preload("res://assets/ui/approved/forest.webp")
+const COIN = preload("res://assets/ui/approved/coin.svg")
+const TICKET = preload("res://assets/ui/approved/ticket.svg")
+const STAR = preload("res://assets/ui/approved/star.svg")
+const HEART = preload("res://assets/ui/approved/heart.svg")
+const PAW = preload("res://assets/ui/approved/paw.svg")
+const NAV_ICONS = [
+	preload("res://assets/ui/approved/nav_home.svg"),
+	preload("res://assets/ui/approved/nav_deck.svg"),
+	preload("res://assets/ui/approved/nav_battle.svg"),
+	preload("res://assets/ui/approved/nav_gacha.svg"),
+	preload("res://assets/ui/approved/nav_room.svg"),
+]
+const TERRAIN_COLORS = [Color("dcbe70"), Color("6fb1c7"), Color("b192c4"), Color("959696"), Color("9abb75"), Color("e7a477"), Color("de8fa3"), Color("f1dfbb")]
 const TERRAIN = [
 	preload("res://assets/art/terrain/handdrawn/yellow.png"),
 	preload("res://assets/art/terrain/handdrawn/blue.png"),
@@ -44,8 +58,10 @@ static func panel(fill: Color, radius: float = 12.0, shadow: bool = true) -> Sty
 		style.bg_color = fill
 		style.set_corner_radius_all(int(radius))
 		style.anti_aliasing = true
+		style.set_border_width_all(3 if radius >= 8 else 1)
+		style.border_color = Color(INK, fill.a)
 		if shadow:
-			style.shadow_color = Color(0.28, 0.22, 0.14, 0.13 * fill.a)
+			style.shadow_color = Color(INK, 0.40 * fill.a)
 			style.shadow_size = 3
 			style.shadow_offset = Vector2(0, 3)
 		_styles[key] = style
@@ -53,14 +69,7 @@ static func panel(fill: Color, radius: float = 12.0, shadow: bool = true) -> Sty
 
 
 static func surface_color(fill: Color) -> Color:
-	if fill in [PAPER, SURFACE, RAISED, INK, PRIMARY, PROMOTED, SECONDARY, NAV_IDLE, DISABLED, GOLD, SAGE, BLUE, LILAC, PEACH, PROGRESS, LOCKED]:
-		return fill
-	var mapped = SURFACE
-	if fill.v > 0.90 and fill.s < 0.20: mapped = RAISED
-	elif fill.s > 0.2 and fill.h > 0.18 and fill.h < 0.45: mapped = SAGE
-	elif fill.s > 0.2 and fill.h > 0.45 and fill.h < 0.65: mapped = BLUE
-	mapped.a = fill.a
-	return mapped
+	return fill
 
 
 static func rarity(rarity_id: String) -> Color:

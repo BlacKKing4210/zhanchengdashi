@@ -163,13 +163,16 @@ func _type_icon(kind: String, center: Vector2, size: float, background: Color = 
 			app.draw_arc(center + Vector2(26, 12) * s, 29 * s, 2.0, 4.7, 18, background, 3 * s, true)
 
 func draw() -> void:
-	app.draw_rect(Rect2(0, 0, 720, 1280), Color("e7e6d7") if not simulation.is_night() else Color("bec6ce"))
+	app._draw_forest(Rect2(0, 0, 720, 1280))
 	for p in visible:
 		_draw_plot(p)
 	_draw_residents()
-	# Opaque UI masks the pan-able world, keeping all essential labels in bounds.
-	app.draw_rect(Rect2(0, 0, 720, 194), Palette.PAPER)
-	app.draw_rect(Rect2(0, 950, 720, 330), Palette.PAPER)
+	# Cover world overflow with matching forest crops; preserve the map hit region.
+	_draw_forest_chrome(Rect2(0, 0, 720, 194))
+	_draw_forest_chrome(Rect2(0, 950, 720, 330))
+	if simulation.is_night():
+		app.draw_rect(Rect2(0, 0, 720, 1280), Color(0.08, 0.15, 0.30, 0.24))
+	_panel(Rect2(24, 80, 672, 114), Palette.SURFACE, 20)
 	app._draw_top_bar()
 	_text("动物家园", Rect2(26, 81, 236, 50), 40)
 	_panel(Rect2(487, 84, 201, 43), Palette.BLUE if simulation.is_night() else Palette.GOLD)
@@ -185,6 +188,13 @@ func draw() -> void:
 		app.draw_circle(claim_button().position + Vector2(claim_button().size.x - 4, 3), 8, Palette.UPGRADE_DOT)
 	_draw_details()
 
+func _draw_forest_chrome(rect: Rect2) -> void:
+	var texture_size = Palette.FOREST.get_size()
+	var scale_factor = maxf(720.0 / texture_size.x, 1280.0 / texture_size.y)
+	var crop = Vector2(720, 1280) / scale_factor
+	var source = Rect2((texture_size - crop) * 0.5 + rect.position / scale_factor, rect.size / scale_factor)
+	app.draw_texture_rect_region(Palette.FOREST, rect, source)
+
 func _draw_plot(p: Dictionary) -> void:
 	var c = plot_point(p.id)
 	var radius = Simulation.RADIUS * zoom
@@ -194,11 +204,11 @@ func _draw_plot(p: Dictionary) -> void:
 	var points = Simulation.corners(c, radius * 0.93)
 	var uv = PackedVector2Array()
 	for point in points: uv.append((point - c) / (Vector2(radius * 2, radius * sqrt(3.0)) * 1.01) + Vector2(0.5, 0.5))
-	app.draw_polyline(_closed(Simulation.corners(c, radius)), Color("b7aa91"), 5.0 * zoom, true)
+	app.draw_polyline(_closed(Simulation.corners(c, radius)), Color("8d7950"), 5.0 * zoom, true)
 	if owned: app.draw_polygon(points, PackedColorArray([Color.WHITE]), uv, Palette.TERRAIN[terrain])
-	else: app.draw_colored_polygon(points, Color("dedad3"))
+	else: app.draw_polygon(points, PackedColorArray([Color.WHITE]), uv, Palette.TERRAIN[7])
 	if owned and p.id == selected:
-		app.draw_polyline(_closed(Simulation.corners(c, radius * 0.95)), Color("795c2c"), 4.0, true)
+		app.draw_polyline(_closed(Simulation.corners(c, radius * 0.95)), Palette.GOLD, 4.0, true)
 	# Draw the whole world continuously; the opaque page chrome clips it naturally.
 	# Full-price visibility below is a purchase guard, never a drawing switch.
 	if owned:
@@ -294,7 +304,7 @@ func _reward_groups() -> Array:
 	return groups.values()
 
 func _draw_modal() -> void:
-	app.draw_rect(Rect2(0, 0, 720, 1280), Color(0.12, 0.13, 0.17, 0.58))
+	app.draw_rect(Rect2(0, 0, 720, 1280), Color(0.04, 0.07, 0.12, 0.48))
 	_panel(Rect2(48, 235, 624, 808), Palette.PAPER, 24)
 	_text("今日家园收益" if modal == "claim" else "收益已到账", Rect2(74, 268, 530, 54), 38)
 	app._cta(close_button(), "×", false, not busy)
