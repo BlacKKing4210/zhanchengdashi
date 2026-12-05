@@ -1,0 +1,446 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>动物拆件样板 · 丛林法则</title>
+<link rel="icon" href="__PAW__">
+<style>
+:root{--ink:#26372d;--muted:#56685b;--paper:#f6f5ed;--rule:#b9c4af;--accent:#26754c;--pad:clamp(12px,3.3vw,66px);font:15px/1.45 "DM Sans","Microsoft YaHei","PingFang SC",sans-serif;color:var(--ink);background:var(--paper);font-synthesis:none}
+*{box-sizing:border-box}body{margin:0}button,select,input{font:inherit}button,select{cursor:pointer}button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid #db7b25;outline-offset:3px}
+.mast{padding:22px var(--pad) 15px;display:flex;align-items:center;gap:14px;max-width:2000px;margin:auto}
+.mark{width:57px;height:57px;object-fit:contain;background:#e8e9cd;border:1px solid #b4bda1;border-radius:18px}
+.brand{margin:0 0 2px;color:var(--muted);font-size:12px;letter-spacing:.08em;font-weight:700}
+h1{font-size:clamp(26px,2.65vw,44px);line-height:1.08;letter-spacing:-.045em;margin:0;font-weight:850}
+.count{margin-left:auto;color:var(--muted);font-size:13px;white-space:nowrap}.count b{color:var(--ink);font-size:20px;font-variant-numeric:tabular-nums;margin-right:3px}
+.rail{position:sticky;top:0;z-index:3;background:var(--paper);border-block:1px solid var(--rule)}
+.controls{max-width:2000px;margin:auto;display:flex;gap:14px;align-items:center;justify-content:space-between;padding:10px var(--pad)}
+.actions,.transport{display:flex;align-items:center;gap:5px}.actions{padding:3px;background:#e7ebdf;border-radius:10px}
+button,select{color:var(--ink);border:0;background:transparent;border-radius:7px;min-height:37px}
+.actions button{padding:6px clamp(12px,1.6vw,24px);font-weight:700}.actions button[aria-pressed=true]{color:white;background:#265b40}
+button:hover,select:hover{background:#dce3d4}.transport button,.transport select{border:1px solid var(--rule);background:#fafaf5;padding:5px 10px;white-space:nowrap}
+#timeline{accent-color:var(--accent);width:clamp(75px,12vw,185px);cursor:pointer}
+#time{font:12px/1.2 "IBM Plex Mono",Consolas,monospace;color:var(--muted);min-width:78px;text-align:right;font-variant-numeric:tabular-nums}
+main{max-width:2000px;margin:auto;padding:18px var(--pad) 28px}
+#board{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:10px}
+.specimen{min-width:0;position:relative;background:#edf1e5;border:1px solid #ced6c5;border-radius:10px;overflow:hidden}
+.stage{position:relative;height:clamp(69px,7.7vw,159px);margin:6px 8px 0;background:radial-gradient(ellipse 41% 6% at 50% 87%,#ced6c389,transparent)}
+.name{display:block;text-align:center;font-size:14px;font-weight:700;padding:0 4px 6px;letter-spacing:.04em}
+#motion-canvas{position:fixed;inset:0;z-index:1;width:100%;height:100%;pointer-events:none}
+#status:not(:empty){margin:1em 0;color:var(--muted)}
+.specimen{padding:0}.specimen:focus-visible{outline-offset:-3px}.specimen:hover{border-color:#739277}
+#bones-canvas{position:fixed;inset:0;z-index:2;width:100%;height:100%;pointer-events:none}
+.viewbar{max-width:2000px;margin:0 auto;display:flex;align-items:center;flex-wrap:wrap;gap:10px;padding:0 var(--pad) 9px}
+.viewbar select{border:1px solid var(--rule);background:#fffef8;padding:3px 9px}
+#hint,.legend,.descriptor,.file-links{font-size:13px;color:var(--muted)}
+[hidden]{display:none!important}
+.inspect-head{display:flex;align-items:center;gap:14px;margin:0 0 14px;flex-wrap:wrap}.inspect-head h2{font-size:27px;margin:0}.inspect-head button,.inspect-head select,.part-list button{border:1px solid var(--rule);background:#fafaf5;padding:6px 12px}
+.inspect-layout{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(240px,1fr);gap:20px;align-items:start}
+#closeup{height:min(59vh,565px);min-height:250px;border:1px solid #c5cdbc;border-radius:12px;background:radial-gradient(ellipse 27% 3% at 50% 89%,#c6cfba88,transparent),#e9efdf}
+.inspector-aside h3{margin:0 0 8px;font-size:17px}.inspector-aside h3:not(:first-child){margin-top:16px}
+.part-list{display:flex;flex-wrap:wrap;gap:6px}.part-list button{display:grid;align-content:center;justify-items:center;min-width:74px;min-height:64px;gap:3px;font-size:13px}.part-list img{width:44px;height:39px;object-fit:contain}
+.part-list button[aria-pressed=true]{border-color:#356b46;background:#e2efdf;box-shadow:inset 0 0 0 1px #356b46}
+.legend{display:flex;gap:12px;flex-wrap:wrap;margin:8px 0}.legend span::before{content:"";display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:4px;border:1px solid #234}.legend .core::before{background:#ffcf67}.legend .limbs::before{background:#61eee0}.legend .accessories::before{background:#ef9ed9}
+.file-links{display:flex;flex-wrap:wrap;gap:12px;margin:12px 0}.file-links a{color:#1e593e;text-underline-offset:3px}
+@media(max-width:680px){.inspect-layout{grid-template-columns:1fr;gap:12px}.inspect-head{gap:7px}.inspect-head h2{font-size:22px}#closeup{height:clamp(216px,38vh,360px);min-height:0}.viewbar{gap:6px}.viewbar select{min-height:32px}.file-links{gap:8px}.part-list button{min-height:51px;min-width:65px}}
+@media(min-width:1660px){#board{grid-template-columns:repeat(10,minmax(0,1fr))}}
+@media(max-width:1050px){#board{grid-template-columns:repeat(6,minmax(0,1fr))}.stage{height:clamp(84px,10vw,118px)}}
+@media(max-width:780px){#board{grid-template-columns:repeat(5,minmax(0,1fr))}.controls{flex-wrap:wrap}.mast{padding-top:15px}.stage{height:clamp(75px,12vw,96px)}}
+@media(max-width:580px){.mast{gap:9px}.mark{width:44px;height:44px;border-radius:13px}.count{font-size:11px}.count b{font-size:17px}.controls{gap:6px;padding-block:6px}.actions,.transport{width:100%}.actions button{flex:1;min-height:40px}.transport{justify-content:space-between}.transport button,.transport select{min-height:37px;padding-inline:7px}#timeline{flex:1;min-width:36px;width:55px}#time{font-size:10px;min-width:60px}main{padding-top:10px}#board{grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}.stage{margin:4px 2px 0;height:clamp(56px,16vw,88px)}.name{font-size:12px;padding-bottom:5px}}
+@media(max-width:340px){#board{grid-template-columns:repeat(3,minmax(0,1fr))}#time{display:none}}
+#board{grid-template-columns:repeat(5,minmax(0,1fr));gap:13px}
+.specimen{padding-bottom:8px;align-self:stretch}
+.view-specimen{display:block;width:100%;padding:0}
+.view-specimen:hover{background:#e1e9da}
+.stage{height:clamp(104px,10vw,165px);margin:4px 8px}
+.thumbs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;margin:0 7px}
+.thumbs button{min-height:44px;display:flex;flex-direction:column;align-items:center;justify-content:center;background:#f9faf3;border:1px solid #d5ddcf;border-radius:5px;padding:3px 1px;line-height:1.25;font-size:11px}
+.thumbs button:hover{background:#fff;border-color:#799b7e}
+.thumbs img{width:28px;height:24px;object-fit:contain;margin-bottom:1px}
+#part-zoom{margin-bottom:6px;border:1px solid var(--rule);padding:3px 10px}
+body[data-display="art"] .legend{display:none}
+#spread{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:6px}
+.spread-card{padding:4px;border:1px solid #c5cdbc;border-radius:9px;background:#edf1e5}
+.spread-stage{display:block;height:clamp(80px,12vh,134px)}
+.spread-card .name{font-size:13px}
+#view-arrangement{display:flex;gap:5px;margin-bottom:8px}#view-arrangement button{border:1px solid var(--rule);padding:5px 12px}#view-arrangement button[aria-pressed=true]{background:#265b40;color:white}
+@media(max-width:1050px){#board{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(max-width:780px){#board{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:580px){#board{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}.thumbs{grid-template-columns:repeat(3,minmax(0,1fr));margin:0 4px;gap:3px}.stage{height:99px}.count{white-space:normal;text-align:right}}
+</style>
+<header class="mast"><img class="mark" src="__PAW__" alt=""><div><p class="brand">丛林法则</p><h1>动物拆件样板</h1></div><span class="count"><b>10</b> 只动物</span></header>
+<div class="rail"><div class="controls">
+<div class="actions" role="group" aria-label="全部角色的动作">
+<button data-action="celebrate" aria-pressed="true">庆祝</button><button data-action="idle" aria-pressed="false">待机</button><button data-action="move" aria-pressed="false">移动</button><button data-action="attack" aria-pressed="false">攻击</button><button data-action="reveal" aria-pressed="false">登场</button></div>
+<div class="transport" role="group" aria-label="同步播放控制"><button id="play-toggle">暂停</button><button id="replay">重播</button>
+<select id="speed" aria-label="播放速度"><option value=".25">0.25×</option><option value=".5">0.5×</option><option value="1" selected>1×</option><option value="2">2×</option></select>
+<input type="range" id="timeline" min="0" max="1000" value="0" aria-label="动作进度"><output id="time"></output></div></div>
+<div class="viewbar"><label for="view-mode">显示</label><select id="view-mode"><option value="art" selected>仅动作</option><option value="overlay">动作＋骨骼</option><option value="bones">仅骨骼</option></select><span id="hint">点角色看全身，点下方拆件看放大动作。</span></div></div>
+<main><div id="status" role="status">正在载入动物动作…</div><div id="board" aria-label="全部动物"></div>
+<section id="inspector" hidden aria-labelledby="spec-title">
+<div class="inspect-head"><button id="back">← 全部动物</button><h2 id="spec-title"></h2><span class="descriptor" id="spec-count"></span><select id="pick-animal" aria-label="切换角色"></select></div>
+<div class="inspect-layout"><div><div id="view-arrangement" role="group" aria-label="拆件排列"><button id="combined" aria-pressed="true">组合动作</button><button id="exploded" aria-pressed="false">摊开拆件</button></div><div id="closeup" role="img" aria-label="放大动作与关节"></div><div id="spread" hidden></div><div class="legend"><span class="core">躯干与头</span><span class="limbs">四肢与尾</span><span class="accessories">附属部位</span></div></div>
+<aside class="inspector-aside"><h3>可见拆件</h3><div class="part-list" id="part-list" role="group" aria-label="单独查看拆件"></div><p class="descriptor" id="part-info"></p><button id="part-zoom" hidden></button>
+<h3>关节</h3><select id="pick-bone" aria-label="标出关节"></select><div class="descriptor" id="bone-info"></div>
+<div class="file-links"><a id="source-rig">打开可编辑骨骼工程</a><a id="source-portrait" target="_blank" rel="noopener">查看参考原画</a></div></aside></div></section></main>
+<canvas id="motion-canvas" aria-hidden="true"></canvas>
+<canvas id="bones-canvas" aria-hidden="true"></canvas>
+<script id="sheet-data" type="application/json">__SHEET_DATA__</script>
+<script>
+"use strict";
+const $ = selector => document.querySelector(selector);
+const board = $("#board"), timeline = $("#timeline"), toggle = $("#play-toggle");
+let canvas = $("#motion-canvas");
+const sheet = JSON.parse($("#sheet-data").textContent);
+const animals = sheet.animals, textures = [sheet.atlas,...sheet.extra_atlases].map(() => new Image());
+const bonesCanvas = $("#bones-canvas"), skeletonContext = bonesCanvas.getContext("2d");
+let focusAnimal = null, selectedPart = -1, selectedBone = -1, displayMode = $("#view-mode").value, boardScroll = 0;
+let zoomPart=true, spread=false, views=[];
+let action = "celebrate", seconds = 0, duration = 1, speed = 1, playing = true, lastTick = null;
+let render, layoutDirty = true, pictureDirty = true, lastPaint = "";
+let width, height, ratio;
+
+function decodeVertices(base64) {
+  const raw = atob(base64), bytes = Uint8Array.from(raw, c => c.charCodeAt(0));
+  return new Int16Array(bytes.buffer);
+}
+function prepare() {
+  for (const animal of animals) {
+    for (const clip of Object.values(animal.actions)) clip.samples = decodeVertices(clip.vertices);
+    for (const [key,track] of Object.entries(animal.skeleton.tracks)) animal.skeleton.tracks[key] = decodeVertices(track);
+    const entry=document.createElement("article"), card = document.createElement("button"), stage = document.createElement("div"), name = document.createElement("span");
+    entry.className="specimen";entry.dataset.id=animal.id;
+    card.className="view-specimen";card.type="button";card.setAttribute("aria-label","查看"+animal.name+"的骨骼与拆件");card.onclick=()=>inspect(animal);
+    $("#pick-animal").add(new Option(animal.name,animal.id));
+    stage.className = "stage"; name.className = "name"; name.textContent = animal.name;
+    const thumbs=document.createElement("div");thumbs.className="thumbs";thumbs.setAttribute("aria-label",animal.name+"的拆件");
+    for(const [i,part] of animal.skeleton.parts.entries()){
+      const button=document.createElement("button"),img=new Image(),label=partLabel(part.name,animal);
+      button.type="button";button.setAttribute("aria-label","放大"+animal.name+"的"+label);button.title=label+" · "+part.artwork;
+      img.src=part.thumb;img.alt="";button.append(img,document.createTextNode(label));button.onclick=()=>inspect(animal,i);thumbs.append(button);
+    }
+    card.append(stage, name);entry.append(card,thumbs);board.append(entry);animal.stage=stage;
+    animal.indices = Uint16Array.from(animal.indices);
+    animal.uv = Float32Array.from(animal.uv);
+  }
+}
+function partBounds(animal, part) {
+  return (part || animal).view_bounds[action];
+}
+function measure() {
+  width = document.documentElement.clientWidth; height = window.innerHeight;
+  ratio = Math.min(window.devicePixelRatio || 1, 2);
+  const w = Math.round(width * ratio), h = Math.round(height * ratio);
+  if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; }
+  if (bonesCanvas.width!==w || bonesCanvas.height!==h) {bonesCanvas.width=w;bonesCanvas.height=h;}
+  views=[];
+  function add(animal,element,part,localFit,big){
+    const rect=element.getBoundingClientRect();
+    if(rect.bottom<=0 || rect.top>=height)return;
+    const [bx,by,w,h]=partBounds(animal,localFit ? part : animal);
+    const scale=Math.min(rect.width*.88/w,rect.height*.84/h);
+    const place=[rect.left+(rect.width-w*scale)/2-bx*scale,rect.top+(rect.height-h*scale)/2-by*scale,scale];
+    views.push({animal,part,place,stage:rect,big});
+    if(big)animal.place=place;
+  }
+  if(focusAnimal && spread){
+    $("#spread").querySelectorAll(".spread-stage").forEach((el,i)=>add(focusAnimal,el,focusAnimal.skeleton.parts[i],true,false));
+  }else if(focusAnimal){
+    const part=focusAnimal.skeleton.parts[selectedPart];
+    add(focusAnimal,$("#closeup"),part,part && zoomPart,true);
+  }else{
+    for(const animal of animals)add(animal,animal.stage,null,false,false);
+  }
+  layoutDirty = false; pictureDirty = true;
+}
+function frameIndex(animal) {
+  const clip = animal.actions[action];
+  const loop=!focusAnimal && ["idle","move","celebrate"].includes(action) && seconds>clip.duration;
+  return Math.round(Math.min(1,(loop ? seconds%clip.duration : seconds)/clip.duration)*clip.intervals);
+}
+const labels={root:"根节点",hip:"髋部",chest:"胸部",head:"头",body:"身体",base:"底层",portrait:"原画网格",torso:"躯干",core:"躯干",forearm:"前臂",upperarm:"上臂",thigh:"大腿",shin:"小腿",arm:"手臂",hand:"手",leg:"腿",foot:"脚",paw:"爪",tail:"尾",tentacle:"触手",ear:"耳",wing:"翅膀",fin:"鳍",headwear:"头饰",gear:"装备",prop:"道具",held:"手持",weapon:"武器",shield:"盾",staff:"杖",front:"前",back:"后",near:"近侧",far:"远侧",upper:"上",lower:"下",other:"另一侧",left:"左",right:"右",l:"左",r:"右",main:"主体",face:"脸",hat:"帽子",cape:"披风",carrot:"胡萝卜",spear:"长矛",axe:"斧",blade:"刀刃",sword:"剑",bow:"弓",spoon:"勺",book:"书",flag:"旗",orb:"法球",torch:"火把",ribbon:"飘带",tool:"工具",bag:"包",accessory:"配饰",shell:"甲壳",cuff:"袖口",palm:"手掌",grip:"握柄",headpiece:"头饰",bodybase:"躯干"};
+function partLabel(name,animal=focusAnimal) {
+  if(name==="face" && animal?.fully_redrawn)return "头部";
+  if(name==="hand_l" || name==="hand_r"){
+    const side=name==="hand_l"?"左":"右";
+    if(["sparrow","chicken","pigeon"].includes(animal?.id))return side+"翼";
+    if(animal?.id==="dolphin")return side+"鳍";
+  }
+  if(name==="dorsal_fin")return "背鳍";
+  if(name==="collar")return "围领";
+  const terms={antenna_l:"左触角",antenna_r:"右触角",arm_guard:"护臂",axe_grip:"持斧",backpack:"背包",banana:"香蕉",bedroll:"铺盖卷",bone_club:"骨棒",bow_grip:"持弓",comb:"鸡冠",cup:"杯子",dagger:"匕首",foreleg_l:"左前肢",foreleg_r:"右前肢",fork:"叉子",iron_hook:"铁钩",mace:"钉锤",mailbag:"邮袋",mane_tail:"鬃尾",orb_staff:"宝珠杖",rear_flipper:"后鳍肢",rear_tentacle:"后触手",shovel:"铲子",spear_grip:"持矛",staff_grip:"持杖",tail_base:"尾根",tail_fan:"尾扇",tail_fluke:"尾鳍",tail_tip:"尾尖",wing_fan:"扇翼",wrench:"扳手",hand_l:"左手",hand_r:"右手",foot_l:"左脚",foot_r:"右脚",ear_l:"左耳",ear_r:"右耳"};
+  if(terms[name])return terms[name];
+  return name.split(/[_\- ]+/).map(word=>{const m=word.match(/^([a-z]+)(\d*)$/i);return m && labels[m[1]] ? labels[m[1]]+m[2] : word;}).join(" ");
+}
+function boneGroup(name) {
+  if (["root","hip","chest","head"].includes(name)) return 0;
+  return /arm|thigh|shin|tail|tentacle|leg|foot|hand|wing|paw|fin/.test(name) ? 1 : 2;
+}
+function setBone(i) {
+  selectedBone=i; $("#pick-bone").value=String(i);
+  const el=$("#bone-info"), b=focusAnimal.skeleton.bones[i];
+  el.textContent=b ? b.name+(b.parent!=null ? " · 父骨 "+focusAnimal.skeleton.bones[b.parent].name : " · 骨架根节点") : "";
+  pictureDirty=true;
+}
+function setPart(i) {
+  spread=false;
+  updateArrangement();
+  selectedPart=i;
+  const p=focusAnimal.skeleton.parts[i];
+  $("#part-info").textContent=p ? partLabel(p.name)+" · "+p.artwork+" · "+p.bones.length+" 根关联骨骼" : (focusAnimal.fully_redrawn?"全身由独立重绘的闭合部件组合。":"组合显示全部图层");
+  $("#part-list").querySelectorAll("button").forEach((button,k)=>button.setAttribute("aria-pressed",String(k===i+1)));
+  const zoom=$("#part-zoom");zoom.hidden=i<0;zoom.textContent=zoomPart?"切换到全身比例":"局部放大";
+  layoutDirty=true;setBone(-1);
+}
+function updateArrangement(){
+  $("#spread").hidden=!spread;$("#closeup").hidden=spread;
+  $("#exploded").setAttribute("aria-pressed",String(spread));$("#combined").setAttribute("aria-pressed",String(!spread));
+  layoutDirty=true;pictureDirty=true;
+}
+$("#combined").onclick=()=>setPart(-1);
+$("#exploded").onclick=()=>{
+  setPart(-1);spread=true;updateArrangement();$("#part-info").textContent="所有拆件同步播放。点任一拆件可单独放大。";
+};
+$("#part-zoom").onclick=()=>{zoomPart=!zoomPart;setPart(selectedPart);};
+function syncDuration(){
+  duration=focusAnimal ? focusAnimal.actions[action].duration : Math.max(...animals.map(a=>a.actions[action].duration));
+  seconds=Math.min(seconds,duration);
+}
+function inspect(animal,part=-1) {
+  if (!focusAnimal) boardScroll=scrollY;
+  focusAnimal=animal; board.hidden=true; $("#inspector").hidden=false; $("#hint").textContent="点拆件可单独播放，点骨段可查看父骨。";
+  $("#pick-animal").value=animal.id; $("#spec-title").textContent=animal.name;
+  const {bones,parts}=animal.skeleton;
+  $("#spec-count").textContent=bones.length+" 根骨骼 · "+parts.length+" 个图层";
+  $("#source-rig").href="rigs/"+animal.id+".rigby"; $("#source-rig").title="rigs/"+animal.id+".rigby";
+  $("#source-rig").textContent="骨骼工程 · "+animal.id+".rigby";
+  if(!animal.originalURL){
+    const raw=Uint8Array.from(atob(animal.original_png),ch=>ch.charCodeAt(0));
+    animal.originalURL=URL.createObjectURL(new Blob([raw],{type:"image/png"}));
+  }
+  $("#source-portrait").href=animal.originalURL;
+  const list=$("#part-list");list.replaceChildren();
+  const spreadGrid=$("#spread");spreadGrid.replaceChildren();
+  for(const [i,p] of [null,...parts].entries()) {
+    const b=document.createElement("button"); b.type="button";
+    if(p){const img=new Image(); img.src=p.thumb; img.alt=""; b.append(img); b.title=p.name+" · "+p.bones.length+" 根骨骼";}
+    b.append(document.createTextNode(p ? partLabel(p.name) : "显示全部")); b.onclick=()=>setPart(i-1); list.append(b);
+    if(p){
+      const tile=document.createElement("button"),stage=document.createElement("span"),label=document.createElement("span");
+      tile.type="button";tile.className="spread-card";stage.className="spread-stage";label.className="name";
+      label.textContent=partLabel(p.name);tile.append(stage,label);tile.onclick=()=>setPart(i-1);spreadGrid.append(tile);
+    }
+  }
+  const bone=$("#pick-bone");bone.replaceChildren(new Option("全部关节","-1"));
+  for(const [i,b] of bones.entries()) bone.add(new Option(partLabel(b.name)+"  "+b.name,String(i)));
+  zoomPart=true;setPart(part);syncDuration();scrollTo(0,0);layoutDirty=true;pictureDirty=true;$("#back").focus({preventScroll:true});
+}
+function closeInspection() {
+  if(!focusAnimal) return;
+  const animal=focusAnimal; focusAnimal=null; selectedPart=-1; selectedBone=-1;spread=false;
+  board.hidden=false; $("#inspector").hidden=true;$("#hint").textContent="点角色看全身，点下方拆件看放大动作。";syncDuration();
+  scrollTo(0,boardScroll); animal.stage.parentElement.focus({preventScroll:true});layoutDirty=true;pictureDirty=true;
+}
+$("#back").onclick=closeInspection;
+$("#pick-animal").onchange=e=>inspect(animals.find(a=>a.id===e.target.value));
+function applyDisplay(value){
+  displayMode=value;document.body.dataset.display=value;$("#view-mode").value=value;pictureDirty=true;
+}
+$("#pick-bone").onchange=e=>{if(displayMode==="art")applyDisplay("overlay");setBone(Number(e.target.value));};
+$("#view-mode").onchange=e=>applyDisplay(e.target.value);
+addEventListener("keydown",e=>{if(e.key==="Escape")closeInspection();});
+function openLinkedAnimal(){
+  const linked=animals.find(animal=>animal.id===location.hash.slice(1));
+  if(linked)inspect(linked);else closeInspection();
+}
+addEventListener("hashchange",()=>{if(render)openLinkedAnimal();});
+$("#closeup").onclick=e=>{
+  const a=focusAnimal;
+  if(!a || displayMode==="art")return;
+  const [ox,oy,scale]=a.place, {bones,tracks,parts}=a.skeleton, data=tracks[action];
+  const start=frameIndex(a)*bones.length*4;
+  let nearest=-1, best=15;
+  for(const [i,bone] of bones.entries()){
+    if(selectedPart>=0 && !parts[selectedPart].bones.includes(i))continue;
+    if(!bone.length)continue;
+    const j=start+i*4, x=ox+data[j]*scale/16, y=oy+data[j+1]*scale/16;
+    const dx=(data[j+2]-data[j])*scale/16, dy=(data[j+3]-data[j+1])*scale/16;
+    const fraction=Math.max(0,Math.min(1,((e.clientX-x)*dx+(e.clientY-y)*dy)/(dx*dx+dy*dy || 1)));
+    const dist=Math.hypot(e.clientX-x-fraction*dx,e.clientY-y-fraction*dy);
+    if(dist<best){nearest=i;best=dist;}
+  }
+  setBone(nearest);
+};
+function drawSkeletons() {
+  const c=skeletonContext; c.setTransform(ratio,0,0,ratio,0,0);c.clearRect(0,0,width,height);
+  if(displayMode==="art")return;
+  const colors=["#ffcf67","#61eee0","#ef9ed9"];
+  for(const {animal:a,big,part,stage,place} of views){
+    c.save();c.beginPath();c.rect(stage.left,stage.top,stage.width,stage.height);c.clip();
+    const [ox,oy,scale]=place, bones=a.skeleton.bones, data=a.skeleton.tracks[action];
+    const at=frameIndex(a)*bones.length*4, loc=(j)=>ox+data[at+j]/16*scale, yloc=(j)=>oy+data[at+j]/16*scale;
+    const dot=big ? 3.8 : 1.7, line=big ? 3 : 1.35;
+    c.lineCap="round"; c.lineJoin="round";
+    for(const [i,b] of bones.entries()) {
+      if(!b.length && selectedBone!==i)continue;
+      if(part && !part.bones.includes(i) && selectedBone!==i)continue;
+      const j=i*4,x=loc(j),y=yloc(j+1),ex=loc(j+2),ey=yloc(j+3), dx=ex-x,dy=ey-y;
+      const length=Math.hypot(dx,dy),thickness=Math.min(length*.14,big?5:2.3);
+      const px=length ? -dy/length*thickness : 0, py=length ? dx/length*thickness : 0;
+      c.globalAlpha=big && selectedBone>=0 && selectedBone!==i ? .43 : 1;
+      c.beginPath(); c.moveTo(x,y);
+      c.lineTo(x+dx*.21+px,y+dy*.21+py);c.lineTo(ex,ey);c.lineTo(x+dx*.21-px,y+dy*.21-py);c.closePath();
+      c.strokeStyle="#214348";c.lineWidth=line;c.stroke();c.fillStyle=selectedBone===i?"#fff":colors[boneGroup(b.name)];c.fill();
+      c.beginPath();c.arc(x,y,dot,0,Math.PI*2);c.fill();c.lineWidth=big?1.6:.9;c.stroke();c.globalAlpha=1;
+      if(big && selectedBone===i){
+        c.beginPath();c.arc(x,y,dot+3,0,Math.PI*2);c.lineWidth=2;c.strokeStyle="#154443";c.stroke();
+        if(b.parent!=null && bones[b.parent].length){
+          const parent=b.parent*4;
+          c.save();c.beginPath();c.setLineDash([3,5]);c.moveTo(loc(parent),yloc(parent+1));c.lineTo(x,y);
+          c.lineWidth=1.5;c.stroke();c.restore();
+        }
+      }
+    }
+    c.restore();
+  }
+}
+function createGPU() {
+  const gl = canvas.getContext("webgl",{alpha:true,antialias:false,premultipliedAlpha:true,depth:false,stencil:false});
+  if (!gl) return null;
+  const vert = "attribute vec2 p;attribute vec2 uv;uniform vec2 screen;uniform vec2 origin;uniform float scale;varying vec2 tex;void main(){vec2 xy=(origin+p*scale/16.0)/screen;gl_Position=vec4(xy.x*2.-1.,1.-xy.y*2.,0.,1.);tex=uv;}";
+  const frag = "precision mediump float;varying vec2 tex;uniform sampler2D atlas;void main(){gl_FragColor=texture2D(atlas,tex);}";
+  const program = gl.createProgram();
+  for (const [type, src] of [[gl.VERTEX_SHADER,vert],[gl.FRAGMENT_SHADER,frag]]) {
+    const shader = gl.createShader(type); gl.shaderSource(shader,src); gl.compileShader(shader);
+    if (!gl.getShaderParameter(shader,gl.COMPILE_STATUS)) throw Error(gl.getShaderInfoLog(shader));
+    gl.attachShader(program,shader);
+  }
+  gl.linkProgram(program);
+  if (!gl.getProgramParameter(program,gl.LINK_STATUS)) throw Error(gl.getProgramInfoLog(program));
+  gl.useProgram(program);
+  const coord = gl.getAttribLocation(program,"p"), uv = gl.getAttribLocation(program,"uv");
+  gl.enableVertexAttribArray(coord); gl.enableVertexAttribArray(uv);
+  const screen = gl.getUniformLocation(program,"screen"), origin = gl.getUniformLocation(program,"origin"), size = gl.getUniformLocation(program,"scale");
+  gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,true);
+  const pages=textures.map(image=>{
+    const tex=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,tex);
+    gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,image);
+    for(const k of [gl.TEXTURE_WRAP_S,gl.TEXTURE_WRAP_T]) gl.texParameteri(gl.TEXTURE_2D,k,gl.CLAMP_TO_EDGE);
+    for(const k of [gl.TEXTURE_MIN_FILTER,gl.TEXTURE_MAG_FILTER]) gl.texParameteri(gl.TEXTURE_2D,k,gl.LINEAR);
+    return tex;
+  });
+  gl.enable(gl.BLEND); gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);
+  function buffer(type, data) {
+    const result = gl.createBuffer(); gl.bindBuffer(type,result); gl.bufferData(type,data,gl.STATIC_DRAW);
+    return result;
+  }
+  for (const animal of animals) {
+    const [x,y,w,h] = animal.atlas_rect;
+    const page=textures[animal.atlas_page];
+    const coords = animal.uv.map((v,i) => i%2 ? (y+v*h)/page.height : (x+v*w)/page.width);
+    animal.mesh = {uv:buffer(gl.ARRAY_BUFFER,coords), indices:buffer(gl.ELEMENT_ARRAY_BUFFER,animal.indices), poses:{}};
+    for (const [key,clip] of Object.entries(animal.actions)) animal.mesh.poses[key]=buffer(gl.ARRAY_BUFFER,clip.samples);
+  }
+  return () => {
+    gl.viewport(0,0,canvas.width,canvas.height); gl.clearColor(0,0,0,0); gl.clear(gl.COLOR_BUFFER_BIT);
+    if(displayMode==="bones")return;
+    gl.uniform2f(screen,width,height);
+    for (const {animal,part,place} of views){
+      const mesh=animal.mesh, [x,y,s]=place;
+      gl.bindTexture(gl.TEXTURE_2D,pages[animal.atlas_page]);
+      gl.uniform2f(origin,x,y); gl.uniform1f(size,s);
+      gl.bindBuffer(gl.ARRAY_BUFFER,mesh.uv); gl.vertexAttribPointer(uv,2,gl.FLOAT,false,0,0);
+      gl.bindBuffer(gl.ARRAY_BUFFER,mesh.poses[action]);
+      gl.vertexAttribPointer(coord,2,gl.SHORT,false,0,frameIndex(animal)*animal.uv.length*2);
+      gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,mesh.indices); gl.drawElements(gl.TRIANGLES,part ? part.count : animal.indices.length,gl.UNSIGNED_SHORT,part ? part.first*2 : 0);
+    }
+  };
+}
+// Software fallback uses the same triangle/UV binding. Reuse rasterized poses
+// across loops and window scrolls; keep a bounded cache on GPU-disabled laptops.
+function createSoftware() {
+  const ctx = canvas.getContext("2d"), cache = new Map();
+  for(const a of animals) {
+    const [x,y,w,h] = a.atlas_rect;
+    a.cut = document.createElement("canvas"); a.cut.width=w; a.cut.height=h;
+    a.cut.getContext("2d").drawImage(textures[a.atlas_page],x,y,w,h,0,0,w,h);
+  }
+  function raster(a, frame,part,big) {
+    const edge=big?384:144;
+    const key = [a.id,action,frame,edge,part?.name].join("/");
+    if (cache.has(key)) return cache.get(key);
+    const [left,top,w,h]=partBounds(a,part||a), [, , tw,th]=a.atlas_rect,scale=edge/Math.max(w,h), gutter=2;
+    const tile = document.createElement("canvas");
+    tile.width=Math.ceil(w*scale)+gutter*2; tile.height=Math.ceil(h*scale)+gutter*2;
+    const c=tile.getContext("2d"), raw=a.actions[action].samples, offset=frame*a.uv.length;
+    const start=part?part.first:0, end=part?start+part.count:a.indices.length;
+    for(let i=start;i<end;i+=3) {
+      const ids=[a.indices[i],a.indices[i+1],a.indices[i+2]];
+      const p=ids.map(k=>[gutter+(raw[offset+2*k]/16-left)*scale,gutter+(raw[offset+2*k+1]/16-top)*scale]);
+      const q=ids.map(k=>[tw*a.uv[2*k],th*a.uv[2*k+1]]);
+      const [x1,y1]=[q[1][0]-q[0][0],q[1][1]-q[0][1]], [x2,y2]=[q[2][0]-q[0][0],q[2][1]-q[0][1]];
+      const det=x1*y2-x2*y1; if (!det) continue;
+      const dx=p[1][0]-p[0][0],dy=p[1][1]-p[0][1],ex=p[2][0]-p[0][0],ey=p[2][1]-p[0][1];
+      const m=(dx*y2-ex*y1)/det, n=(dy*y2-ey*y1)/det, u=(ex*x1-dx*x2)/det,v=(ey*x1-dy*x2)/det;
+      const cx=(p[0][0]+p[1][0]+p[2][0])/3,cy=(p[0][1]+p[1][1]+p[2][1])/3;
+      c.save(); c.beginPath();
+      p.forEach(([x,y],j)=>{const d=Math.max(1,Math.hypot(x-cx,y-cy)), f=.7/d; c[j?"lineTo":"moveTo"](x+f*(x-cx),y+f*(y-cy));});
+      c.closePath();c.clip();c.setTransform(m,n,u,v,p[0][0]-m*q[0][0]-u*q[0][1],p[0][1]-n*q[0][0]-v*q[0][1]);
+      c.drawImage(a.cut,0,0);c.restore();
+    }
+    const result={tile,scale,gutter,left,top}; cache.set(key,result);
+    while(cache.size>(big?36:320)) cache.delete(cache.keys().next().value);
+    return result;
+  }
+  return () => {
+    ctx.setTransform(ratio,0,0,ratio,0,0);ctx.clearRect(0,0,width,height);
+    if(displayMode==="bones")return;
+    for (const {animal:a,part,big,place} of views) {
+      const {tile,scale,gutter,left,top}=raster(a,frameIndex(a),part,big), [x,y,s]=place, k=s/scale;
+      ctx.drawImage(tile,x+left*s-gutter*k,y+top*s-gutter*k,tile.width*k,tile.height*k);
+    }
+  };
+}
+function setAction(key) {
+  action=key;seconds=0;lastTick=null;pictureDirty=true;
+  syncDuration();layoutDirty=true;
+  document.querySelectorAll("[data-action]").forEach(b=>b.setAttribute("aria-pressed", String(b.dataset.action===key)));
+  updateControls();
+}
+function updateControls() {
+  timeline.value=Math.round(1000*seconds/duration);toggle.textContent=playing?"暂停":"播放";
+  $("#time").textContent=seconds.toFixed(2)+" / "+duration.toFixed(2)+"s";
+}
+function tick(now) {
+  if(playing && lastTick!==null) seconds=(seconds+(now-lastTick)*speed/1000)%duration;
+  lastTick=now;
+  if(layoutDirty) measure();
+  const signature=views.map(v=>frameIndex(v.animal)).join(",");
+  if(pictureDirty || signature!==lastPaint){render();drawSkeletons();lastPaint=signature;pictureDirty=false;}
+  updateControls();requestAnimationFrame(tick);
+}
+document.querySelectorAll("[data-action]").forEach(b=>b.onclick=()=>setAction(b.dataset.action));
+toggle.onclick=()=>{playing=!playing;lastTick=null;updateControls();};
+$("#replay").onclick=()=>{playing=true;setAction(action);};
+$("#speed").onchange=e=>{speed=Number(e.target.value); lastTick=null;};
+timeline.oninput=()=>{playing=false;seconds=duration*Number(timeline.value)/1000;pictureDirty=true;updateControls();};
+addEventListener("scroll",()=>layoutDirty=true,{passive:true});addEventListener("resize",()=>layoutDirty=true);
+document.addEventListener("visibilitychange",()=>{lastTick=null;layoutDirty=true;});
+function softwareCanvas() {
+  const replacement=canvas.cloneNode(false);canvas.replaceWith(replacement);canvas=replacement;
+  layoutDirty=true;return createSoftware();
+}
+Promise.all(textures.map((image,i)=>new Promise((resolve,reject)=>{
+  image.onload=resolve;image.onerror=reject;image.src=i?sheet.extra_atlases[i-1]:sheet.atlas;
+}))).then(()=>{
+  try {
+    prepare();
+    try {render=createGPU() || createSoftware();} catch(e){render=softwareCanvas();}
+    canvas.addEventListener("webglcontextlost", e=>{e.preventDefault();render=softwareCanvas();});
+    $("#status").textContent="";applyDisplay(displayMode);setAction("celebrate");
+    openLinkedAnimal();
+    requestAnimationFrame(tick);
+  } catch(e) {$("#status").textContent="动作载入失败，请重新打开完整网页。";console.error(e);}
+}).catch(()=>$("#status").textContent="角色图集载入失败，请重新打开完整网页。");
+</script>
+</html>

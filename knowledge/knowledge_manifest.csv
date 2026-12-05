@@ -140,3 +140,4 @@ ZC_GACHA_MOTION_20261205,docs/receipts/REQ-20261205-GACHA-REVEAL-MOTION.md,qa,ca
 ZC_GACHA_PACKAGE_FIX_20261205,docs/receipts/REQ-20261205-GACHA-PACKAGE-FIX.md,qa,canonical,active,2026-12-05-package-r2,codex-primary,F-ZC-GACHA-NEW-001,gacha;apk;duplicate;ten-draw;runtime;package;version,2026-12-05,,project,,
 ZC_ANIMAL_RIGS_20261205,docs/receipts/REQ-20261205-ANIMAL-RIG.md,qa,canonical,active,2026-12-05-rig,codex-primary,F-ZC-ANIMAL-ART-001,animals;supplied art;Rigby2D;animation;gallery;fallback,2026-12-05,,project,,
 ZC_BATTLE_ANDROID_R4,docs/receipts/REQ-20261205-BATTLE-ANDROID-PERF.md,qa,canonical,active,2026-12-05-r4,codex-primary,F-ZC-001;F-ZC-ANIMAL-ART-001,battle;android;rarity;fps;animation;comparison;rig,2026-12-05,,project,,
+ZC_ANIMAL_LAYER_SAMPLE_10,docs/receipts/REQ-20261205-ANIMAL-RIG-NATURAL.md,qa,canonical,active,2026-12-05-sample,codex-primary,F-ZC-ANIMAL-ART-001,ten animals;Rigby2D;complete hands;prop toss;tail;offline review,2026-12-05,,project,,
