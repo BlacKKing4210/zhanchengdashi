@@ -1,0 +1,2984 @@
+{
+  "schema_version": 1,
+  "status": "ART_LANDMARKS_READY_FOR_RIG_AUTHORING",
+  "owner": "art_director",
+  "coordinate_space": "alpha_visible_bbox_normalized_top_left",
+  "bbox_alpha_threshold": 1,
+  "pixel_mapping": "pixel = visible_bbox_px.xy + normalized_point * visible_bbox_px.wh; x right, y down",
+  "joint_semantics": {
+    "head": "neck/head-root pivot, not face center",
+    "body": "hip/body-root pivot",
+    "arm": "shoulder/root x,y followed by visible hand/wing/flipper end x,y",
+    "leg": "visible hip/leg-root x,y followed by foot/contact end x,y",
+    "optional_bones": "other_arm, other_leg, tail, tentacle; omit anatomy not visible in the illustration",
+    "head_influence": "0..1 relative head-motion strength; reduced for merged head/body silhouettes",
+    "head_top": "optional forehead/head-axis endpoint above neck pivot, placed on illustrated head mass",
+    "prop_tip": "optional main-arm held-item far endpoint; extend influence from arm hand endpoint to here",
+    "other_prop_tip": "same meaning for other_arm held item",
+    "prop_outline": "Closed polygon in visible-bbox normalized coordinates enclosing the visible held item; bind interior and a small edge extension rigidly to the main hand/prop bone.",
+    "other_prop_outline": "Same rigid-region meaning for other_arm held item.",
+    "head_keepout": "Closed visible-bbox normalized polygon on illustrated face only; suppress prop-bone weights and prop edge-extension within it, and preserve face-core shape with the head bone. Does not include visible held item."
+  },
+  "formal_scope": {
+    "source_manifest": "output/qa/F-ZC-ANIMAL-ART-001/source_manifest.csv",
+    "binding_source": "config/tables/cards.csv",
+    "runtime_binding_source": "runtime/config/cards.json",
+    "expected_count": 40,
+    "bindings_checked": 40,
+    "binding_mismatches": 0,
+    "historical_source_sha_matches_current": 0,
+    "historical_hash_boundary": "Manifest hashes identify August source bytes. Current approved redraws retain all forty IDs and paths but have different bytes. Rig placement uses current source hashes only.",
+    "source_manifest_sha256": "8dbfcaeae8af825710813bdfe81ca69d729af8681424ea69ec104ee12b4eecc4",
+    "binding_source_sha256": "b8f7781b311423a57f2205d4a66c93d81e4f8eb0c15a03658fe20b52723d7fbc",
+    "runtime_binding_source_sha256": "90f354f63b38715f8fcb013275e83733e625e3f0df909ad69de455f76856e293",
+    "readiness_receipt": "docs/receipts/REQ-20261205-ANIMAL-RIG.md"
+  },
+  "animals": {
+    "mouse": {
+      "name": "老鼠",
+      "source": "res://assets/card_art/animals/mouse.png",
+      "source_sha256": "f6ffb46b49f22103c5a4bc2e441da2749d7dabdb9650e8e5045a8f15e865cc54",
+      "source_size_px": [
+        480,
+        480
+      ],
+      "visible_bbox_px": [
+        111,
+        110,
+        258,
+        258
+      ],
+      "historical_source_file": "老鼠.png",
+      "historical_source_sha256": "cfe79c829a2b9f707c7e4ce5387bea12dabe8131b3b7e1baeee1bc001d3873f5",
+      "head": [
+        0.46,
+        0.69
+      ],
+      "body": [
+        0.47,
+        0.87
+      ],
+      "arm": [
+        0.34,
+        0.73,
+        0.08,
+        0.58
+      ],
+      "other_arm": [
+        0.6,
+        0.74,
+        0.54,
+        0.79
+      ],
+      "leg": [
+        0.41,
+        0.85,
+        0.33,
+        0.96
+      ],
+      "other_leg": [
+        0.56,
+        0.86,
+        0.57,
+        0.97
+      ],
+      "tail": [
+        0.67,
+        0.87,
+        0.82,
+        0.71
+      ],
+      "facing": "left",
+      "pose": "biped_wave",
+      "head_influence": 0.7,
+      "arm_role": "image-left raised forepaw",
+      "notes": "Large ears and muzzle are one head group. Image-right paw is tucked against chest; blue tail has its own root.",
+      "review": "MANUALLY_INSPECTED_CURRENT_SOURCE_AND_LANDMARK_OVERLAY",
+      "head_top": [
+        0.48,
+        0.4
+      ]
+    },
+    "ant": {
+      "name": "蚂蚁",
+      "source": "res://assets/card_art/animals/ant.png",
+      "source_sha256": "f96afafae2994c125d8ad17c57b8e79c99d0e54c36db01f4dbffe2b15905014f",
+      "source_size_px": [
+        480,
+        480
+      ],
+      "visible_bbox_px": [
+        150,
+        112,
+        179,
+        256
+      ],
+      "historical_source_file": "蚂蚁.png",
+      "historical_source_sha256": "d489af6743cd14df6536519223f79270eebb628245cdb9fa331fe88e2e9ef319",
+      "head": [
+        0.46,
+        0.75
+      ],
+      "body": [
+        0.51,
+        0.87
+      ],
+      "arm": [
+        0.32,
+        0.79,
+        0.14,
+        0.9
+      ],
+      "other_arm": [
+        0.68,
+        0.79,
+        0.87,
+        0.92
+      ],
+      "leg": [
+        0.43,
+        0.87,
+        0.38,
+        0.96
+      ],
+      "other_leg": [
+        0.58,
+        0.88,
+        0.64,
+        0.96
+      ],
+      "facing": "left",
+      "pose": "insect_six_limb_crouch",
+      "head_influence": 0.46,
+      "arm_role": "visible outer foreleg pair; not human hands",
+      "notes": "Huge antenna-bearing head joins the thorax at .46,.75. Two other far appendages stay with body rather than inventing humanoid shoulders.",
+      "review": "MANUALLY_INSPECTED_CURRENT_SOURCE_AND_LANDMARK_OVERLAY",
+      "head_top": [
+        0.47,
+        0.47
+      ]
+    },
+    "sparrow": {
+      "name": "麻雀",
+      "source": "res://assets/card_art/animals/sparrow.png",
+      "source_sha256": "faee459c65e870587f2f997a7553b1f3f0ffaa0203a47d2207c84db0759c636a",
+      "source_size_px": [
+        480,
+        480
+      ],
+      "visible_bbox_px": [
+        118,
+        123,
+        243,
+        220
+      ],
+      "historical_source_file": "麻雀.png",
+      "historical_source_sha256": "7f1b48d235ff249be2d3befd3deeb23ad1f2fdb9645d01bbff28189260b16e39",
+      "head": [
+        0.49,
+        0.51
+      ],
+      "body": [
+        0.51,
+        0.81
+      ],
+      "arm": [
+        0.65,
+        0.58,
+        0.91,
+        0.61
+      ],
+      "other_arm": [
+        0.29,
+        0.56,
+        0.1,
+        0.59
+      ],
+      "leg": [
+        0.43,
+        0.82,
+        0.37,
+        0.95
+      ],
+      "other_leg": [
+        0.59,
+        0.83,
+        0.55,
+        0.95
+      ],
+      "tail": [
+        0.7,
+        0.78,
+        0.82,
+        0.85
+      ],
+      "facing": "left",
+      "pose": "bird_open_wings",
+      "head_influence": 0.82,
+      "arm_role": "image-right wing hinge to feather end",
+      "notes": "Two separate wings and two small contact feet. Wing roots sit on body sides below the head, not at the beak.",
+      "review": "MANUALLY_INSPECTED_CURRENT_SOURCE_AND_LANDMARK_OVERLAY",
+      "head_top": [
+        0.5,
+        0.22
+      ]
+    },
+    "frog": {
+      "name": "青蛙",
+      "source": "res://assets/card_art/animals/frog.png",
+      "source_sha256": "bf2fd57307edbf826c5e97378fe03ec4d845f510fa3358226ebc3598fc08aca1",
+      "source_size_px": [
+        480,
+        480
+      ],
+      "visible_bbox_px": [
+        110,
+        116,
+        259,
+        230
+      ],
+      "historical_source_file": "青蛙.png",
+      "historical_source_sha256": "af4e1a44e00c1477865795544bcfde4ea9fca256b1d88f9ea0f45cefe167cf6b",
+      "head": [
+        0.56,
+        0.6
+      ],
+      "body": [
+        0.56,
+        0.81
+      ],
+      "arm": [
+        0.33,
+        0.61,
+        0.18,
+        0.6
+      ],
+      "other_arm": [
+        0.78,
+        0.59,
+        0.93,
+        0.59
+      ],
+      "leg": [
+        0.44,
+        0.82,
+        0.42,
+        0.95
+      ],
+      "other_leg": [
+        0.66,
+        0.83,
+        0.67,
+        0.95
+      ],
+      "facing": "front",
+      "pose": "biped_staff_open_arm",
+      "head_influence": 0.7,
+      "arm_role": "image-left staff-holding hand",
+      "notes": "Staff remains a rigid held item attached to left hand. The broad chin belongs to the head; orange belt belongs to body.",
+      "review": "MANUALLY_INSPECTED_CURRENT_SOURCE_AND_LANDMARK_OVERLAY",
+      "head_top": [
+        0.57,
+        0.26
+      ],
+      "prop_tip": [
+        0.12,
+        0.21
+      ]
+    },
+    "rabbit": {
+      "name": "兔子",
+      "source": "res://assets/card_art/animals/rabbit.png",
+      "source_sha256": "0a086192191fa46cd42d3c9d76e05b808cc10138e7fc18647ad061e400f9b294",
+      "source_size_px": [
+        480,
+        480
+      ],
+      "visible_bbox_px": [
+        134,
+        106,
+        211,
+        268
+      ],
+      "historical_source_file": "兔子.png",
+      "historical_source_sha256": "1ebc2dee3f29b6e41465720aeb1ff565bbfa155cd08de93b83aeef3b68b5a11c",
+      "head": [
+        0.34,
+        0.71
+      ],
+      "body": [
+        0.34,
+        0.88
+      ],
+      "arm": [
+        0.33,
+        0.76,
+        0.49,
+        0.82
+      ],
+      "other_arm": [
+        0.25,
+        0.75,
+        0.18,
+        0.82
+      ],
+      "leg": [
+        0.32,
+        0.87,
+        0.25,
+        0.96
+      ],
+      "facing": "left",
+      "pose": "biped_carrot_hug",
+      "head_influence": 0.78,
+      "arm_role": "front forepaw gripping the carrot; preserve held-prop connection",
+      "notes": "Long ears remain attached to head. The far foot is occluded by the carrot and is not invented as a separate limb. Both visible forepaws are individually located.",
+      "review": "MANUALLY_INSPECTED_CURRENT_SOURCE_AND_LANDMARK_OVERLAY",
+      "head_top": [
+        0.35,
+        0.47
+      ],
+      "prop_tip": [
+        0.94,
+        0.82
+      ],
+      "prop_outline": [
+        [
+          0.64,
+          0.543
+        ],
+        [
+          0.68,
+          0.534
+        ],
+        [
+          0.72,
+          0.548
+        ],
+        [
+          0.746,
+          0.535
+        ],
+        [
+          0.79,
+          0.512
+        ],
+        [
+          0.837,
+          0.51
+        ],
+        [
+          0.872,
+          0.53
+        ],
+        [
+          0.873,
+          0.563
+        ],
+        [
+          0.91,
+          0.578
+        ],
+        [
+          0.96,
+          0.588
+        ],
+        [
+          0.994,
+          0.616
+        ],
+        [
+          0.986,
+          0.645
+        ],
+        [
+          0.955,
+          0.67
+        ],
+        [
+          0.98,
+          0.71
+        ],
+        [
+          1,
+          0.8
+        ],
+        [
+          0.96,
+          0.9
+        ],
+        [
+          0.87,
+          0.97
+        ],
+        [
+          0.7,
+          1
+        ],
+        [
+          0.52,
+          0.97
+        ],
+        [
+          0.43,
+          0.89
+        ],
+        [
+          0.49,
+          0.82
+        ],
+        [
+          0.5,
+          0.76
+        ],
+        [
+          0.46,
+          0.724
+        ],
+        [
+          0.49,
+          0.684
+        ],
+        [
+          0.53,
+          0.647
+        ],
+        [
+          0.575,
+          0.625
+        ],
+        [
+          0.63,
+          0.605
+        ],
+        [
+          0.626,
+          0.59
+        ],
+        [
+          0.615,
+          0.568
+        ]
+      ],
+      "head_keepout": [
+        [
+          0.14,
+          0.385
+        ],
+        [
+          0.28,
+          0.32
+        ],
+        [
+          0.49,
+          0.31
+        ],
+        [
+          0.63,
+          0.33
+        ],
+        [
+          0.71,
+          0.39
+        ],
+        [
+          0.765,
+          0.45
+        ],
+        [
+          0.795,
+          0.49
+        ],
+        [
+          0.807,
+          0.501
+        ],
+        [
+          0.791,
+          0.512
+        ],
+        [
+          0.766,
+          0.518
+        ],
+        [
+          0.741,
+          0.539
+        ],
+        [
+          0.72,
+          0.526
+        ],
+        [
+          0.68,
+          0.517
+        ],
+        [
+          0.645,
+          0.525
+        ],
+        [
+          0.619,
+          0.55
+        ],
+        [
+          0.603,
+          0.578
+        ],
+        [
+          0.596,
+          0.6
+        ],
+        [
+          0.55,
+          0.615
+        ],
+        [
+          0.5,
+          0.64
+        ],
+        [
+          0.46,
+          0.68
+        ],
+        [
+          0.43,
+          0.703
+        ],
+        [
+          0.35,
+          0.72
+        ],
+        [
+          0.23,
+          0.716
+        ],
+        [
+          0.13,
+          0.695
+        ],
+        [
+          0.05,
+          0.65
+        ],
+        [
+          0.015,
+          0.59
+        ],
+        [
+          0.005,
+          0.54
+        ],
+        [
+          0.045,
+          0.48
+        ],
+        [
+          0.07,
+          0.435
+        ]
+      ],
+      "head_keepout_role": "Eyes, nose, mouth and both cheek contours; deliberately excludes carrot orange/green and gripping forepaw. Core should follow head rigidly. No prop outward band may enter this polygon.",
+      "prop_outline_review": "Tightened upper-left leaf/carrot boundary after runtime reveal-b showed a notch in the adjacent cheek. Require full-size rabbit reveal re-review after rebuild; other animals unchanged."
+    },
+    "chicken": {
+      "name": "鸡",
+      "source": "res://assets/card_art/animals/chicken.png",
+      "source_sha256": "713e6519eac7eaf81f0ed1c9af79742bbc6d29f6a2bf2b48c647cc08917670c3",
+      "source_size_px": [
+        480,
+        480
+      ],
+      "visible_bbox_px": [
+        82,
+        73,
+        315,
+        316
+      ],
+      "historical_source_file": "鸡.png",
+      "historical_source_sha256": "bdcd6388b0c21ebcb2565ea930cb008f3affeddd704d882e2a2c29fa626853f5",
+      "head": [
+        0.47,
+        0.62
+      ],
+      "body": [
+        0.51,
+        0.86
+      ],
+      "arm": [
+        0.68,
+        0.65,
+        0.79,
+        0.81
+      ],
+      "other_arm": [
+        0.29,
+        0.58,
+        0.1,
+        0.61
+      ],
+      "leg": [
+        0.42,
+        0.87,
+        0.32,
+        0.96
+      ],
+      "other_leg": [
+        0.6,
+        0.88,
+        0.59,
+        0.96
+      ],
+      "facing": "left",
+      "pose": "bird_backpack_stand",
+      "head_influence": 0.81,
+      "arm_role": "image-right lowered wing",
+      "notes": "Comb moves with head. Opposite wing is raised by the beak; orange backpack stays attached to torso.",
+      "review": "MANUALLY_INSPECTED_CURRENT_SOURCE_AND_LANDMARK_OVERLAY",
+      "head_top": [
+        0.46,
+        0.37
+      ]
+    },
+    "pigeon": {
+      "name": "鸽子",
+      "source": "res://assets/card_art/animals/pigeon.png",
+      "source_sha256": "1b253d63bef132956283064675fe7706f9825ceba6fe094fe7a9c68f3339b926",
+      "source_size_px": [
+        480,
+        480
+      ],
+      "visible_bbox_px": [
+        109,
+        116,
+        261,
+        217
+      ],
+      "historical_source_file": "鸽子.png",
+      "historical_source_sha256": "092792157eaeb84d5cf1e39466e1051acb668994bc36dd2ad53a6fe0d005626b",
+      "head": [
+        0.49,
+        0.48
+      ],
+      "body": [
+        0.56,
+        0.81
+      ],
+      "arm": [
+        0.64,
+        0.47,
+        0.93,
+        0.45
+      ],
+      "other_arm": [
+        0.24,
+        0.52,
+        0.1,
+        0.35
+      ],
+      "leg": [
+        0.44,
+        0.84,
+        0.4,
+        0.95
+      ],
+      "other_leg": [
+        0.64,
+        0.84,
+        0.62,
+        0.95
+      ],
+      "tail": [
+        0.72,
+        0.76,
+        0.86,
+        0.84
+      ],
+      "facing": "left",
+      "pose": "bird_messenger_wings_raised",
+      "head_influence": 0.84,
+      "arm_role": "image-right raised wing",
+      "notes": "Cross-body mailbag stays torso-bound. Wings hinge on either side; tail is separate from the right wing feathers.",
+      "review": "MANUALLY_INSPECTED_CURRENT_SOURCE_AND_LANDMARK_OVERLAY",
+      "head_top": [
+        0.49,
+        0.22
+      ]
+    },
+    "hamster": {
+      "name": "仓鼠",
+      "source": "res://assets/card_art/animals/hamster.png",
+      "source_sha256": "86f44ff1dad4a93b1b572f18dd9f82974810fcadc7b791da42746a24a9c8b019",
+      "source_size_px": [
+        480,
+        480
+      ],
+      "visible_bbox_px": [
+        90,
+        84,
+        300,
+        277
+      ],
+      "historical_source_file": "仓鼠.png",
+      "historical_source_sha256": "c58f85bbd6adfb39110c6f102428b9d7aa930ef72a1b5b376af5f2f91fc9a42a",
+      "head": [
+        0.55,
+        0.64
+      ],
+      "body": [
+        0.56,
+        0.84
+      ],
+      "arm": [
+        0.34,
+        0.69,
+        0.29,
+        0.72
+      ],
+      "other_arm": [
+        0.78,
+        0.7,
+        0.92,
+        0.73
+      ],
+      "leg": [
+        0.44,
+        0.88,
+        0.42,
+        0.96
+      ],
+      "other_leg": [
+        0.7,
+        0.88,
+        0.72,
+        0.96
+      ],
+      "facing": "front",
+      "pose": "biped_shovel_open_arm",
+      "head_influence": 0.74,
+      "arm_role": "image-left paw gripping shovel shaft",
+      "notes": "Helmet lamp and muzzle follow head. Whole shovel follows the gripping paw; flat belly bands stay on torso.",
+      "review": "MANUALLY_INSPECTED_CURRENT_SOURCE_AND_LANDMARK_OVERLAY",
+      "head_top": [
+        0.54,
+        0.42
+      ],
+      "prop_tip": [
+        0.07,
+        0.46
+      ]
+    },
+    "snail": {
+      "name": "蜗牛",
+      "source": "res://assets/card_art/animals/snail.png",
+      "source_sha256": "55ec31268d57f445e710929acd4a5960ee3596d02f33ec19762bbdfb2f7d1b15",
+      "source_size_px": [
+        480,
+        480
+      ],
+      "visible_bbox_px": [
+        133,
+        144,
+        213,
+        198
+      ],
+      "historical_source_file": "蜗牛.png",
+      "historical_source_sha256": "4b973f2a16fa7583125a437aa7cf6479ccec4277a706eadfd0f7a572fa2d13ff",
+      "head": [
+        0.54,
+        0.84
+      ],
+      "body": [
+        0.54,
+        0.91
+      ],
+      "leg": [
+        0.46,
+        0.87,
+        0.43,
+        0.96
+      ],
+      "other_leg": [
+        0.67,
+        0.87,
+        0.7,
+        0.96
+      ],
+      "facing": "front",
+      "pose": "head_dominant_shell_shuffle",
+      "head_influence": 0.25,
+      "leg_role": "two tiny illustrated contact pads",
+      "notes": "Pink spiral shell dominates the silhouette and stays with the head/body mass. No arms are exposed; do not synthesize them.",
+      "review": "MANUALLY_INSPECTED_CURRENT_SOURCE_AND_LANDMARK_OVERLAY",
+      "head_top": [
+        0.54,
+        0.35
+      ]
+    },
+    "tadpole": {
+      "name": "蝌蚪",
+      "source": "res://assets/card_art/animals/tadpole.png",
+      "source_sha256": "12a3e55d86a9b7b48b83e045ecea27a25911622a8e3e083ba4b6adf3ea986215",
+      "source_size_px": [
+        480,
+        480
+      ],
+      "visible_bbox_px": [
+        151,
+        126,
+        236,
+        218
+      ],
+      "historical_source_file": "蝌蚪.png",
+      "historical_source_sha256": "b3d7cc94b841abeaee347a195da0a55af4e637931b10903581ff419ae68a7eee",
+      "head": [
+        0.44,
+        0.78
+      ],
+      "body": [
+        0.48,
+        0.8
+      ],
+      "leg": [
+        0.29,
+        0.87,
+        0.3,
+        0.96
+      ],
+      "other_leg": [
+        0.48,
+        0.87,
+        0.49,
+        0.97
+      ],
+      "tail": [
+        0.68,
+        0.71,
+        0.96,
+        0.77
+      ],
+      "facing": "left",
+      "pose": "aquatic_tail_fin_hover",
+      "head_influence": 0.22,
+      "leg_role": "small ventral fins, not terrestrial knees",
+      "notes": "Hat, face and round body visually merge. Tail is the main independent appendage; keep head deformation small.",
+      "review": "MANUALLY_INSPECTED_CURRENT_SOURCE_AND_LANDMARK_OVERLAY",
+      "head_top": [
+        0.43,
+        0.42
+      ]
+    },
+    "cat": {
+      "name": "猫",
+      "source": "res://assets/card_art/animals/cat.png",
+      "source_sha256": "3452529033b58ae49c28d1b45f4d03368101c4476009c92209982ca51ffe137d",
+      "source_size_px": [
+        480,
+        480
+      ],
+      "visible_bbox_px": [
+        100,
+        97,
+        279,
+        285
+      ],
+      "historical_source_file": "猫.png",
+      "historical_source_sha256": "5d7899d0b3bba633547b3939b7c7e5aac2c82406c99bc49bced4e2376a697c91",
+      "head": [
+        0.51,
+        0.58
+      ],
+      "body": [
+        0.52,
+        0.84
+      ],
+      "arm": [
+        0.35,
+        0.65,
+        0.15,
+        0.63
+      ],
+      "other_arm": [
+        0.64,
+        0.65,
+        0.77,
+        0.63
+      ],
+      "leg": [
+        0.43,
+        0.85,
+        0.36,
+        0.96
+      ],
+      "other_leg": [
+        0.6,
+        0.85,
+        0.64,
+        0.96
+      ],
+      "tail": [
+        0.73,
+        0.84,
+        0.96,
+        0.73
+      ],
+      "facing": "left",
+      "pose": "biped_ninja_open_paw",
+      "head_influence": 0.76,
+      "arm_role": "image-left forward open paw",
+      "notes": "Image-right white puff sits at the far hand. Hood and ears follow head; long curved tail follows hip.",
+      "review": "MANUALLY_INSPECTED_CURRENT_SOURCE_AND_LANDMARK_OVERLAY",
+      "head_top": [
+        0.5,
+        0.36
+      ]
+    },
+    "dog": {
+      "name": "狗",
+      "source": "res://assets/card_art/animals/dog.png",
+      "source_sha256": "42533b157622bc8daeebd01faf56188fb3a00256002108297928ec4f909ea5b2",
+      "source_size_px": [
+        480,
+        480
+      ],
+      "visible_bbox_px": [
+        108,
+        96,
+        263,
+        287
+      ],
+      "historical_source_file": "狗.png",
+      "historical_source_sha256": "0427a119a6a1d45e48b44b468878ad02208a2669462563696f02db21052bf8f8",
+      "head": [
+        0.55,
+        0.57
+      ],
+      "body": [
+        0.54,
+        0.85
+      ],
+      "arm": [
+        0.38,
+        0.62,
+        0.24,
+        0.67
+      ],
+      "other_arm": [
+        0.69,
+        0.6,
+        0.79,
+        0.67
+      ],
+      "leg": [
+        0.46,
+        0.86,
+        0.41,
+        0.96
+      ],
+      "other_leg": [
+        0.65,
+        0.86,
+        0.66,
+        0.96
+      ],
+      "facing": "left",
+      "pose": "biped_bone_shield_guard",
+      "head_influence": 0.78,
+      "arm_role": "image-left hand holding bone",
+      "notes": "Shield covers the far hand; its grip endpoint is inferred at shield handle. Shield and bone remain rigid held clusters; chain collar stays on body.",
+      "review": "MANUALLY_INSPECTED_CURRENT_SOURCE_AND_LANDMARK_OVERLAY",
+      "head_top": [
+        0.52,
+        0.3
+      ],
+      "prop_tip": [
+        0.05,
+        0.64
+      ],
+      "other_prop_tip": [
+        0.85,
+        0.94
+      ],
+      "other_prop_outline": [
+        [
+          0.64,
+          0.56
+        ],
+        [
+          0.72,
+          0.51
+        ],
+        [
+          0.85,
+          0.49
+        ],
+        [
+          0.95,
+          0.52
+        ],
+        [
+          0.99,
+          0.61
+        ],
+        [
+          1,
+          0.74
+        ],
+        [
+          0.96,
+          0.86
+        ],
+        [
+          0.86,
+          0.96
+        ],
+        [
+          0.77,
+          0.91
+        ],
+        [
+          0.69,
+          0.81
+        ],
+        [
+          0.65,
+          0.68
+        ]
+      ]
+    },
+    "duck": {
+      "name": "鸭",
+      "source": "res://assets/card_art/animals/duck.png",
+      "source_sha256": "011ac28b8149bcb2ee5ed69afd1a52da2186557cdb2736822efb3ff9d11900aa",
+      "source_size_px": [
+        480,
+        480
+      ],
+      "visible_bbox_px": [
+        97,
+        108,
+        286,
+        265
+      ],
+      "historical_source_file": "鸭.png",
+      "historical_source_sha256": "74febe8569d95afebbfebf93e2e9b8e2dfcba353f945e8aac4907de7be164853",
+      "head": [
+        0.54,
+        0.49
+      ],
+      "body": [
+        0.56,
+        0.81
+      ],
+      "arm": [
+        0.36,
+        0.59,
+        0.2,
+        0.65
+      ],
+      "other_arm": [
+        0.73,
+        0.57,
+        0.9,
+        0.7
+      ],
+      "leg": [
+        0.49,
+        0.84,
+        0.47,
+        0.96
+      ],
+      "other_leg": [
+        0.64,
+        0.84,
+        0.64,
+        0.96
+      ],
+      "facing": "left",
+      "pose": "bird_fork_staff",
+      "head_influence": 0.83,
+      "arm_role": "image-left flipper holding long fork",
+      "notes": "Fork attachment is the white gripping paw. Scarf knot follows neck; exposed opposite wing has an independent hinge.",
+      "review": "MANUALLY_INSPECTED_CURRENT_SOURCE_AND_LANDMARK_OVERLAY",
+      "head_top": [
+        0.56,
+        0.24
+      ],
+      "prop_tip": [
+        0.07,
+        0.21
+      ]
+    },
+    "squirrel": {
+      "name": "松鼠",
+      "source": "res://assets/card_art/animals/squirrel.png",
+      "source_sha256": "e8377ae99e99e9e660950e5a1c07521629e086b55b1a05be0f65b07d89c1eca9",
+      "source_size_px": [
+        480,
+        480
+      ],
+      "visible_bbox_px": [
+        75,
+        73,
+        330,
+        267
+      ],
+      "historical_source_file": "松鼠.png",
+      "historical_source_sha256": "fdf8a4a95ff170331f3a90d2832ce9bcc601f56069e73097147ac8b14d2114ce",
+      "head": [
+        0.39,
+        0.64
+      ],
+      "body": [
+        0.45,
+        0.84
+      ],
+      "arm": [
+        0.34,
+        0.73,
+        0.23,
+        0.75
+      ],
+      "other_arm": [
+        0.55,
+        0.7,
+        0.5,
+        0.76
+      ],
+      "leg": [
+        0.36,
+        0.87,
+        0.31,
+        0.96
+      ],
+      "other_leg": [
+        0.49,
+        0.87,
+        0.51,
+        0.96
+      ],
+      "tail": [
+        0.58,
+        0.83,
+        0.82,
+        0.25
+      ],
+      "facing": "left",
+      "pose": "biped_spoon_curled_tail",
+      "head_influence": 0.8,
+      "arm_role": "image-left spoon-holding hand",
+      "notes": "Large orange tail is distinct from torso and anchored at rear hip. Small tucked paw is separately located; spoon remains attached to front grip.",
+      "review": "MANUALLY_INSPECTED_CURRENT_SOURCE_AND_LANDMARK_OVERLAY",
+      "head_top": [
+        0.35,
+        0.42
+      ],
+      "prop_tip": [
+        0.06,
+        0.61
+      ]
+    },
+    "hedgehog": {
+      "name": "刺猬",
+      "source": "res://assets/card_art/animals/hedgehog.png",
+      "source_sha256": "c991f50e0d73a776374707a858592ade015e63b271a7db33119490ee0387685d",
+      "source_size_px": [
+        480,
+        480
+      ],
+      "visible_bbox_px": [
+        101,
+        94,
+        276,
+        285
+      ],
+      "historical_source_file": "刺猬.png",
+      "historical_source_sha256": "8ff989e5c723e53a44a6c3d562f2066c0df37a6f5799ffc479af6f930178979e",
+      "head": [
+        0.52,
+        0.63
+      ],
+      "body": [
+        0.53,
+        0.85
+      ],
+      "arm": [
+        0.33,
+        0.68,
+        0.19,
+        0.78
+      ],
+      "other_arm": [
+        0.69,
+        0.68,
+        0.77,
+        0.79
+      ],
+      "leg": [
+        0.42,
+        0.87,
+        0.38,
+        0.96
+      ],
+      "other_leg": [
+        0.62,
+        0.87,
+        0.61,
+        0.96
+      ],
+      "facing": "left",
+      "pose": "biped_armored_spine_cape",
+      "head_influence": 0.62,
+      "arm_role": "image-left armored forepaw",
+      "notes": "Face visor belongs to head; large rear orange spines primarily follow torso, avoiding whole-back head wobble.",
+      "review": "MANUALLY_INSPECTED_CURRENT_SOURCE_AND_LANDMARK_OVERLAY",
+      "head_top": [
+        0.46,
+        0.43
+      ]
+    },
+    "turtle": {
+      "name": "乌龟",
+      "source": "res://assets/card_art/animals/turtle.png",
+      "source_sha256": "914e30e7b250b62273a4daf41721c48ce8d967501345df748b69bf21d7e4e5e5",
+      "source_size_px": [
+        480,
+        480
+      ],
+      "visible_bbox_px": [
+        101,
+        86,
+        311,
+        274
+      ],
+      "historical_source_file": "乌龟.png",
+      "historical_source_sha256": "c8616079b65d85e226cd442aed13fcb398e80a1573b2f31c3d8a28f9935b1d03",
+      "head": [
+        0.39,
+        0.56
+      ],
+      "body": [
+        0.48,
+        0.81
+      ],
+      "arm": [
+        0.6,
+        0.63,
+        0.68,
+        0.71
+      ],
+      "other_arm": [
+        0.33,
+        0.65,
+        0.3,
+        0.74
+      ],
+      "leg": [
+        0.43,
+        0.82,
+        0.4,
+        0.92
+      ],
+      "other_leg": [
+        0.63,
+        0.85,
+        0.62,
+        0.95
+      ],
+      "facing": "left",
+      "pose": "biped_shell_shield_guard",
+      "head_influence": 0.77,
+      "arm_role": "image-right shield-bearing arm, grip partly occluded",
+      "notes": "Rear shell is torso-bound. The small image-left forepaw is exposed; the near shield moves as a rigid arm cluster.",
+      "review": "MANUALLY_INSPECTED_CURRENT_SOURCE_AND_LANDMARK_OVERLAY",
+      "head_top": [
+        0.34,
+        0.4
+      ],
+      "prop_tip": [
+        0.77,
+        0.94
+      ]
+    },
+    "goat": {
+      "name": "山羊",
+      "source": "res://assets/card_art/animals/goat.png",
+      "source_sha256": "6bc4dc1d304aeed7b44b69a10f8b940126cc134b67de3beac539920ccc7c9ce6",
+      "source_size_px": [
+        480,
+        480
+      ],
+      "visible_bbox_px": [
+        103,
+        98,
+        274,
+        284
+      ],
+      "historical_source_file": "山羊.png",
+      "historical_source_sha256": "d774b5946225662d7fb63e88e6519e9ea4cb0ed9b62bb23f95b087fb9c963cc9",
+      "head": [
+        0.5,
+        0.63
+      ],
+      "body": [
+        0.5,
+        0.87
+      ],
+      "arm": [
+        0.3,
+        0.67,
+        0.21,
+        0.74
+      ],
+      "other_arm": [
+        0.73,
+        0.75,
+        0.79,
+        0.86
+      ],
+      "facing": "front",
+      "pose": "robed_staff_stand",
+      "head_influence": 0.78,
+      "arm_role": "image-left staff-holding hand",
+      "notes": "Horns and goatee follow head. Feet are fully concealed by the long robe; no independent leg endpoints are invented. Far sleeve/hand is visible at robe side.",
+      "review": "MANUALLY_INSPECTED_CURRENT_SOURCE_AND_LANDMARK_OVERLAY",
+      "head_top": [
+        0.5,
+        0.42
+      ],
+      "prop_tip": [
+        0.09,
+        0.48
+      ]
+    },
+    "sheep": {
+      "name": "羊",
+      "source": "res://assets/card_art/animals/sheep.png",
+      "source_sha256": "8e1a3b0f2dd0f4e3c8bc6d19e39ff1035f370a3da250cbfe5cc536cf6f87cd75",
+      "source_size_px": [
+        480,
+        480
+      ],
+      "visible_bbox_px": [
+        93,
+        77,
+        293,
+        312
+      ],
+      "historical_source_file": "羊.png",
+      "historical_source_sha256": "12ad2686d37a0f3ad658482ff1a0086c1c6dceeb2842ccbf374c6f66829f91d4",
+      "head": [
+        0.51,
+        0.61
+      ],
+      "body": [
+        0.52,
+        0.85
+      ],
+      "arm": [
+        0.32,
+        0.65,
+        0.18,
+        0.73
+      ],
+      "other_arm": [
+        0.66,
+        0.68,
+        0.82,
+        0.87
+      ],
+      "leg": [
+        0.43,
+        0.86,
+        0.39,
+        0.96
+      ],
+      "other_leg": [
+        0.62,
+        0.86,
+        0.66,
+        0.96
+      ],
+      "facing": "left",
+      "pose": "biped_crowned_cup_robe",
+      "head_influence": 0.69,
+      "arm_role": "image-left hand holding cup",
+      "notes": "Crown and thick wool follow head. Small far hand shows at cape edge; two cream contact feet extend below robe.",
+      "review": "MANUALLY_INSPECTED_CURRENT_SOURCE_AND_LANDMARK_OVERLAY",
+      "head_top": [
+        0.49,
+        0.39
+      ],
+      "prop_tip": [
+        0.12,
+        0.52
+      ]
+    },
+    "parrot": {
+      "name": "鹦鹉",
+      "source": "res://assets/card_art/animals/parrot.png",
+      "source_sha256": "0683f62bf127cf5088644bb5730c334592e1606743503b77a7013de7dd39744f",
+      "source_size_px": [
+        480,
+        480
+      ],
+      "visible_bbox_px": [
+        47,
+        38,
+        339,
+        315
+      ],
+      "historical_source_file": "鹦鹉.png",
+      "historical_source_sha256": "7ec7b09a151fbdb2b2e00b973a08b79b58785180fcab7af88207890e7469f53e",
+      "head": [
+        0.51,
+        0.48
+      ],
+      "body": [
+        0.54,
+        0.77
+      ],
+      "arm": [
+        0.7,
+        0.55,
+        0.92,
+        0.58
+      ],
+      "other_arm": [
+        0.35,
+        0.58,
+        0.26,
+        0.52
+      ],
+      "leg": [
+        0.49,
+        0.79,
+        0.46,
+        0.94
+      ],
+      "other_leg": [
+        0.61,
+        0.79,
+        0.6,
+        0.95
+      ],
+      "tail": [
+        0.69,
+        0.74,
+        0.87,
+        0.83
+      ],
+      "facing": "left",
+      "pose": "bird_book_wing_display",
+      "head_influence": 0.84,
+      "arm_role": "image-right colorful open wing",
+      "notes": "Book follows image-left wing grip as a rigid cluster. Top head feather follows head; red tail feather has a separate rear root.",
+      "review": "MANUALLY_INSPECTED_CURRENT_SOURCE_AND_LANDMARK_OVERLAY",
+      "head_top": [
+        0.56,
+        0.32
+      ],
+      "other_prop_tip": [
+        0.07,
+        0.37
+      ]
+    },
+    "fox": {
+      "name": "狐狸",
+      "source": "res://assets/card_art/animals/fox.png",
+      "source_sha256": "76cedcdec6fc3cf95e5fa4bd0864fb2e0ef4103f77b8864d413ff1c423e7df0f",
+      "source_size_px": [
+        480,
+        480
+      ],
+      "visible_bbox_px": [
+        77,
+        66,
+        326,
+        324
+      ],
+      "historical_source_file": "狐狸.png",
+      "historical_source_sha256": "310fbed36f970caabd796cadfdb29d69ae92772e57e7cbf257c345f1cf5a5ef7",
+      "head": [
+        0.49,
+        0.58
+      ],
+      "body": [
+        0.49,
+        0.81
+      ],
+      "arm": [
+        0.35,
+        0.65,
+        0.27,
+        0.73
+      ],
+      "other_arm": [
+        0.68,
+        0.66,
+        0.72,
+        0.72
+      ],
+      "leg": [
+        0.39,
+        0.82,
+        0.36,
+        0.95
+      ],
+      "other_leg": [
+        0.57,
+        0.83,
+        0.6,
+        0.95
+      ],
+      "tail": [
+        0.73,
+        0.76,
+        0.96,
+        0.63
+      ],
+      "facing": "left",
+      "pose": "biped_ninja_dagger",
+      "head_influence": 0.76,
+      "arm_role": "image-left dagger hand",
+      "notes": "Dagger points left and follows wrist as one rigid item. Wide gray tail extends to image-right; headband remains on head.",
+      "review": "MANUALLY_INSPECTED_CURRENT_SOURCE_AND_LANDMARK_OVERLAY",
+      "head_top": [
+        0.47,
+        0.44
+      ],
+      "prop_tip": [
+        0.05,
+        0.62
+      ]
+    },
+    "monkey": {
+      "name": "猴子",
+      "source": "res://assets/card_art/animals/monkey.png",
+      "source_sha256": "d0cc01879a70cb63e34029de0598b826a23f9335048efbbdb56008b7f791168f",
+      "source_size_px": [
+        480,
+        480
+      ],
+      "visible_bbox_px": [
+        88,
+        99,
+        302,
+        292
+      ],
+      "historical_source_file": "猴子.png",
+      "historical_source_sha256": "24850ab146bae132072b3ede416090e1882ac7d848346ebb6b353d54d5c3bc40",
+      "head": [
+        0.46,
+        0.61
+      ],
+      "body": [
+        0.5,
+        0.82
+      ],
+      "arm": [
+        0.31,
+        0.67,
+        0.18,
+        0.69
+      ],
+      "other_arm": [
+        0.64,
+        0.68,
+        0.73,
+        0.86
+      ],
+      "leg": [
+        0.43,
+        0.87,
+        0.37,
+        0.96
+      ],
+      "other_leg": [
+        0.62,
+        0.87,
+        0.63,
+        0.96
+      ],
+      "tail": [
+        0.74,
+        0.84,
+        0.97,
+        0.58
+      ],
+      "facing": "left",
+      "pose": "biped_banana_curl_tail",
+      "head_influence": 0.8,
+      "arm_role": "image-left banana-holding hand",
+      "notes": "Banana grip is below muzzle, not head joint. Beaded collar follows neck; far arm is lowered beside coat; curl tail is separate.",
+      "review": "MANUALLY_INSPECTED_CURRENT_SOURCE_AND_LANDMARK_OVERLAY",
+      "head_top": [
+        0.48,
+        0.41
+      ],
+      "prop_tip": [
+        0.12,
+        0.55
+      ]
+    },
+    "pig": {
+      "name": "猪",
+      "source": "res://assets/card_art/animals/pig.png",
+      "source_sha256": "7060f48a051a477b2d1b66f5e0bc17e37b83242f4f4270db1fbedb6664291b8e",
+      "source_size_px": [
+        480,
+        480
+      ],
+      "visible_bbox_px": [
+        59,
+        40,
+        359,
+        363
+      ],
+      "historical_source_file": "猪.png",
+      "historical_source_sha256": "86a72c0f453586f6c86dd51d1e4cc236d4a9e7b86a3bb6aeb0acab9a654b96f2",
+      "head": [
+        0.48,
+        0.63
+      ],
+      "body": [
+        0.52,
+        0.86
+      ],
+      "arm": [
+        0.2,
+        0.64,
+        0.1,
+        0.8
+      ],
+      "other_arm": [
+        0.81,
+        0.64,
+        0.91,
+        0.82
+      ],
+      "leg": [
+        0.39,
+        0.86,
+        0.34,
+        0.96
+      ],
+      "other_leg": [
+        0.63,
+        0.86,
+        0.64,
+        0.96
+      ],
+      "facing": "left",
+      "pose": "biped_heavy_armored",
+      "head_influence": 0.64,
+      "arm_role": "image-left armored upper arm to pink hand",
+      "notes": "Broad shoulder pads stay attached to the arm roots. Helmet and snout follow head; breastplate and belt follow torso.",
+      "review": "MANUALLY_INSPECTED_CURRENT_SOURCE_AND_LANDMARK_OVERLAY",
+      "head_top": [
+        0.47,
+        0.43
+      ]
+    },
+    "deer": {
+      "name": "鹿",
+      "source": "res://assets/card_art/animals/deer.png",
+      "source_sha256": "7b69cc0fe42865e1735176f2877b5cea10c6c6b4a1bf3e3dee945bbb256130dd",
+      "source_size_px": [
+        480,
+        480
+      ],
+      "visible_bbox_px": [
+        61,
+        68,
+        357,
+        350
+      ],
+      "historical_source_file": "鹿.png",
+      "historical_source_sha256": "63e9df5884a2d8d8d53443306bfb8b973db06bc8f6d89e52a4254a2ab02446b2",
+      "head": [
+        0.55,
+        0.58
+      ],
+      "body": [
+        0.57,
+        0.83
+      ],
+      "arm": [
+        0.41,
+        0.62,
+        0.31,
+        0.74
+      ],
+      "other_arm": [
+        0.75,
+        0.65,
+        0.86,
+        0.76
+      ],
+      "leg": [
+        0.48,
+        0.85,
+        0.45,
+        0.96
+      ],
+      "other_leg": [
+        0.67,
+        0.85,
+        0.69,
+        0.96
+      ],
+      "facing": "left",
+      "pose": "biped_flag_knight",
+      "head_influence": 0.82,
+      "arm_role": "image-left flag-staff grip",
+      "notes": "Antlers move with narrow head/neck. Flag and pole are one rigid held object; near gold glove is at the right sleeve end.",
+      "review": "MANUALLY_INSPECTED_CURRENT_SOURCE_AND_LANDMARK_OVERLAY",
+      "head_top": [
+        0.55,
+        0.42
+      ],
+      "prop_tip": [
+        0.08,
+        0.58
+      ]
+    },
+    "beaver": {
+      "name": "河狸",
+      "source": "res://assets/card_art/animals/beaver.png",
+      "source_sha256": "9a7f8de3987c8f6d95cb00a0d42a4bedc9508244f3f1ffbfe6dc209b42c8b043",
+      "source_size_px": [
+        480,
+        480
+      ],
+      "visible_bbox_px": [
+        63,
+        71,
+        353,
+        297
+      ],
+      "historical_source_file": "河狸.png",
+      "historical_source_sha256": "ef550972f0bce1721919d9bd665b51124987404e9b5dae50c1817f833a83d4cf",
+      "head": [
+        0.55,
+        0.61
+      ],
+      "body": [
+        0.52,
+        0.83
+      ],
+      "arm": [
+        0.31,
+        0.63,
+        0.17,
+        0.72
+      ],
+      "other_arm": [
+        0.72,
+        0.64,
+        0.81,
+        0.65
+      ],
+      "leg": [
+        0.4,
+        0.86,
+        0.35,
+        0.96
+      ],
+      "other_leg": [
+        0.6,
+        0.86,
+        0.62,
+        0.96
+      ],
+      "tail": [
+        0.74,
+        0.83,
+        0.96,
+        0.88
+      ],
+      "facing": "left",
+      "pose": "biped_mechanic_wrench",
+      "head_influence": 0.77,
+      "arm_role": "image-left wrench-holding hand",
+      "notes": "Goggles and moustache follow head. Flat crosshatched tail has a hip root; the small far paw protrudes at right torso.",
+      "review": "MANUALLY_INSPECTED_CURRENT_SOURCE_AND_LANDMARK_OVERLAY",
+      "head_top": [
+        0.54,
+        0.44
+      ],
+      "prop_tip": [
+        0.14,
+        0.38
+      ]
+    },
+    "otter": {
+      "name": "水獭",
+      "source": "res://assets/card_art/animals/otter.png",
+      "source_sha256": "723126fd9ff2eb448ae63c7ca171799f9c97a69bd58bd25f612e394d1322e376",
+      "source_size_px": [
+        480,
+        480
+      ],
+      "visible_bbox_px": [
+        91,
+        88,
+        297,
+        279
+      ],
+      "historical_source_file": "水獭.png",
+      "historical_source_sha256": "0324c9025331e5853ebac08ca654ce85de4e6a8555e0ab792aeadc61e272f7e4",
+      "head": [
+        0.44,
+        0.46
+      ],
+      "body": [
+        0.45,
+        0.8
+      ],
+      "arm": [
+        0.29,
+        0.53,
+        0.12,
+        0.58
+      ],
+      "other_arm": [
+        0.64,
+        0.55,
+        0.7,
+        0.73
+      ],
+      "leg": [
+        0.33,
+        0.83,
+        0.28,
+        0.96
+      ],
+      "other_leg": [
+        0.52,
+        0.83,
+        0.56,
+        0.96
+      ],
+      "tail": [
+        0.68,
+        0.87,
+        0.88,
+        0.89
+      ],
+      "facing": "left",
+      "pose": "biped_backpack_explorer",
+      "head_influence": 0.88,
+      "arm_role": "image-left raised fist",
+      "notes": "Orange vest and purple backpack follow torso; image-right long arm ends at lower vest edge; flat tail emerges behind right hip.",
+      "review": "MANUALLY_INSPECTED_CURRENT_SOURCE_AND_LANDMARK_OVERLAY",
+      "head_top": [
+        0.43,
+        0.29
+      ]
+    },
+    "penguin": {
+      "name": "企鹅",
+      "source": "res://assets/card_art/animals/penguin.png",
+      "source_sha256": "52184aeb6cb62f5d7bab73f0963ccdfaee13e0a2e1da6485751e7180aa008547",
+      "source_size_px": [
+        480,
+        480
+      ],
+      "visible_bbox_px": [
+        99,
+        103,
+        242,
+        270
+      ],
+      "historical_source_file": "企鹅.png",
+      "historical_source_sha256": "327e9a2bf0cc3c58dd2c4ef0cb8a9725539a98d82aca5428a083a70e8125881d",
+      "head": [
+        0.53,
+        0.63
+      ],
+      "body": [
+        0.52,
+        0.85
+      ],
+      "arm": [
+        0.32,
+        0.69,
+        0.22,
+        0.74
+      ],
+      "other_arm": [
+        0.73,
+        0.69,
+        0.87,
+        0.81
+      ],
+      "leg": [
+        0.43,
+        0.88,
+        0.43,
+        0.96
+      ],
+      "other_leg": [
+        0.65,
+        0.88,
+        0.65,
+        0.97
+      ],
+      "facing": "front",
+      "pose": "bird_robed_orb_staff",
+      "head_influence": 0.58,
+      "arm_role": "image-left flipper holding orb staff",
+      "notes": "Large hood dominates head silhouette so head influence is reduced. Orange feet are contact pads; right purple flipper is visible outside robe.",
+      "review": "MANUALLY_INSPECTED_CURRENT_SOURCE_AND_LANDMARK_OVERLAY",
+      "head_top": [
+        0.54,
+        0.42
+      ],
+      "prop_tip": [
+        0.13,
+        0.6
+      ]
+    },
+    "peacock": {
+      "name": "孔雀",
+      "source": "res://assets/card_art/animals/peacock.png",
+      "source_sha256": "ca54f391bec4f072f9803eadde3d43d1d45e06c057484405ee2b16c1da08c390",
+      "source_size_px": [
+        480,
+        480
+      ],
+      "visible_bbox_px": [
+        100,
+        90,
+        279,
+        296
+      ],
+      "historical_source_file": "孔雀.png",
+      "historical_source_sha256": "880fada7318bc54977691c2bbf0e73ed486fd9891ae5fa7ed0d4cc741e549da1",
+      "head": [
+        0.41,
+        0.58
+      ],
+      "body": [
+        0.45,
+        0.84
+      ],
+      "tail": [
+        0.56,
+        0.75,
+        0.82,
+        0.46
+      ],
+      "facing": "left",
+      "pose": "robed_avian_fan_display",
+      "head_influence": 0.8,
+      "notes": "Tail fan is the independent expressive appendage. Robe conceals feet and wing grips; no humanoid hands or knees are invented. Crown feathers remain on head.",
+      "review": "MANUALLY_INSPECTED_CURRENT_SOURCE_AND_LANDMARK_OVERLAY",
+      "head_top": [
+        0.45,
+        0.36
+      ]
+    },
+    "kangaroo": {
+      "name": "袋鼠",
+      "source": "res://assets/card_art/animals/kangaroo.png",
+      "source_sha256": "48ab9573aaa296e2d47e0c4132cc648e7af393473f6cbd30d576ecf181ec2306",
+      "source_size_px": [
+        480,
+        480
+      ],
+      "visible_bbox_px": [
+        97,
+        72,
+        285,
+        335
+      ],
+      "historical_source_file": "袋鼠.png",
+      "historical_source_sha256": "70f6ceb2c5b386257c31f95eddd3f73f62ee5906b93e1704d3f80ff7b38d2176",
+      "head": [
+        0.46,
+        0.6
+      ],
+      "body": [
+        0.47,
+        0.82
+      ],
+      "arm": [
+        0.3,
+        0.61,
+        0.16,
+        0.6
+      ],
+      "other_arm": [
+        0.65,
+        0.61,
+        0.8,
+        0.61
+      ],
+      "leg": [
+        0.4,
+        0.83,
+        0.3,
+        0.95
+      ],
+      "other_leg": [
+        0.54,
+        0.85,
+        0.55,
+        0.96
+      ],
+      "tail": [
+        0.68,
+        0.85,
+        0.94,
+        0.86
+      ],
+      "facing": "left",
+      "pose": "biped_boxing_guard",
+      "head_influence": 0.78,
+      "arm_role": "image-left boxing glove",
+      "notes": "Both gloves have independent shoulder-to-fist controls. Long feet remain ground contacts; orange tail counterbalances from rear hip.",
+      "review": "MANUALLY_INSPECTED_CURRENT_SOURCE_AND_LANDMARK_OVERLAY",
+      "head_top": [
+        0.48,
+        0.42
+      ]
+    },
+    "seal": {
+      "name": "海豹",
+      "source": "res://assets/card_art/animals/seal.png",
+      "source_sha256": "9337a7c70a2c3af9aa65f604a8005dd3aa3cc7975e0603a0d9515b302677a67f",
+      "source_size_px": [
+        480,
+        480
+      ],
+      "visible_bbox_px": [
+        19,
+        52,
+        384,
+        311
+      ],
+      "historical_source_file": "海豹.png",
+      "historical_source_sha256": "6cf14ae42ec68f3146f09ed2721c6cbb4b9d50622b682fd21e94509aca41f254",
+      "head": [
+        0.35,
+        0.49
+      ],
+      "body": [
+        0.41,
+        0.81
+      ],
+      "arm": [
+        0.21,
+        0.58,
+        0.13,
+        0.71
+      ],
+      "other_arm": [
+        0.53,
+        0.59,
+        0.62,
+        0.8
+      ],
+      "tail": [
+        0.71,
+        0.85,
+        0.95,
+        0.53
+      ],
+      "facing": "left",
+      "pose": "aquatic_robed_flippers",
+      "head_influence": 0.53,
+      "arm_role": "image-left front flipper",
+      "notes": "No terrestrial legs. Scarf belongs to neck/body boundary; opposite sleeve ends in the near flipper; raised rear tail provides locomotion.",
+      "review": "MANUALLY_INSPECTED_CURRENT_SOURCE_AND_LANDMARK_OVERLAY",
+      "head_top": [
+        0.34,
+        0.25
+      ]
+    },
+    "swan": {
+      "name": "天鹅",
+      "source": "res://assets/card_art/animals/swan.png",
+      "source_sha256": "19e619dcc9bdf7939f853e2477c086989918ea7d8809662c0da6bda879ec6554",
+      "source_size_px": [
+        480,
+        480
+      ],
+      "visible_bbox_px": [
+        84,
+        82,
+        311,
+        283
+      ],
+      "historical_source_file": "天鹅（章鱼）.png",
+      "historical_source_sha256": "52b0da2a96dfa4a63b28a4482da6512de408b649a73d722db3a3ca9657ee0dd6",
+      "head": [
+        0.55,
+        0.59
+      ],
+      "body": [
+        0.56,
+        0.83
+      ],
+      "arm": [
+        0.35,
+        0.64,
+        0.24,
+        0.7
+      ],
+      "leg": [
+        0.5,
+        0.85,
+        0.44,
+        0.95
+      ],
+      "other_leg": [
+        0.66,
+        0.84,
+        0.75,
+        0.94
+      ],
+      "facing": "left",
+      "pose": "octopus_torch_tentacle_stand",
+      "head_influence": 0.44,
+      "arm_role": "image-left torch-bearing tentacle",
+      "leg_role": "two illustrated ground-contact tentacles, not anatomical legs",
+      "notes": "Existing swan ID intentionally depicts an octopus. Pink mantle dominates the head/body mass; only the visible torch tentacle and two bottom contact tentacles are articulated.",
+      "review": "MANUALLY_INSPECTED_CURRENT_SOURCE_AND_LANDMARK_OVERLAY",
+      "head_top": [
+        0.56,
+        0.31
+      ],
+      "prop_tip": [
+        0.15,
+        0.35
+      ],
+      "prop_outline": [
+        [
+          0.04,
+          0.33
+        ],
+        [
+          0.08,
+          0.29
+        ],
+        [
+          0.1,
+          0.27
+        ],
+        [
+          0.16,
+          0.3
+        ],
+        [
+          0.2,
+          0.28
+        ],
+        [
+          0.27,
+          0.35
+        ],
+        [
+          0.29,
+          0.43
+        ],
+        [
+          0.25,
+          0.48
+        ],
+        [
+          0.25,
+          0.52
+        ],
+        [
+          0.22,
+          0.55
+        ],
+        [
+          0.34,
+          0.89
+        ],
+        [
+          0.33,
+          0.93
+        ],
+        [
+          0.29,
+          0.94
+        ],
+        [
+          0.25,
+          0.91
+        ],
+        [
+          0.12,
+          0.58
+        ],
+        [
+          0.08,
+          0.55
+        ],
+        [
+          0.08,
+          0.51
+        ],
+        [
+          0.04,
+          0.48
+        ],
+        [
+          0,
+          0.42
+        ],
+        [
+          0,
+          0.35
+        ]
+      ]
+    },
+    "wolf": {
+      "name": "狼",
+      "source": "res://assets/card_art/animals/wolf.png",
+      "source_sha256": "c085b8a9a5ec3eb1b7b17290cb6ffcb1e34e631f8b0aaea7622a792eb275e5c0",
+      "source_size_px": [
+        480,
+        480
+      ],
+      "visible_bbox_px": [
+        82,
+        94,
+        315,
+        303
+      ],
+      "historical_source_file": "狼.png",
+      "historical_source_sha256": "493bcaa18aa72c2e3de0097c599e3669fa82749e4366852eb40ed0c34a4737f5",
+      "head": [
+        0.48,
+        0.59
+      ],
+      "body": [
+        0.51,
+        0.83
+      ],
+      "arm": [
+        0.34,
+        0.66,
+        0.22,
+        0.73
+      ],
+      "other_arm": [
+        0.66,
+        0.66,
+        0.77,
+        0.76
+      ],
+      "leg": [
+        0.43,
+        0.84,
+        0.39,
+        0.96
+      ],
+      "other_leg": [
+        0.6,
+        0.85,
+        0.63,
+        0.96
+      ],
+      "facing": "left",
+      "pose": "biped_axe_shield_guard",
+      "head_influence": 0.76,
+      "arm_role": "image-left axe grip",
+      "notes": "Shield grip is inferred behind the shield center; move the rigid shield with that arm. Axe remains attached at wrist; no tail is visible.",
+      "review": "MANUALLY_INSPECTED_CURRENT_SOURCE_AND_LANDMARK_OVERLAY",
+      "head_top": [
+        0.49,
+        0.43
+      ],
+      "prop_tip": [
+        0.04,
+        0.59
+      ],
+      "other_prop_tip": [
+        0.84,
+        0.94
+      ]
+    },
+    "horse": {
+      "name": "马",
+      "source": "res://assets/card_art/animals/horse.png",
+      "source_sha256": "eb0819bbd136a6c8ea3a8e51b72f85e98f308c60ed18bc44d19f28a810ed0748",
+      "source_size_px": [
+        480,
+        480
+      ],
+      "visible_bbox_px": [
+        51,
+        59,
+        377,
+        336
+      ],
+      "historical_source_file": "马.png",
+      "historical_source_sha256": "3c35ccdce82c02b34c4f4f118ede203ee226c7c23668674443dc37b0dbad01b1",
+      "head": [
+        0.51,
+        0.59
+      ],
+      "body": [
+        0.54,
+        0.82
+      ],
+      "arm": [
+        0.39,
+        0.63,
+        0.27,
+        0.72
+      ],
+      "other_arm": [
+        0.68,
+        0.64,
+        0.73,
+        0.79
+      ],
+      "leg": [
+        0.48,
+        0.84,
+        0.47,
+        0.96
+      ],
+      "other_leg": [
+        0.64,
+        0.84,
+        0.65,
+        0.96
+      ],
+      "tail": [
+        0.77,
+        0.72,
+        0.97,
+        0.81
+      ],
+      "facing": "left",
+      "pose": "biped_hook_adventurer",
+      "head_influence": 0.81,
+      "arm_role": "image-left hook handle grip",
+      "notes": "Hook is a held object, not a third arm. Chest disk stays on body; near white cuff ends the right arm; red tail curls behind hip.",
+      "review": "MANUALLY_INSPECTED_CURRENT_SOURCE_AND_LANDMARK_OVERLAY",
+      "head_top": [
+        0.44,
+        0.36
+      ],
+      "prop_tip": [
+        0.13,
+        0.59
+      ]
+    },
+    "cow": {
+      "name": "牛",
+      "source": "res://assets/card_art/animals/cow.png",
+      "source_sha256": "3c3b03322d7a53acc5eb07ade9f8781677977c81526269d77dd4a49e67762bea",
+      "source_size_px": [
+        480,
+        480
+      ],
+      "visible_bbox_px": [
+        76,
+        81,
+        328,
+        317
+      ],
+      "historical_source_file": "牛.png",
+      "historical_source_sha256": "6f86ffc105ddf3c5b4826a9ceaa9dd157f9d371c400a8684641d1522330e782b",
+      "head": [
+        0.46,
+        0.63
+      ],
+      "body": [
+        0.49,
+        0.83
+      ],
+      "arm": [
+        0.22,
+        0.64,
+        0.11,
+        0.76
+      ],
+      "other_arm": [
+        0.74,
+        0.6,
+        0.9,
+        0.75
+      ],
+      "leg": [
+        0.36,
+        0.86,
+        0.34,
+        0.96
+      ],
+      "other_leg": [
+        0.64,
+        0.86,
+        0.64,
+        0.96
+      ],
+      "facing": "front",
+      "pose": "biped_horned_armored",
+      "head_influence": 0.73,
+      "arm_role": "image-left arm below shoulder plate",
+      "notes": "Horns and helmet stay on head. Broad shoulder plates follow corresponding arms; belt buckle follows the hip root.",
+      "review": "MANUALLY_INSPECTED_CURRENT_SOURCE_AND_LANDMARK_OVERLAY",
+      "head_top": [
+        0.44,
+        0.45
+      ]
+    },
+    "zebra": {
+      "name": "斑马",
+      "source": "res://assets/card_art/animals/zebra.png",
+      "source_sha256": "be0f7ccec642565c3d0b28c0a88d0d259fb9bf9deb2b461a58cd3d96e5b1052c",
+      "source_size_px": [
+        480,
+        480
+      ],
+      "visible_bbox_px": [
+        108,
+        106,
+        263,
+        255
+      ],
+      "historical_source_file": "斑马.png",
+      "historical_source_sha256": "9c414c012a5d425dec231335331a4f1c78a16f3ec5fa2709069ec2df651847d7",
+      "head": [
+        0.54,
+        0.62
+      ],
+      "body": [
+        0.56,
+        0.83
+      ],
+      "arm": [
+        0.38,
+        0.66,
+        0.28,
+        0.7
+      ],
+      "other_arm": [
+        0.73,
+        0.64,
+        0.88,
+        0.67
+      ],
+      "leg": [
+        0.48,
+        0.85,
+        0.43,
+        0.96
+      ],
+      "other_leg": [
+        0.66,
+        0.85,
+        0.68,
+        0.96
+      ],
+      "tail": [
+        0.8,
+        0.83,
+        0.96,
+        0.92
+      ],
+      "facing": "left",
+      "pose": "biped_spear_open_arm",
+      "head_influence": 0.74,
+      "arm_role": "image-left spear grip",
+      "notes": "Spear tip and shaft stay rigid with the left hand. Mane follows head/neck; the small tail begins at the rear hip.",
+      "review": "MANUALLY_INSPECTED_CURRENT_SOURCE_AND_LANDMARK_OVERLAY",
+      "head_top": [
+        0.52,
+        0.4
+      ],
+      "prop_tip": [
+        0.17,
+        0.16
+      ]
+    },
+    "camel": {
+      "name": "骆驼",
+      "source": "res://assets/card_art/animals/camel.png",
+      "source_sha256": "c356a37d1f8776e1d1658adf79528af9024485ce42d38c1dabe85bded7b9f1ed",
+      "source_size_px": [
+        480,
+        480
+      ],
+      "visible_bbox_px": [
+        77,
+        82,
+        326,
+        321
+      ],
+      "historical_source_file": "骆驼.png",
+      "historical_source_sha256": "d1435d0ba651387f7e74eb52e3b46ab133982ed26f138e633157d93ac13e6c63",
+      "head": [
+        0.44,
+        0.57
+      ],
+      "body": [
+        0.51,
+        0.83
+      ],
+      "arm": [
+        0.66,
+        0.6,
+        0.71,
+        0.81
+      ],
+      "leg": [
+        0.43,
+        0.87,
+        0.4,
+        0.97
+      ],
+      "other_leg": [
+        0.59,
+        0.87,
+        0.62,
+        0.97
+      ],
+      "facing": "left",
+      "pose": "biped_bedroll_traveler",
+      "head_influence": 0.8,
+      "arm_role": "exposed image-right lowered sleeve/hand",
+      "notes": "Red chest disk and rolled bedding are torso-bound props, not extra limbs. Opposite forearm is obscured and is not invented.",
+      "review": "MANUALLY_INSPECTED_CURRENT_SOURCE_AND_LANDMARK_OVERLAY",
+      "head_top": [
+        0.43,
+        0.36
+      ]
+    },
+    "dolphin": {
+      "name": "海豚",
+      "source": "res://assets/card_art/animals/dolphin.png",
+      "source_sha256": "6996904dc889b30d69a8b3a447e9ceb9676e0e8822f334eafdea19973c965565",
+      "source_size_px": [
+        480,
+        480
+      ],
+      "visible_bbox_px": [
+        75,
+        97,
+        330,
+        280
+      ],
+      "historical_source_file": "海豚.png",
+      "historical_source_sha256": "0a80704e833cd8f076df9305942e108bc7e2743754d96d8ad43bd0a4794f541c",
+      "head": [
+        0.5,
+        0.51
+      ],
+      "body": [
+        0.52,
+        0.8
+      ],
+      "arm": [
+        0.3,
+        0.56,
+        0.13,
+        0.62
+      ],
+      "other_arm": [
+        0.64,
+        0.57,
+        0.66,
+        0.74
+      ],
+      "tail": [
+        0.74,
+        0.82,
+        0.95,
+        0.8
+      ],
+      "facing": "left",
+      "pose": "aquatic_martial_artist",
+      "head_influence": 0.61,
+      "arm_role": "image-left outstretched pectoral flipper",
+      "notes": "Karate gi covers the aquatic torso. Two flippers and tail are visible; no feet or knees are added. Small dorsal fin stays with torso.",
+      "review": "MANUALLY_INSPECTED_CURRENT_SOURCE_AND_LANDMARK_OVERLAY",
+      "head_top": [
+        0.49,
+        0.28
+      ]
+    },
+    "falcon": {
+      "name": "猎鹰",
+      "source": "res://assets/card_art/animals/falcon.png",
+      "source_sha256": "5266188966b328defa077599c212fb04c36b9fc314beabb1d221b2f3f8255bdf",
+      "source_size_px": [
+        480,
+        480
+      ],
+      "visible_bbox_px": [
+        64,
+        101,
+        329,
+        254
+      ],
+      "historical_source_file": "猎鹰.png",
+      "historical_source_sha256": "b96bef7c75938bb5ef5aed62493d16822b1cafc78bb2a8fa2105e785472243d2",
+      "head": [
+        0.46,
+        0.49
+      ],
+      "body": [
+        0.53,
+        0.79
+      ],
+      "arm": [
+        0.3,
+        0.54,
+        0.15,
+        0.57
+      ],
+      "other_arm": [
+        0.67,
+        0.55,
+        0.88,
+        0.57
+      ],
+      "leg": [
+        0.46,
+        0.82,
+        0.39,
+        0.95
+      ],
+      "other_leg": [
+        0.64,
+        0.82,
+        0.62,
+        0.96
+      ],
+      "tail": [
+        0.73,
+        0.81,
+        0.82,
+        0.91
+      ],
+      "facing": "left",
+      "pose": "bird_bow_archer",
+      "head_influence": 0.85,
+      "arm_role": "image-left bow-holding wing/hand",
+      "notes": "Bow is rigid at the left grip. Opposite green/brown wing fans outward; short red tail is separate from that wing.",
+      "review": "MANUALLY_INSPECTED_CURRENT_SOURCE_AND_LANDMARK_OVERLAY",
+      "head_top": [
+        0.46,
+        0.33
+      ],
+      "prop_tip": [
+        0.28,
+        0.1
+      ]
+    },
+    "boar": {
+      "name": "野猪",
+      "source": "res://assets/card_art/animals/boar.png",
+      "source_sha256": "afb668e4dc53ad9e5623b59cb4b07faf7f8fba33f29b413527c8184b4fccd159",
+      "source_size_px": [
+        480,
+        480
+      ],
+      "visible_bbox_px": [
+        48,
+        79,
+        384,
+        295
+      ],
+      "historical_source_file": "野猪.png",
+      "historical_source_sha256": "979823c9931172e84cc2e0dc195e63c7d40091dc2341c6502b627fa59f8d8093",
+      "head": [
+        0.54,
+        0.64
+      ],
+      "body": [
+        0.56,
+        0.83
+      ],
+      "arm": [
+        0.36,
+        0.69,
+        0.23,
+        0.67
+      ],
+      "other_arm": [
+        0.8,
+        0.64,
+        0.87,
+        0.81
+      ],
+      "leg": [
+        0.44,
+        0.85,
+        0.39,
+        0.96
+      ],
+      "other_leg": [
+        0.64,
+        0.85,
+        0.64,
+        0.96
+      ],
+      "facing": "left",
+      "pose": "biped_axe_armored_boar",
+      "head_influence": 0.7,
+      "arm_role": "image-left axe-holding hand",
+      "notes": "Tusks, helmet and ears follow head. Axe follows its visible grip; far gauntlet/hand extends below the large right shoulder pad.",
+      "review": "MANUALLY_INSPECTED_CURRENT_SOURCE_AND_LANDMARK_OVERLAY",
+      "head_top": [
+        0.51,
+        0.47
+      ],
+      "prop_tip": [
+        0.09,
+        0.48
+      ]
+    },
+    "crane": {
+      "name": "鹤",
+      "source": "res://assets/card_art/animals/crane.png",
+      "source_sha256": "b3875f8d0037d323f6b22d6a5b4d2ad19fb2e65f57868675c297328dbe1b4e31",
+      "source_size_px": [
+        480,
+        480
+      ],
+      "visible_bbox_px": [
+        78,
+        67,
+        323,
+        323
+      ],
+      "historical_source_file": "鹤（鹅）.png",
+      "historical_source_sha256": "0f5c02aa6dba437c723edccb2537298205920199915197b99a8de49987464b88",
+      "head": [
+        0.57,
+        0.56
+      ],
+      "body": [
+        0.62,
+        0.81
+      ],
+      "arm": [
+        0.45,
+        0.58,
+        0.21,
+        0.62
+      ],
+      "leg": [
+        0.55,
+        0.84,
+        0.5,
+        0.96
+      ],
+      "other_leg": [
+        0.72,
+        0.84,
+        0.74,
+        0.97
+      ],
+      "tail": [
+        0.83,
+        0.84,
+        0.97,
+        0.87
+      ],
+      "facing": "left",
+      "pose": "bird_goose_orb_staff",
+      "head_influence": 0.87,
+      "arm_role": "image-left staff-holding wing/hand",
+      "notes": "Existing crane ID intentionally uses the goose-like illustration. Long neck joins body under cloak; far wing is concealed; two webbed feet remain visible. The visible grip endpoint was refined to .21,.62 at the actual brown hand. Orb and shaft form a rigid held-prop region.",
+      "review": "MANUALLY_INSPECTED_CURRENT_SOURCE_AND_LANDMARK_OVERLAY",
+      "head_top": [
+        0.58,
+        0.37
+      ],
+      "prop_tip": [
+        0.15,
+        0.25
+      ],
+      "prop_outline": [
+        [
+          0.15,
+          0.23
+        ],
+        [
+          0.26,
+          0.27
+        ],
+        [
+          0.31,
+          0.38
+        ],
+        [
+          0.28,
+          0.47
+        ],
+        [
+          0.24,
+          0.5
+        ],
+        [
+          0.27,
+          0.52
+        ],
+        [
+          0.26,
+          0.56
+        ],
+        [
+          0.24,
+          0.58
+        ],
+        [
+          0.32,
+          0.91
+        ],
+        [
+          0.33,
+          0.95
+        ],
+        [
+          0.29,
+          0.97
+        ],
+        [
+          0.25,
+          0.94
+        ],
+        [
+          0.16,
+          0.62
+        ],
+        [
+          0.12,
+          0.59
+        ],
+        [
+          0.09,
+          0.56
+        ],
+        [
+          0.09,
+          0.53
+        ],
+        [
+          0.12,
+          0.5
+        ],
+        [
+          0.05,
+          0.47
+        ],
+        [
+          0,
+          0.39
+        ],
+        [
+          0.04,
+          0.28
+        ]
+      ]
+    },
+    "lynx": {
+      "name": "猞猁",
+      "source": "res://assets/card_art/animals/lynx.png",
+      "source_sha256": "2ceb1f0d57c58f96a8fa4b0ca0aaa6f7b686d99012f8b5e580e5dcd89b92c84e",
+      "source_size_px": [
+        480,
+        480
+      ],
+      "visible_bbox_px": [
+        62,
+        44,
+        355,
+        358
+      ],
+      "historical_source_file": "猞猁.png",
+      "historical_source_sha256": "2b44a431274b62aee464208254e6b65f63c7701aff1b1e54bc49d4a7e3d16f1f",
+      "head": [
+        0.51,
+        0.62
+      ],
+      "body": [
+        0.55,
+        0.84
+      ],
+      "arm": [
+        0.34,
+        0.67,
+        0.16,
+        0.66
+      ],
+      "other_arm": [
+        0.71,
+        0.58,
+        0.8,
+        0.52
+      ],
+      "leg": [
+        0.46,
+        0.86,
+        0.41,
+        0.96
+      ],
+      "other_leg": [
+        0.64,
+        0.86,
+        0.65,
+        0.96
+      ],
+      "tail": [
+        0.76,
+        0.84,
+        0.96,
+        0.77
+      ],
+      "facing": "left",
+      "pose": "biped_wrapped_open_paw_smoke",
+      "head_influence": 0.68,
+      "arm_role": "image-left open paw",
+      "notes": "Long ear tufts remain attached to head. Raised far hand carries white smoke puff; bandaged torso and broad rear tail have separate roots.",
+      "review": "MANUALLY_INSPECTED_CURRENT_SOURCE_AND_LANDMARK_OVERLAY",
+      "head_top": [
+        0.49,
+        0.4
+      ]
+    }
+  },
+  "texture_binding_policy": "These joints bind current PNG bytes only. A same-ID alternate hero texture requires its own source mapping or fallback; do not apply them to an unrelated texture.",
+  "annotation_qa": {
+    "character_images_individually_inspected": 40,
+    "study_board_indices": [
+      0,
+      8,
+      16,
+      24,
+      32
+    ],
+    "overlay_board_indices": [
+      0,
+      8,
+      16,
+      24,
+      32
+    ],
+    "coordinate_range_check": "PASS",
+    "source_sha_and_bbox_binding": "PASS",
+    "method": "Manual anatomical placement from each current illustration and normalized visible-bbox grid. Shield grips concealed by the drawing are explicitly marked as inferred in notes.",
+    "runtime_animation_acceptance": "PENDING_FINAL_PROP_RIGIDITY_REBUILD_AND_REVIEW",
+    "rigid_prop_outline_ids": [
+      "rabbit",
+      "crane",
+      "swan"
+    ],
+    "other_rigid_prop_outline_ids": [
+      "dog"
+    ]
+  }
+}

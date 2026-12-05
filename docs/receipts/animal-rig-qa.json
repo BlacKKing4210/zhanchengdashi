@@ -1,0 +1,54 @@
+{
+  "source_manifest": "output/qa/F-ZC-ANIMAL-ART-001/source_manifest.csv",
+  "landmarks_sha256": "739074d434489c7e9f2ec4b2185b89c817be76946551e241e9d046162a41184f",
+  "authoring_tool": "Rigby2D 0.6.2 stdio MCP and official pose evaluator",
+  "characters": 40,
+  "joint_count": 480,
+  "actions": 160,
+  "fallback_characters": 20,
+  "workfiles_reopened": 40,
+  "minimum_signed_area_ratio": 0.251,
+  "lint_warnings": 0,
+  "runtime_checks": 299,
+  "gallery_checks": 76,
+  "gallery_action_observations": 160,
+  "all_checks_passed": true,
+  "windows": {
+    "file": "JungleLaw-animal-motion-r3.exe",
+    "sha256": "8178b65270e58fb995167ef0610a9dab6032c2a6927d8b7f62627a092d4fe61e",
+    "mesh_payloads_match": 40,
+    "native_entry": "Deck, Animation Preview, change action and character"
+  },
+  "android": {
+    "file": "JungleLaw-animal-motion-r3.apk",
+    "sha256": "2472ce94669259568f02f5b23e573e355d42ca5b937365ddb2adc5fe4934ac1f",
+    "mesh_payloads_match": 40,
+    "name": "com.blackking4210.junglelaw",
+    "version": "1.0.20261205.3",
+    "code": 26120503,
+    "v2_and_v3": true,
+    "mumu_android12": "1080x1920 installed in place; swiped to the end, selected lynx, played move and attack",
+    "capture": {
+      "frames": 42,
+      "stage_rgb_mae": [
+        0.0,
+        9.84,
+        10.89,
+        8.42,
+        10.15,
+        10.16,
+        1.45,
+        1.25,
+        14.59,
+        10.92,
+        10.88,
+        10.14,
+        10.17,
+        1.46
+      ],
+      "capture": "ADB screenrecord",
+      "versionCode": 26120503
+    }
+  },
+  "physical_phone_tested": false
+}

@@ -36,6 +36,8 @@ const HomeRules = preload("res://scripts/shared/home_rules.gd")
 const HomeView = preload("res://scripts/app/ui/home_view.gd")
 const GachaNewHeroReveal = preload("res://scripts/app/ui/gacha_new_hero_reveal.gd")
 const GachaView = preload("res://scripts/app/ui/gacha_view.gd")
+const ANIMAL_RIG_RENDERER_PATH = "res://scripts/app/ui/animal_rig_motion.gd"
+const ANIMAL_MOTION_GALLERY_PATH = "res://scenes/ui/animal_motion_gallery.tscn"
 
 const DESIGN_SIZE = Vector2(720.0, 1280.0)
 const HEX_SIZE = 43.0
@@ -378,6 +380,8 @@ var account_applied_user_id = ""
 var account_selected_avatar_id = AccountIdentityRules.DEFAULT_AVATAR_ID
 var account_identity_saving = false
 var account_avatar_picker = null
+var animal_motion_gallery = null
+var animal_rig_renderer: Script
 var battle_reward_given = false
 var last_battle_reward_tickets = 0
 var last_battle_reward_gold = 0
@@ -504,6 +508,11 @@ func _process(delta: float) -> void:
 
 
 func _input(event: InputEvent) -> void:
+	if _is_animal_motion_gallery_open():
+		if event is InputEventKey and event.pressed and event.keycode == KEY_ESCAPE:
+			_close_animal_motion_gallery()
+			get_viewport().set_input_as_handled()
+		return
 	if screen == SCREEN_GACHA and gacha_view != null and gacha_view.history_open and event is InputEventKey and event.pressed and event.keycode == KEY_ESCAPE:
 		gacha_view.history_open = false
 		get_viewport().set_input_as_handled()
@@ -551,7 +560,7 @@ func _input(event: InputEvent) -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if _is_gm_panel_open() or _is_account_avatar_picker_open():
+	if _is_gm_panel_open() or _is_account_avatar_picker_open() or _is_animal_motion_gallery_open():
 		return
 	if screen == SCREEN_HOME and not account_center_open:
 		_layout(get_viewport_rect().size)
@@ -816,6 +825,8 @@ func _end_board_pointer(screen_pos: Vector2) -> void:
 
 
 func _handle_tap(screen_pos: Vector2) -> void:
+	if _is_animal_motion_gallery_open():
+		return
 	_layout(get_viewport_rect().size)
 	var pos = _screen_to_canvas(screen_pos)
 	if gacha_view != null:
@@ -6621,6 +6632,9 @@ func _on_gacha_new_hero_revealed(_card: Dictionary) -> void:
 
 
 func _handle_deck_tap(pos: Vector2) -> void:
+	if _animal_motion_gallery_button_rect().has_point(pos):
+		_open_animal_motion_gallery()
+		return
 	for i in range(DECK_SIZE):
 		if _deck_slot_rect(i).has_point(pos):
 			if pending_equip_card_id != "":
@@ -7270,6 +7284,35 @@ func _on_locked_account_avatar_pressed(_display_name: String, unlock_hint: Strin
 
 func _on_account_avatar_picker_closed() -> void:
 	queue_redraw()
+
+
+func _animal_motion_gallery_button_rect() -> Rect2:
+	return Rect2(530, 76, 150, 48)
+
+
+func _open_animal_motion_gallery() -> void:
+	if not is_instance_valid(animal_motion_gallery):
+		var scene = load(ANIMAL_MOTION_GALLERY_PATH) as PackedScene
+		if scene == null:
+			_toast("动作预览暂不可用")
+			return
+		animal_motion_gallery = scene.instantiate()
+		animal_motion_gallery.connect("panel_closed", Callable(self, "queue_redraw"))
+		add_child(animal_motion_gallery)
+	_release_account_field_focus()
+	board_pointer_down = false
+	board_pointer_started_in_view = false
+	animal_motion_gallery.call("show_gallery", cards, selected_card_id)
+	GameAudio.play_sfx("ui_click")
+
+
+func _close_animal_motion_gallery() -> void:
+	if _is_animal_motion_gallery_open():
+		animal_motion_gallery.call("hide_panel")
+
+
+func _is_animal_motion_gallery_open() -> bool:
+	return is_instance_valid(animal_motion_gallery) and bool(animal_motion_gallery.call("is_panel_open"))
 
 
 func _update_account_clipboard_expiry(delta: float) -> void:
@@ -7941,6 +7984,12 @@ func _draw_lobby_animal(area: Rect2, card: Dictionary, anchor: Vector2, index: i
 	var wander = Vector2(cos(phase * 1.17), sin(phase * 0.91)) * 18.0
 	var bob = sin(phase * 2.2) * 5.0
 	var base_pos = area.position + Vector2(area.size.x * anchor.x, area.size.y * anchor.y)
+	if _has_animal_rig(card):
+		var rig_pos = base_pos + wander
+		var rig_size = Vector2(103, 103) * 0.92
+		draw_circle(rig_pos + Vector2(0, rig_size.y * 0.35), rig_size.x * 0.26, Color(0, 0, 0, 0.16))
+		if _draw_animal_rig_in_rect(card, Rect2(rig_pos - rig_size * 0.5, rig_size), "move", ui_time + motion_seed * 7.0):
+			return
 	var pos = base_pos + wander + Vector2(0, bob)
 	var size = Vector2(103, 103) * (0.92 + 0.06 * sin(phase + float(index)))
 	draw_circle(pos + Vector2(0, size.y * 0.35), size.x * 0.26, Color(0, 0, 0, 0.16))
@@ -8046,7 +8095,12 @@ func _draw_gacha_showcase_card(rect: Rect2, card: Dictionary) -> void:
 		var full_position = art_rect.get_center() - (visible.position + visible.size * 0.5) * full_size
 		var center = full_position + full_size * 0.5
 		var helper_size = full_size / maxf(0.001, _animal_art_display_scale(card))
-		_draw_animal_art_in_rect(card, Rect2(center - helper_size * 0.5, helper_size), Color.WHITE)
+		var rig_drawn = false
+		if large and _card_kind(card) == CARD_KIND_ANIMAL:
+			var visible_frame = Rect2(art_rect.get_center() - visible_size * fit * 0.5, visible_size * fit)
+			rig_drawn = _draw_animal_rig_visible(card, visible_frame, "idle", ui_time)
+		if not rig_drawn:
+			_draw_animal_art_in_rect(card, Rect2(center - helper_size * 0.5, helper_size), Color.WHITE)
 	# Text appears when the face is open; it is never squeezed during rotation.
 	if text_draw_scale.x < canvas_scale * 0.9: return
 	var name_rect = Rect2(rect.position.x + 6, rect.end.y - name_height - 6, rect.size.x - 12, name_height)
@@ -8128,6 +8182,7 @@ func _draw_deck_screen() -> void:
 	_draw_top_bar()
 	_draw_card_frame(Rect2(220, 68, 280, 58), Color("bd8652"))
 	_draw_text_center("出战编组", Rect2(40, 68, 640, 58), 42, HanddrawnSkin.INK)
+	_cta(_animal_motion_gallery_button_rect(), "动作预览", false)
 	_draw_card_frame(Rect2(34, 140, 652, 360))
 	for i in range(DECK_SIZE):
 		var slot_rect = _deck_slot_rect(i)
@@ -8673,23 +8728,23 @@ func _draw_unit(unit: Dictionary) -> void:
 	pose["offset"] = Vector2(pose.get("offset", Vector2.ZERO)) + Vector2(sin(float(unit.get("dodge_time", 0)) / 0.3 * PI) * 18, -float(unit.get("jump_height", 0)))
 	var bottom_padding_ratio = _animal_art_bottom_padding_ratio(card)
 	var source_rect = Rect2()
-	var sequence_sample = UnitSequenceAnimation.sample_for_unit(card_id, unit, Time.get_ticks_msec() * 0.001)
-	if not sequence_sample.is_empty():
-		texture = sequence_sample["texture"]
-		source_rect = sequence_sample["source_rect"]
-		bottom_padding_ratio = float(sequence_sample["bottom_padding_ratio"])
-		if String(sequence_sample.get("embedded_motion", "")) != "":
-			pose = {"offset": Vector2.ZERO, "scale": Vector2.ONE, "rotation": 0.0}
-	pose["offset"] = Vector2(pose.get("offset", Vector2.ZERO)) + _jump_contact_visual_offset(unit, camera_zoom)
-	_draw_animal_texture_at_foot(
-		texture,
-		pos + Vector2(0, 14),
-		Vector2(44, 44),
-		pose,
-		art_visual_scale,
-		bottom_padding_ratio,
-		source_rect
-	)
+	var rig_drawn = false
+	if _has_animal_rig(card):
+		var rig_state = _animal_rig_unit_state(card, visual_unit, camera_zoom)
+		rig_drawn = _draw_animal_rig_at_foot(card, pos + Vector2(0, 14), Vector2(44, 44), rig_state["pose"], art_visual_scale, bottom_padding_ratio, String(rig_state["action"]), float(rig_state["time"]))
+		if rig_drawn:
+			pose = rig_state["pose"]
+	if not rig_drawn:
+		# Existing fox sequences remain the first fallback when no usable rig exists.
+		var sequence_sample = UnitSequenceAnimation.sample_for_unit(card_id, unit, Time.get_ticks_msec() * 0.001)
+		if not sequence_sample.is_empty():
+			texture = sequence_sample["texture"]
+			source_rect = sequence_sample["source_rect"]
+			bottom_padding_ratio = float(sequence_sample["bottom_padding_ratio"])
+			if String(sequence_sample.get("embedded_motion", "")) != "":
+				pose = {"offset": Vector2.ZERO, "scale": Vector2.ONE, "rotation": 0.0}
+		pose["offset"] = Vector2(pose.get("offset", Vector2.ZERO)) + _jump_contact_visual_offset(unit, camera_zoom)
+		_draw_animal_texture_at_foot(texture, pos + Vector2(0, 14), Vector2(44, 44), pose, art_visual_scale, bottom_padding_ratio, source_rect)
 	var pct = clampf(float(unit["hp"]) / float(unit["max_hp"]), 0.0, 1.0)
 	var visible_rect = _animal_texture_visible_rect(texture, source_rect)
 	var art_bounds = _animal_texture_canvas_bounds(pos + Vector2(0, 14), Vector2(44, 44), pose, art_visual_scale, bottom_padding_ratio, visible_rect)
@@ -8704,6 +8759,76 @@ func _jump_contact_visual_offset(unit: Dictionary, zoom: float) -> Vector2:
 		return Vector2.ZERO
 	var progress = clampf(1.0 - float(unit.get("motion_time", 0.0)) / maxf(0.001, float(unit.get("motion_duration", 0.24))), 0.0, 1.0)
 	return _battle_view_vector(Vector2(unit.get("motion_direction", Vector2.RIGHT))).normalized() * float(unit.get("contact_lunge", 0.0)) * zoom * sin(progress * PI)
+
+
+func _animal_rig_unit_state(card: Dictionary, visual_unit: Dictionary, zoom: float) -> Dictionary:
+	var kind = UnitMotionFeedback.current_kind(visual_unit)
+	var action = "idle"
+	var action_time = ui_time + float(int(visual_unit.get("id", 0)) % 97) * 0.173
+	var pose = {"offset": Vector2.ZERO, "scale": Vector2.ONE, "rotation": 0.0}
+	if kind == UnitMotionFeedback.KIND_ATTACK:
+		action = "attack"
+		var progress = clampf(1.0 - float(visual_unit.get("motion_time", 0.0)) / maxf(0.001, float(visual_unit.get("motion_duration", 0.24))), 0.0, 1.0)
+		action_time = progress * _animal_rig_duration(card, action)
+	elif kind != "":
+		# Hit and stat/death reactions have no authored clip: keep the gameplay reaction,
+		# sampling a still rig so a second idle sway cannot compound the body transform.
+		pose = UnitMotionFeedback.pose(visual_unit)
+		action_time = 0.0
+	elif bool(visual_unit.get("motion_moving", false)):
+		action = "move"
+	pose["offset"] = Vector2(pose.get("offset", Vector2.ZERO)) + Vector2(sin(float(visual_unit.get("dodge_time", 0)) / 0.3 * PI) * 18, -float(visual_unit.get("jump_height", 0)))
+	# visual_unit directions have already been projected into the battle camera.
+	if kind == UnitMotionFeedback.KIND_ATTACK:
+		var progress = clampf(1.0 - float(visual_unit.get("motion_time", 0.0)) / maxf(0.001, float(visual_unit.get("motion_duration", 0.24))), 0.0, 1.0)
+		pose["offset"] += Vector2(visual_unit.get("motion_direction", Vector2.RIGHT)).normalized() * float(visual_unit.get("contact_lunge", 0.0)) * zoom * sin(progress * PI)
+	return {"action": action, "time": action_time, "pose": pose}
+
+
+func _animal_rig() -> Script:
+	if animal_rig_renderer == null and ResourceLoader.exists(ANIMAL_RIG_RENDERER_PATH):
+		animal_rig_renderer = load(ANIMAL_RIG_RENDERER_PATH) as Script
+	return animal_rig_renderer
+
+
+func _has_animal_rig(card: Dictionary) -> bool:
+	if not CardRules.is_animal_card(card):
+		return false
+	var renderer = _animal_rig()
+	return renderer != null and renderer.has_rig(String(card.get("id", "")))
+
+
+func _animal_rig_duration(card: Dictionary, action: String) -> float:
+	var renderer = _animal_rig()
+	return maxf(0.001, float(renderer.duration(String(card.get("id", "")), action))) if renderer != null else 1.0
+
+
+func _draw_animal_rig_visible(card: Dictionary, target: Rect2, action: String, time_seconds: float, tint: Color = Color.WHITE, flip_h: bool = false) -> bool:
+	if not target.has_area() or not _has_animal_rig(card):
+		return false
+	return bool(_animal_rig().draw(self, String(card.get("id", "")), action, time_seconds, target, tint, flip_h))
+
+
+func _draw_animal_rig_in_rect(card: Dictionary, rect: Rect2, action: String, time_seconds: float, tint: Color = Color.WHITE, flip_h: bool = false) -> bool:
+	if not _has_animal_rig(card):
+		return false
+	var size = rect.size * _animal_art_display_scale(card)
+	var full = Rect2(rect.get_center() - size * 0.5, size)
+	var visible = _animal_texture_visible_rect(_card_texture(card))
+	var target = Rect2(full.position + full.size * visible.position, full.size * visible.size)
+	return _draw_animal_rig_visible(card, target, action, time_seconds, tint, flip_h)
+
+
+func _draw_animal_rig_at_foot(card: Dictionary, foot: Vector2, size: Vector2, pose: Dictionary, visual_scale: float, bottom_padding_ratio: float, action: String, time_seconds: float) -> bool:
+	if not _has_animal_rig(card):
+		return false
+	var full = _animal_texture_foot_rect(size, bottom_padding_ratio)
+	var visible = _animal_texture_visible_rect(_card_texture(card))
+	var target = Rect2(full.position + full.size * visible.position, full.size * visible.size)
+	_set_tracked_draw_transform(canvas_offset + (foot + Vector2(pose.get("offset", Vector2.ZERO))) * canvas_scale, float(pose.get("rotation", 0.0)), _animal_texture_draw_scale(pose, visual_scale) * canvas_scale)
+	var drawn = _draw_animal_rig_visible(card, target, action, time_seconds)
+	_set_tracked_draw_transform(canvas_offset, 0.0, Vector2.ONE * canvas_scale)
+	return drawn
 
 
 func _animal_texture_visible_rect(texture: Texture2D, source_rect: Rect2 = Rect2()) -> Rect2:
@@ -9006,6 +9131,8 @@ func _draw_effect(effect: Dictionary) -> void:
 		if dead_card.is_empty():
 			return
 		var dead_pos = _world_to_canvas(Vector2(effect.get("pos", Vector2.ZERO)))
+		if _draw_animal_rig_at_foot(dead_card, dead_pos + Vector2(0, 14), Vector2(44, 44), UnitMotionFeedback.death_pose(visual_effect), _battle_animal_art_visual_scale(dead_card), _animal_art_bottom_padding_ratio(dead_card), "idle", 0.0):
+			return
 		var dead_texture = _card_texture(dead_card)
 		var dead_bottom_padding = _animal_art_bottom_padding_ratio(dead_card)
 		var dead_source_rect = Rect2()
@@ -9568,10 +9695,14 @@ func _draw_card_detail(rect: Rect2, detail_card_id: String = "") -> void:
 	var name_rect = Rect2(rect.position + Vector2(10, 90), Vector2(124, 32))
 	if _card_kind(card) == CARD_KIND_DEFENSE:
 		_draw_texture_contained(_card_texture(card), Rect2(art_rect.position + Vector2(5, 0), Vector2(78, 78)))
-	elif detail_motion_progress >= 0.0:
-		_draw_animal_texture_at_foot(_card_texture(card), Vector2(art_rect.get_center().x, art_rect.end.y), art_rect.size, UnitMotionFeedback.power_up_pose(detail_motion_progress), _animal_art_display_scale(card))
 	else:
-		_draw_animal_art_in_rect(card, art_rect)
+		var action = "reveal" if detail_motion_progress >= 0.0 else "idle"
+		var action_time = detail_motion_progress * _animal_rig_duration(card, action) if detail_motion_progress >= 0.0 else ui_time
+		if not _draw_animal_rig_in_rect(card, art_rect, action, action_time):
+			if detail_motion_progress >= 0.0:
+				_draw_animal_texture_at_foot(_card_texture(card), Vector2(art_rect.get_center().x, art_rect.end.y), art_rect.size, UnitMotionFeedback.power_up_pose(detail_motion_progress), _animal_art_display_scale(card))
+			else:
+				_draw_animal_art_in_rect(card, art_rect)
 	_box(name_rect, rarity_fill, Color(1, 1, 1, 0.18), 1)
 	# Keep the complete tower/animal name, including long names, at normal type size.
 	_draw_card_level_badge(Rect2(name_rect.position, Vector2(26, name_rect.size.y)), card_id)

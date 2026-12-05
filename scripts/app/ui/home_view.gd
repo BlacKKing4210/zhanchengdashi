@@ -240,9 +240,15 @@ func _draw_residents() -> void:
 		if not MAP_RECT.grow(-32).has_point(position): continue
 		var stride = sin(simulation.clock * 10 + float(String(a.id).hash() % 20)) * 2.0 if not a.route.is_empty() else 0.0
 		var size = Vector2(62, 64) * zoom
-		app.draw_set_transform(app.canvas_offset + (position + Vector2(0, stride)) * app.canvas_scale, 0, Vector2(a.facing, 1) * app.canvas_scale)
-		app._draw_animal_art_in_rect(app._card_by_id(a.id), Rect2(Vector2(-size.x * 0.5, -size.y), size))
-		app._set_tracked_draw_transform(app.canvas_offset, 0, Vector2.ONE * app.canvas_scale)
+		var card: Dictionary = app._card_by_id(a.id)
+		var action = "move" if not a.route.is_empty() else "idle"
+		var rig_drawn = app.has_method("_draw_animal_rig_in_rect") and app._draw_animal_rig_in_rect(card, Rect2(position + Vector2(-size.x * 0.5, -size.y), size), action, simulation.clock + float(absi(String(a.id).hash()) % 97) * 0.173, Color.WHITE, float(a.facing) < 0)
+		if rig_drawn:
+			stride = 0.0
+		else:
+			app.draw_set_transform(app.canvas_offset + (position + Vector2(0, stride)) * app.canvas_scale, 0, Vector2(a.facing, 1) * app.canvas_scale)
+			app._draw_animal_art_in_rect(card, Rect2(Vector2(-size.x * 0.5, -size.y), size))
+			app._set_tracked_draw_transform(app.canvas_offset, 0, Vector2.ONE * app.canvas_scale)
 		if a.mood_time > 0 and MOOD_EMOJI.has(String(a.mood)):
 			# Keep the pointer above the moving head; emoji stays upright and readable.
 			_draw_mood(position + Vector2(0, stride - size.y - 34), a.mood)

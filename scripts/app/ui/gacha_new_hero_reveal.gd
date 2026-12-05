@@ -161,7 +161,9 @@ func _draw_hero(color: Color, energy: float) -> void:
 	app._set_tracked_draw_transform(app.canvas_offset, 0.0, Vector2.ONE * app.canvas_scale)
 	if elapsed >= 0.16 and elapsed < 0.62:
 		Effects.draw_woodland_landing(app, foot, color, elapsed - 0.16, energy)
-	_draw_portrait(Rect2(center - art_size * 0.5, art_size))
+	# An authored reveal owns its body motion. Keep the stage light/landing effects,
+	# but do not compound the rig with the legacy whole-portrait bounce/squash.
+	_draw_portrait(Rect2(center - art_size * 0.5, art_size), Color.WHITE, HERO_RECT)
 	_text(String(current.get("name", current.get("id", ""))), Rect2(64, 840, 592, 64), 46, Color("fff6d8"))
 	if not repeat_draw:
 		_draw_slogan()
@@ -195,7 +197,18 @@ func _draw_slogan() -> void:
 		_text(lines[index], Rect2(90, top + index * 38.0, 540, 38), 30)
 
 
-func _draw_portrait(rect: Rect2, tint: Color = Color.WHITE) -> void:
+func _draw_portrait(rect: Rect2, tint: Color = Color.WHITE, rig_rect: Rect2 = Rect2()) -> void:
+	if app.has_method("_draw_animal_rig_visible") and app._has_animal_rig(current):
+		var action = "idle"
+		var action_time = 0.0
+		if stage == "hero":
+			var length: float = app._animal_rig_duration(current, "reveal")
+			action = "reveal" if elapsed <= length else "idle"
+			action_time = elapsed if action == "reveal" else elapsed - length
+		# This is the rig's own visible-pixel frame. Never derive it from the
+		# separate 1254px mouse close-up, which has different source proportions.
+		if app._draw_animal_rig_visible(current, rig_rect if rig_rect.has_area() else rect, action, action_time, tint):
+			return
 	var texture: Texture2D = _portrait_texture()
 	if texture == null:
 		return

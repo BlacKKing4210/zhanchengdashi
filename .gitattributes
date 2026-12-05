@@ -3,4 +3,5 @@
 
 # Treat generated review artifacts and raster assets as binary.
 *.png binary
+*.rigby binary
 *.pdf binary
