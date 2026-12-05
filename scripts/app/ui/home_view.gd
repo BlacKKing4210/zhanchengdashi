@@ -5,6 +5,9 @@ const Simulation = preload("res://scripts/app/systems/home_simulation.gd")
 const Palette = preload("res://scripts/app/ui/handdrawn_ui_skin.gd")
 const Visuals = preload("res://scripts/app/ui/home_visual_catalog.gd")
 const MAP_RECT = Rect2(0, 194, 720, 756)
+const GROUND = preload("res://assets/ui/approved/pages/home_grass.svg")
+const GROUND_PERIOD = 2048.0
+const GROUND_COLOR = Color("b7c39a")
 const TYPE_COLORS = {"castle": 7, "residence": 1, "dining": 5, "entertainment": 2, "sport": 4}
 const TYPE_LABELS = {"castle": "主城堡", "residence": "居住", "dining": "吃饭", "entertainment": "娱乐", "sport": "运动"}
 const MOOD_EMOJI = {
@@ -163,15 +166,14 @@ func _type_icon(kind: String, center: Vector2, size: float, background: Color = 
 			app.draw_arc(center + Vector2(26, 12) * s, 29 * s, 2.0, 4.7, 18, background, 3 * s, true)
 
 func draw() -> void:
-	app._draw_forest(Rect2(0, 0, 720, 1280))
+	var view_rect = Rect2(-app.canvas_offset / app.canvas_scale, app.canvas_view_size / app.canvas_scale)
+	_draw_ground_region(view_rect)
 	for p in visible:
 		_draw_plot(p)
 	_draw_residents()
-	# Cover world overflow with matching forest crops; preserve the map hit region.
-	_draw_forest_chrome(Rect2(0, 0, 720, 194))
-	_draw_forest_chrome(Rect2(0, 950, 720, 330))
-	if simulation.is_night():
-		app.draw_rect(Rect2(0, 0, 720, 1280), Color(0.08, 0.15, 0.30, 0.24))
+	# Mask object overflow with the same world sampling, including expanded edges.
+	_draw_ground_region(Rect2(view_rect.position, Vector2(view_rect.size.x, 194.0 - view_rect.position.y)))
+	_draw_ground_region(Rect2(view_rect.position.x, 950, view_rect.size.x, view_rect.end.y - 950.0))
 	_panel(Rect2(24, 80, 672, 114), Palette.SURFACE, 20)
 	app._draw_top_bar()
 	_text("动物家园", Rect2(26, 81, 236, 50), 40)
@@ -188,12 +190,17 @@ func draw() -> void:
 		app.draw_circle(claim_button().position + Vector2(claim_button().size.x - 4, 3), 8, Palette.UPGRADE_DOT)
 	_draw_details()
 
-func _draw_forest_chrome(rect: Rect2) -> void:
-	var texture_size = Palette.FOREST.get_size()
-	var scale_factor = maxf(720.0 / texture_size.x, 1280.0 / texture_size.y)
-	var crop = Vector2(720, 1280) / scale_factor
-	var source = Rect2((texture_size - crop) * 0.5 + rect.position / scale_factor, rect.size / scale_factor)
-	app.draw_texture_rect_region(Palette.FOREST, rect, source)
+func _draw_ground_region(rect: Rect2) -> void:
+	if not rect.has_area(): return
+	var tint = Color(0.76, 0.81, 0.88) if simulation.is_night() else Color.WHITE
+	app.draw_rect(rect, GROUND_COLOR * tint)
+	var origin = map_point(Vector2.ZERO)
+	var world_start = (rect.position - origin) / zoom
+	var world_end = (rect.end - origin) / zoom
+	for y in range(floori(world_start.y / GROUND_PERIOD), floori(world_end.y / GROUND_PERIOD) + 1):
+		for x in range(floori(world_start.x / GROUND_PERIOD), floori(world_end.x / GROUND_PERIOD) + 1):
+			var tile = Rect2(map_point(Vector2(x, y) * GROUND_PERIOD), Vector2.ONE * GROUND_PERIOD * zoom)
+			app._draw_texture_rect_clipped(GROUND, tile, rect, tint)
 
 func _draw_plot(p: Dictionary) -> void:
 	var c = plot_point(p.id)

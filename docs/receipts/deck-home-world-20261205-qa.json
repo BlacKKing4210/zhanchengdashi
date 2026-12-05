@@ -1,0 +1,229 @@
+{
+  "baseline": "247cf6fa275af58b422af656772aabeb820e1922",
+  "engine": "Godot 4.6.2.stable.official.71f334935, Windows OpenGL compatibility",
+  "project_context": {
+    "status": "READY",
+    "index_signature": "e2db2fe316adc7cb177bf8faeac3ee105c0c2d4be8c8ef32419d1d8fabe9a32f",
+    "citation_count": 8
+  },
+  "regressions": {
+    "deck": {
+      "baseline_failed_assertions": 17,
+      "integrated_gpu_checks": 87,
+      "integrated_gpu_failures": 0,
+      "logic_checks": 30
+    },
+    "home": {
+      "gpu_checks": 15,
+      "failures": 0,
+      "mouse_pan": [
+        132,
+        68
+      ],
+      "background_pan_rgb_mae": 0,
+      "hud_rgb_mae": 0
+    },
+    "battle": {
+      "baseline": {
+        "failed_assertions": 5,
+        "probes": [
+          {
+            "matching_world_fraction": 0.0815668202764977,
+            "mode": "classic",
+            "pan_pixels": [
+              126,
+              64
+            ],
+            "samples": 15190,
+            "world_bounds": "[P: (-633.0645, -301.0), S: (1266.129, 602.0)]"
+          },
+          {
+            "matching_world_fraction": 0.0918938835666912,
+            "mode": "duo",
+            "pan_pixels": [
+              126,
+              64
+            ],
+            "samples": 13570,
+            "world_bounds": "[P: (-484.1082, -688.0), S: (968.2164, 1376.0)]"
+          },
+          {
+            "matching_world_fraction": 0.0808529264632316,
+            "mode": "team",
+            "pan_pixels": [
+              126,
+              64
+            ],
+            "samples": 15992,
+            "world_bounds": "[P: (-782.0209, -688.0), S: (1564.042, 1376.0)]"
+          },
+          {
+            "matching_world_fraction": 0.0923790986674652,
+            "mode": "ffa",
+            "pan_pixels": [
+              126,
+              64
+            ],
+            "samples": 13358,
+            "world_bounds": "[P: (-782.0209, -688.0), S: (1564.042, 1376.0)]"
+          },
+          {
+            "matching_world_fraction": 0.171133403204072,
+            "mode": "tall-ffa",
+            "pan_pixels": [
+              126,
+              64
+            ],
+            "samples": 13358,
+            "world_bounds": "[P: (-782.0209, -688.0), S: (1564.042, 1376.0)]"
+          }
+        ]
+      },
+      "candidate": {
+        "failed_assertions": 0,
+        "probes": [
+          {
+            "matching_world_fraction": 1.0,
+            "mode": "classic",
+            "pan_pixels": [
+              126,
+              64
+            ],
+            "samples": 15190,
+            "world_bounds": "[P: (-633.0645, -301.0), S: (1266.129, 602.0)]"
+          },
+          {
+            "matching_world_fraction": 1.0,
+            "mode": "duo",
+            "pan_pixels": [
+              126,
+              64
+            ],
+            "samples": 13570,
+            "world_bounds": "[P: (-484.1082, -688.0), S: (968.2164, 1376.0)]"
+          },
+          {
+            "matching_world_fraction": 1.0,
+            "mode": "team",
+            "pan_pixels": [
+              126,
+              64
+            ],
+            "samples": 15992,
+            "world_bounds": "[P: (-782.0209, -688.0), S: (1564.042, 1376.0)]"
+          },
+          {
+            "matching_world_fraction": 0.997903877826022,
+            "mode": "ffa",
+            "pan_pixels": [
+              126,
+              64
+            ],
+            "samples": 13358,
+            "world_bounds": "[P: (-782.0209, -688.0), S: (1564.042, 1376.0)]"
+          },
+          {
+            "matching_world_fraction": 0.997903877826022,
+            "mode": "tall-ffa",
+            "pan_pixels": [
+              126,
+              64
+            ],
+            "samples": 13358,
+            "world_bounds": "[P: (-782.0209, -688.0), S: (1564.042, 1376.0)]"
+          }
+        ]
+      },
+      "world_edges_checked_per_route": 4,
+      "drag_return_pixels": "identical",
+      "currency_hud": "identical",
+      "pixel_tolerance_per_rgb_channel": 2
+    }
+  },
+  "visual_review": {
+    "reviewer": "art_director",
+    "screens": [
+      "deck",
+      "home",
+      "battle"
+    ],
+    "open_P0": 0,
+    "open_P1": 0,
+    "three_by_three_tree_rgb_samples_equal": 67200
+  },
+  "runtime_sources": [
+    {
+      "path": "assets/ui/approved/pages/battle_groves.webp",
+      "bytes": 386848,
+      "sha256": "fec8e8639199cf4ef7a9f08f9453eeb1a84a21a64730cedc0d88d7fb8d121a94"
+    },
+    {
+      "path": "assets/ui/approved/pages/battle_meadow.svg",
+      "bytes": 113818,
+      "sha256": "c27babc7f9db2233ee1afd3ac0f67b8f336db171728c890fb8d3c85c5bb998e6"
+    },
+    {
+      "path": "assets/ui/approved/pages/home_grass.svg",
+      "bytes": 399017,
+      "sha256": "947f54ea2173542ab83a1d253a84b7364cd849d1a488c2b4fed168a925a503e6"
+    },
+    {
+      "path": "scripts/app/main.gd",
+      "bytes": 418955,
+      "sha256": "e89f4bf90f8823d39efe40f79afe717529b092e36f945c57e1dc546220047ebf"
+    },
+    {
+      "path": "scripts/app/ui/battle_woodland.gd",
+      "bytes": 1673,
+      "sha256": "5eacad83215682a416fe3fc6cb59e68d40cb3802ff3825deab08a157b667c1d3"
+    },
+    {
+      "path": "scripts/app/ui/home_view.gd",
+      "bytes": 21260,
+      "sha256": "9f1b9ed9e2d7c354fc53f0f57e79ea364c057f3c55ae10ad8df0824b0ac17dc4"
+    }
+  ],
+  "builds": [
+    {
+      "path": "build/windows/JungleLaw-deck-world-20261205.exe",
+      "bytes": 163405744,
+      "sha256": "fc815bb898d9dc1ce90f2b94ce259c9adcaaa67025805a720384f02cdeade720"
+    },
+    {
+      "path": "build/android/JungleLaw-deck-world-20261205-debug.apk",
+      "bytes": 87017200,
+      "sha256": "2119d2893618a7d2c156f2ee9964b2e76daec92fa59587548041059dc50d92e3"
+    }
+  ],
+  "windows_smoke": {
+    "client_pixels": [
+      405,
+      720
+    ],
+    "input": "native Win32 pointer into the exported executable in a separate local profile",
+    "screens": [
+      "lobby",
+      "deck",
+      "selected card",
+      "home",
+      "home drag",
+      "battle",
+      "battle drag"
+    ],
+    "capture_pairs": 13,
+    "closure_warning": "Godot intermittently reports ObjectDB objects at shutdown. Observed in the previous export too."
+  },
+  "android": "arm64 debug, apksigner v2 and v3 verified; no Android device run",
+  "player_evidence": [
+    {
+      "path": "output/qa/deck-home-world-20261205/camera-drag.webp",
+      "bytes": 462238,
+      "sha256": "f95a51d3d73e4307edd2748ac262fc5f110da5f5e00d0bb3d9ccd6d7b8684718"
+    },
+    {
+      "path": "output/qa/deck-home-world-20261205/deck-selection.png",
+      "bytes": 117763,
+      "sha256": "fc0ad37fbf9d6eab8ab93420a2002e37f2e5eb4e72fa3dbf50dd463d78a758d1"
+    }
+  ]
+}

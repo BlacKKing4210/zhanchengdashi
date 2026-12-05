@@ -1,0 +1,15 @@
+# Deck selection and camera-bound scenery
+
+Producer request covers deck visual focus and frame weight, a quieter home landscape, and scenery that follows the camera on both home and battle routes. Starting commit is 247cf6f on codex/approved-art-20261205. The request-specific GLOBAL context is in temp/rag/context/REQ-20261205-DECK-HOME-POLISH.md. Existing gameplay, navigation, inventory and camera limits are authoritative.
+
+The main agent owns integration, battle and verification. Isolated home and deck changes use home_view.gd and the deck drawing methods in main.gd respectively. The baseline is the user's two screenshots and the existing Godot draw/input implementation. Check the same selected and idle card, including scroll clipping and pending equip. Compare actual pointer drags and zoom against stable world landmarks in home, classic, team and free-for-all. Keep HUD anchors stationary, including on tall screens and when panning to the edge. Use dedicated local captures and separately named local test builds. Preserve previous builds and unrelated work.
+
+## Runtime acceptance
+
+All four owned rarity colors and the gray locked fill survived selection, including partially visible collection cards. The eight replacement slots signal selection at their edges. The wooden panels retain a thin rim and a light texture. The same native-input and GPU evaluator reported 17 failed assertions on the baseline and zero on the candidate.
+
+Home grass follows plot translation and zoom through the physical viewport. At the target resolution, dragging by (132, 68) moved a known grass sample by exactly the same offset. The camera, currency bar, title and bottom navigation passed separate checks. Night and three extended viewport sizes were reviewed.
+
+Battle draws an opaque world-space meadow and six transparent woodland motifs before the tiles. Each grove has a fixed size in world units. Only the visible area and its one-cell margin are drawn. This replaced the initial stretched forest candidate after the art director identified conspicuously large, blurry trees. Tests used the actual board input route in classic, 2V2, 3V3 and six-player free-for-all, including a tall viewport, four pan limits, reverse dragging and a fixed wallet. The final independent art review accepted all three screens.
+
+The built-in image generator produced the tree atlas using the existing approved forest as the visual reference. The art brief specified six isolated woodland motifs in a three-by-two transparent atlas, using broad ink contours, muted flat greens, a high three-quarter view, compact contact shadows and clear space between silhouettes. The final runtime texture is `assets/ui/approved/pages/battle_groves.webp`. The two ground textures are separate original vector assets. The receipt in `docs/receipts/deck-home-world-20261205-qa.json` binds the runtime results, assets and local package hashes. The Windows build was exercised through normal startup and pointer input. The Android debug package was signature-verified. Android device gameplay was not exercised.

@@ -23,6 +23,7 @@ const GachaService = preload("res://scripts/foundation/gacha/gacha_service.gd")
 const PageRouter = preload("res://scripts/foundation/ui/page_router.gd")
 const MainPageLayout = preload("res://scripts/foundation/ui/main_page_layout.gd")
 const HanddrawnSkin = preload("res://scripts/app/ui/handdrawn_ui_skin.gd")
+const BattleWoodland = preload("res://scripts/app/ui/battle_woodland.gd")
 var drawing_battle_world: bool = false
 var canvas_view_size = Vector2(720, 1280)
 const BattleAnalyticsContract = preload("res://scripts/shared/battle_analytics_contract.gd")
@@ -276,6 +277,7 @@ var selected_building_card_timer = 0.0
 var selected_building_card_key = MultiplayerRules.INVALID_KEY
 var pending_equip_card_id = ""
 var deck_scroll = 0.0
+var deck_visual_styles: Dictionary = {}
 
 var gold = STARTING_GOLD
 var enemy_gold = STARTING_GOLD
@@ -944,6 +946,8 @@ func _draw() -> void:
 
 func _draw_full_bleed_background(view_size: Vector2) -> void:
 	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+	if screen == SCREEN_HOME or screen == SCREEN_BATTLE:
+		return
 	if screen == SCREEN_LOBBY:
 		draw_rect(Rect2(Vector2.ZERO, view_size), HanddrawnSkin.PAPER)
 	else:
@@ -8112,7 +8116,7 @@ func _draw_gacha_star(center: Vector2, radius: float, color: Color) -> void:
 func _draw_deck_screen() -> void:
 	_draw_top_bar()
 	_draw_card_frame(Rect2(220, 68, 280, 58), Color("bd8652"))
-	_draw_text_center("出战编组", Rect2(40, 68, 640, 58), 42, Color.WHITE)
+	_draw_text_center("出战编组", Rect2(40, 68, 640, 58), 42, HanddrawnSkin.INK)
 	_draw_card_frame(Rect2(34, 140, 652, 360))
 	for i in range(DECK_SIZE):
 		var slot_rect = _deck_slot_rect(i)
@@ -8122,7 +8126,7 @@ func _draw_deck_screen() -> void:
 			_draw_deck_slot_breath(slot_rect, i)
 	_draw_card_detail(Rect2(34, 520, 652, 128))
 	_draw_card_frame(Rect2(220, 663, 280, 56), Color("bd8652"))
-	_draw_text_center("所有卡牌", Rect2(0, 670, DESIGN_SIZE.x, 42), 34, Color.WHITE)
+	_draw_text_center("所有卡牌", Rect2(0, 670, DESIGN_SIZE.x, 42), 34, HanddrawnSkin.INK)
 	var collection_frame = _collection_frame_rect()
 	_draw_card_frame(collection_frame)
 	var collection_view = _collection_view_rect()
@@ -8140,14 +8144,22 @@ func _draw_deck_screen() -> void:
 func _draw_deck_slot_breath(rect: Rect2, index: int) -> void:
 	var wave = (sin(ui_time * TAU * 1.25 + float(index) * 0.45) + 1.0) * 0.5
 	var glow = rect.grow(5.0 + wave * 4.0)
-	var fill = Color(COLOR_YELLOW.r, COLOR_YELLOW.g, COLOR_YELLOW.b, 0.10 + wave * 0.09)
 	var line = Color(COLOR_YELLOW.r, COLOR_YELLOW.g, COLOR_YELLOW.b, 0.55 + wave * 0.30)
-	draw_rect(glow, fill)
-	draw_rect(glow, line, false, 4.0)
+	line.a = snappedf(line.a, 0.05)
+	var key = "equip-rim:" + line.to_html()
+	if not deck_visual_styles.has(key):
+		var style = StyleBoxFlat.new()
+		style.bg_color = Color.TRANSPARENT
+		style.border_color = line
+		style.set_border_width_all(3)
+		style.set_corner_radius_all(14)
+		deck_visual_styles[key] = style
+	draw_style_box(deck_visual_styles[key], glow)
 
 
 func _draw_battle_screen() -> void:
 	drawing_battle_world = true
+	BattleWoodland.draw(self, _battle_view_rect(), _world_to_canvas(Vector2.ZERO), _battle_camera_zoom())
 	for key in tiles.keys():
 		_draw_tile(key, tiles[key])
 	var local_team = _local_control_team()
@@ -9384,18 +9396,32 @@ func _draw_result_player_row(rect: Rect2, entry: Dictionary, is_local: bool) -> 
 
 
 func _draw_card_frame(rect: Rect2, fill: Color = HanddrawnSkin.SURFACE) -> void:
-	_box(rect, fill, COLOR_LINE, 3)
-	var frame = StyleBoxTexture.new()
-	frame.texture = preload("res://assets/ui/approved/pages/deck_wood_frame.png")
-	frame.texture_margin_left = 20
-	frame.texture_margin_top = 20
-	frame.texture_margin_right = 20
-	frame.texture_margin_bottom = 20
-	draw_style_box(frame, rect)
+	# These frames are deck-only. Keep the original wood marks as a quiet wash,
+	# with a thin single contour and no stacked panel shadow around the cards.
+	var key = "deck-frame:" + fill.to_html()
+	if not deck_visual_styles.has(key):
+		var surface = StyleBoxFlat.new()
+		surface.bg_color = fill.lerp(HanddrawnSkin.PAPER, 0.82)
+		surface.border_color = Color("92775b")
+		surface.set_border_width_all(1)
+		surface.set_corner_radius_all(14)
+		var wood = StyleBoxTexture.new()
+		wood.texture = preload("res://assets/ui/approved/pages/deck_wood_frame.png")
+		wood.texture_margin_left = 20
+		wood.texture_margin_top = 20
+		wood.texture_margin_right = 20
+		wood.texture_margin_bottom = 20
+		wood.modulate_color = Color(1, 1, 1, 0.24)
+		deck_visual_styles[key] = [surface, wood]
+	var layers: Array = deck_visual_styles[key]
+	draw_style_box(layers[0], rect)
+	draw_style_box(layers[1], rect)
 
 
 func _draw_card_surface(rect: Rect2, fill: Color, selected: bool) -> void:
-	var style = HanddrawnSkin.panel(HanddrawnSkin.GOLD if selected else fill, 12, false).duplicate()
+	# Battle inspection shares this helper and retains its existing presentation.
+	var surface_fill = fill if screen == SCREEN_DECK else (HanddrawnSkin.GOLD if selected else fill)
+	var style = HanddrawnSkin.panel(surface_fill, 12, false).duplicate()
 	style.border_color = Color("f2ad1e") if selected else fill.darkened(0.28)
 	style.set_border_width_all(3 if selected else 2)
 	draw_style_box(style, rect)
@@ -9458,7 +9484,10 @@ func _draw_card_clipped(rect: Rect2, card: Dictionary, selected: bool, clip_rect
 	if clip_rect.encloses(rect):
 		_draw_card_surface(rect, fill if owned else HanddrawnSkin.LOCKED, selected)
 	else:
-		_box_clipped(rect, HanddrawnSkin.GOLD if selected else (fill if owned else HanddrawnSkin.LOCKED), COLOR_LINE, 0, clip_rect)
+		_box_clipped(rect, fill if owned else HanddrawnSkin.LOCKED, COLOR_LINE, 0, clip_rect)
+		if selected:
+			_draw_rect_outline_clipped(rect, Color("f2ad1e"), 3, clip_rect)
+			_draw_rect_outline_clipped(rect.grow(-4), Color.WHITE, 2, clip_rect)
 	var tint = Color.WHITE if owned else Color(0.35, 0.35, 0.35, 0.85)
 	var card_id = String(card.get("id", ""))
 	var name_rect = Rect2(rect.position + Vector2(8, rect.size.y - 48), Vector2(rect.size.x - 16, 22))
