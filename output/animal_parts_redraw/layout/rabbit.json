@@ -1,0 +1,148 @@
+{
+  "cols": 3,
+  "rows": 3,
+  "parts": [
+    {
+      "name": "ear_l",
+      "cell": 1,
+      "rect": [
+        0.2,
+        0.01,
+        0.27,
+        0.37
+      ],
+      "bind": "head",
+      "axis": [
+        0.31,
+        0.34,
+        0.39,
+        0.05
+      ]
+    },
+    {
+      "name": "ear_r",
+      "cell": 2,
+      "rect": [
+        0.45,
+        0,
+        0.36,
+        0.4
+      ],
+      "bind": "head",
+      "axis": [
+        0.53,
+        0.33,
+        0.72,
+        0.05
+      ]
+    },
+    {
+      "name": "foot_r",
+      "cell": 7,
+      "rect": [
+        0.48,
+        0.8,
+        0.19,
+        0.19
+      ],
+      "bind": "body",
+      "axis": [
+        0.57,
+        0.85,
+        0.57,
+        0.96
+      ]
+    },
+    {
+      "name": "foot_l",
+      "cell": 6,
+      "rect": [
+        0.12,
+        0.8,
+        0.31,
+        0.19
+      ],
+      "bind": "leg",
+      "axis": [
+        0.34,
+        0.88,
+        0.24,
+        0.96
+      ]
+    },
+    {
+      "name": "body",
+      "cell": 3,
+      "rect": [
+        0.22,
+        0.625,
+        0.4,
+        0.3
+      ],
+      "bind": "body"
+    },
+    {
+      "name": "hand_r",
+      "cell": 5,
+      "rect": [
+        0.105,
+        0.704,
+        0.22,
+        0.17
+      ],
+      "bind": "other_arm",
+      "axis": [
+        0.285,
+        0.74,
+        0.16,
+        0.84
+      ]
+    },
+    {
+      "name": "face",
+      "cell": 0,
+      "rect": [
+        0.02,
+        0.296,
+        0.785,
+        0.425
+      ],
+      "bind": "head"
+    },
+    {
+      "name": "carrot",
+      "cell": 8,
+      "rect": [
+        0.415,
+        0.52,
+        0.578,
+        0.47
+      ],
+      "bind": "hand_l",
+      "axis": [
+        0.47,
+        0.81,
+        0.72,
+        0.81
+      ]
+    },
+    {
+      "name": "hand_l",
+      "cell": 4,
+      "rect": [
+        0.235,
+        0.707,
+        0.3,
+        0.174
+      ],
+      "bind": "arm",
+      "axis": [
+        0.3,
+        0.75,
+        0.475,
+        0.825
+      ]
+    }
+  ],
+  "prompt": "Production 2D mobile-game cutout animation artist. Paint a NEW layered sprite kit, using this rabbit as strict visual model sheet. EXACTLY 9 separate closed, transparent-background islands, visually centered in a precise invisible equal 3 columns x 3 rows grid, each item fits inside its cell with transparent gutters. NO text, NO grid outlines, no labels, no backdrop, no cast shadows, no reference composite. Match the thick clean dark chocolate outline, warm cream fur with minimal blush and peach shading, graphic cute chibi proportions and slight left-facing three-quarter view of the uploaded art. DO NOT draw any assembled character. Row 1 left: the COMPLETE wide rabbit head with dot eyes, nose, little mouth, soft cheeks and rounded scalp, absolutely EARLESS so two ears can later sit behind it; middle: whole separate screen-left upright soft long cream rabbit ear with coral inner ear from smoothly closed tapered root to tip; right: complete other individual slightly angled ear. Row 2 left: entire pear-shaped little cream torso from round collar to pelvis, absolutely limbless with no head or features; middle: one complete slightly bent cream arm from rounded shoulder to mitten paw, wrist to the right for cradling the carrot; right: opposing complete cream arm with oval shoulder and rounded paw reaching down-left, same lighting. Row 3 left: separate short near leg including its ankle and rounded dark cocoa foot pointing left, all one closed sprite; middle: separate matching far leg and small cocoa foot; right: ONE whole large round orange carrot orb/bulb as in the uploaded reference, lush compact green leaf cluster, highlights and three stripes, uncut circular side where hand used to overlap. Even visual size each cell, proportional sizes will be set when rigged. Paint every attachment in full including surfaces behind neighbouring parts. Each cell a single standalone connected piece."
+}

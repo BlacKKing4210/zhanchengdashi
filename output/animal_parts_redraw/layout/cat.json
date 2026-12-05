@@ -1,0 +1,156 @@
+{
+  "cols": 3,
+  "rows": 3,
+  "parts": [
+    {
+      "name": "tail",
+      "cell": 2,
+      "crop": [
+        852,
+        0,
+        1240,
+        475
+      ],
+      "rect": [
+        0.618,
+        0.685,
+        0.382,
+        0.225
+      ],
+      "bind": "body",
+      "axis": [
+        0.661,
+        0.849,
+        0.959,
+        0.74
+      ]
+    },
+    {
+      "name": "foot_l",
+      "cell": 6,
+      "crop": [
+        0,
+        860,
+        460,
+        1220
+      ],
+      "rect": [
+        0.286,
+        0.819,
+        0.182,
+        0.178
+      ],
+      "bind": "leg",
+      "axis": [
+        0.423,
+        0.844,
+        0.351,
+        0.966
+      ]
+    },
+    {
+      "name": "foot_r",
+      "cell": 7,
+      "crop": [
+        460,
+        860,
+        852,
+        1220
+      ],
+      "rect": [
+        0.533,
+        0.819,
+        0.213,
+        0.178
+      ],
+      "bind": "other_leg",
+      "axis": [
+        0.583,
+        0.848,
+        0.676,
+        0.964
+      ]
+    },
+    {
+      "name": "body",
+      "cell": 1,
+      "crop": [
+        460,
+        0,
+        852,
+        475
+      ],
+      "rect": [
+        0.289,
+        0.549,
+        0.439,
+        0.353
+      ],
+      "bind": "body"
+    },
+    {
+      "name": "hand_l",
+      "cell": 3,
+      "crop": [
+        0,
+        475,
+        460,
+        860
+      ],
+      "rect": [
+        0.015,
+        0.525,
+        0.406,
+        0.256
+      ],
+      "bind": "arm",
+      "axis": [
+        0.371,
+        0.686,
+        0.088,
+        0.624
+      ]
+    },
+    {
+      "name": "face",
+      "cell": 0,
+      "crop": [
+        0,
+        0,
+        460,
+        475
+      ],
+      "rect": [
+        0.137,
+        0.001,
+        0.785,
+        0.632
+      ],
+      "bind": "head"
+    },
+    {
+      "name": "hand_r",
+      "cell": 4,
+      "crop": [
+        460,
+        475,
+        852,
+        860
+      ],
+      "rect": [
+        0.59,
+        0.557,
+        0.266,
+        0.195
+      ],
+      "bind": "other_arm",
+      "axis": [
+        0.629,
+        0.706,
+        0.795,
+        0.604
+      ]
+    }
+  ],
+  "prompt": "Production-ready cutout animation sprite source sheet as NEW art from an original portrait, with every anatomical element originally painted as its own separately closed, solid shape. Match reference at game size exactly: 2D cel shading, coherent thick dark outline, original colors, appealing chibi proportions and same three-quarter screen-left view. TRANSPARENT RGBA background. Rigging kit arranged in exactly three columns x three rows of equal invisible cells. Each ordered nonempty cell contains one completely separate centered and unoccluded part surrounded by ample transparent space. No shadows below objects, no border, no panel outlines, no labels, no sketches, no assembled character, no animation frames, no marginal decoration, no detached glints; only fully outlined reusable parts. Every arm includes the entire shoulder to fingertip as one connected piece and rounded shoulder cap, each leg includes the whole shin & paw, no severed straight cuts. Use same exact perspective for parts when assembled. Character: hooded black ninja cat with cream muzzle & pale LARGE almond shaped white eyes from reference, chunky ringed dark grey sleeve and ivory white toe beans, brown-black torso robe with slim V-shaped silver double hems. 7 pieces. Row1: (1) entire hooded CAT HEAD with both triangular hood ears, inset face, closed underside NO neck, same left-facing expression; (2) sleeveless HEADLESS robe body alone showing diagonal trim, no arms, legs, tail or face; (3) entire gently up-curled charcoal furry tail rising to right, medium thickness, closed root at bottom-left. Row2: (1) screen-left reaching ARM, shoulder at RIGHT, reaching diagonally up and left to an open cat paw facing viewer with dark paw pad and four ivory beans, keep grey stripes on sleeve; (2) screen-right ARM shoulder at LEFT, reaching diagonally up and right, round spread white toes/paw facing partly forward and grey-black sleeve down-left; (3) leave completely empty. Row3: (1) whole screen-left leg with chubby black boot leaning down-left; (2) whole screen-right leg and dark matching boot leaning down-right; (3) leave completely empty. Exactly seven islands. No detached fingers, no background, no torso with head."
+}

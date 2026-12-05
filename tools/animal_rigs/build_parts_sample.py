@@ -19,7 +19,8 @@ from PIL import Image
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
 ACTIONS = ("idle", "move", "attack", "reveal", "celebrate")
-SAMPLE = ROOT / "output/animal_parts_sample"
+PARTS_FIRST = "--parts-first" in sys.argv
+SAMPLE = ROOT / "output" / ("animal_parts_redraw" if PARTS_FIRST else "animal_parts_sample")
 IDS = ("rabbit", "mouse", "sparrow", "frog", "chicken", "pigeon", "hamster", "cat", "dog", "dolphin")
 
 
@@ -116,7 +117,12 @@ def build(sdk: str) -> None:
         with zipfile.ZipFile(SAMPLE / "rigs" / (card_id + ".rigby")) as work:
             for part in skeleton["parts"]:
                 spec = part_specs.get(part["name"], {})
-                if part["name"] in painted:
+                if PARTS_FIRST:
+                    part["artwork"] = "从部件原画单独绘制"
+                    part["source_png"] = "pieces/"+card_id+"/"+part["name"]+".png"
+                    if not (SAMPLE/part["source_png"]).is_file():
+                        raise ValueError("Missing original piece: " + part["source_png"])
+                elif part["name"] in painted:
                     part["artwork"] = "完整轮廓重绘"
                 elif spec.get("hidden"):
                     part["artwork"] = "遮挡处补绘"
@@ -140,7 +146,7 @@ def build(sdk: str) -> None:
         animals.append(dict(id=card_id, name=card["name"], rig_sha256=digest(raw),
                             source_sha256=digest(art), uv=rig["uv"], indices=rig["indices"],
                             actions=rig["actions"], draw_size=[w, h], skeleton=skeleton, view_bounds=view_bounds,
-                            fully_redrawn=bool(painted),
+                            fully_redrawn=PARTS_FIRST or bool(painted),
                             original_png=base64.b64encode(art).decode()))
     if len(animals) != 10 or list(inspected) != list(IDS):
         raise ValueError("Expected the ten named review animals")
@@ -167,6 +173,10 @@ def build(sdk: str) -> None:
         atlases[animal["atlas_page"]].paste(picture, tuple(animal["atlas_rect"][:2]))
     payload = {"atlas": png_uri(atlases[0]), "extra_atlases": [png_uri(a) for a in atlases[1:]], "animals": animals}
     template = (HERE / "parts_sample.template.html").read_text(encoding="utf-8")
+    if PARTS_FIRST:
+        template = template.replace("动物拆件样板","动物部件原画").replace(
+            '<a id="source-rig">', '<a id="painted-sheet" target="_blank" rel="noopener">打开完整部件原画</a><a id="source-rig">').replace(
+            '$("#source-rig").href=', '$("#painted-sheet").href="sheets/"+animal.id+".png"; $("#source-rig").href=')
     paw = base64.b64encode((ROOT / "assets/ui/approved/paw.svg").read_bytes()).decode()
     document = template.replace("__PAW__", "data:image/svg+xml;base64," + paw)
     document = document.replace("__SHEET_DATA__", json.dumps(payload, ensure_ascii=False, separators=(",", ":")))

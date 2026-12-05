@@ -1,0 +1,202 @@
+{
+  "cols": 3,
+  "rows": 3,
+  "parts": [
+    {
+      "name": "tail",
+      "cell": 8,
+      "crop": [
+        852,
+        860,
+        1240,
+        1220
+      ],
+      "rect": [
+        0.625,
+        0.684,
+        0.217,
+        0.235
+      ],
+      "bind": "body",
+      "axis": [
+        0.655,
+        0.893,
+        0.815,
+        0.712
+      ]
+    },
+    {
+      "name": "ear_l",
+      "cell": 1,
+      "crop": [
+        460,
+        0,
+        852,
+        475
+      ],
+      "rect": [
+        0.158,
+        0.004,
+        0.375,
+        0.367
+      ],
+      "bind": "head",
+      "axis": [
+        0.41,
+        0.335,
+        0.335,
+        0.056
+      ]
+    },
+    {
+      "name": "ear_r",
+      "cell": 2,
+      "crop": [
+        852,
+        0,
+        1240,
+        475
+      ],
+      "rect": [
+        0.591,
+        0.13,
+        0.409,
+        0.446
+      ],
+      "bind": "head",
+      "axis": [
+        0.642,
+        0.424,
+        0.873,
+        0.227
+      ]
+    },
+    {
+      "name": "foot_l",
+      "cell": 6,
+      "crop": [
+        0,
+        860,
+        460,
+        1220
+      ],
+      "rect": [
+        0.218,
+        0.841,
+        0.167,
+        0.149
+      ],
+      "bind": "leg",
+      "axis": [
+        0.354,
+        0.852,
+        0.257,
+        0.963
+      ]
+    },
+    {
+      "name": "foot_r",
+      "cell": 7,
+      "crop": [
+        460,
+        860,
+        852,
+        1220
+      ],
+      "rect": [
+        0.465,
+        0.841,
+        0.183,
+        0.159
+      ],
+      "bind": "other_leg",
+      "axis": [
+        0.597,
+        0.861,
+        0.519,
+        0.963
+      ]
+    },
+    {
+      "name": "hand_l",
+      "cell": 4,
+      "crop": [
+        460,
+        475,
+        852,
+        860
+      ],
+      "rect": [
+        0.007,
+        0.476,
+        0.385,
+        0.213
+      ],
+      "bind": "arm",
+      "axis": [
+        0.341,
+        0.561,
+        0.071,
+        0.53
+      ]
+    },
+    {
+      "name": "body",
+      "cell": 3,
+      "crop": [
+        0,
+        475,
+        460,
+        860
+      ],
+      "rect": [
+        0.193,
+        0.647,
+        0.49,
+        0.302
+      ],
+      "bind": "body"
+    },
+    {
+      "name": "face",
+      "cell": 0,
+      "crop": [
+        0,
+        0,
+        460,
+        475
+      ],
+      "rect": [
+        0.087,
+        0.218,
+        0.62,
+        0.493
+      ],
+      "bind": "head"
+    },
+    {
+      "name": "hand_r",
+      "cell": 5,
+      "crop": [
+        852,
+        475,
+        1240,
+        860
+      ],
+      "rect": [
+        0.437,
+        0.675,
+        0.238,
+        0.14
+      ],
+      "bind": "other_arm",
+      "axis": [
+        0.633,
+        0.704,
+        0.475,
+        0.784
+      ]
+    }
+  ],
+  "prompt": "Production-ready cutout animation sprite source sheet as NEW art from an original portrait, with every anatomical element originally painted as its own separately closed, solid shape. Match reference at game size exactly: 2D cel shading, coherent thick dark outline, original colors, appealing chibi proportions and same three-quarter screen-left view. TRANSPARENT RGBA background. Rigging kit arranged in exactly three columns x three rows of equal invisible cells. Each ordered nonempty cell contains one completely separate centered and unoccluded part surrounded by ample transparent space. No shadows below objects, no border, no panel outlines, no labels, no sketches, no assembled character, no animation frames, no marginal decoration, no detached glints; only fully outlined reusable parts. Every arm includes the entire shoulder to fingertip as one connected piece and rounded shoulder cap, each leg includes the whole shin & paw, no severed straight cuts. Use same exact perspective for parts when assembled. Character: small lavender blue grey round mouse facing left, pink cheek dots, ivory muzzle, dark dot eyes, pale lilac shoes, two giant pink-inner ears, purple neck bow with a tiny yellow bead, short curved indigo tail. 9 pieces. Row1: (1) WHOLE earless head with muzzle, both eyes and rounded upper contour; (2) isolated whole screen-left/far ear; (3) isolated whole screen-right/near ear. Row2: (1) complete little pear-shaped grey torso with white tummy, purple bow/yellow bead at neck, no limbs; (2) whole far little grey-lilac arm, curved in to reach down and left, with soft paw; (3) whole near grey arm, coming from high right shoulder toward mitten paw to the left of shoulder in hug gesture, more strongly bent. Row3: (1) complete short screen-left leg+toe pointing left; (2) complete other short leg+foot; (3) thin blue tail bending UP and RIGHT like a gentle stylized S, closed root and rounded tip. No big heavy arms, no tail on head or torso."
+}

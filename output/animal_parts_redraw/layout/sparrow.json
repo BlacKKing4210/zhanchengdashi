@@ -1,0 +1,108 @@
+{
+  "cols": 4,
+  "rows": 2,
+  "parts": [
+    {
+      "name": "tail",
+      "cell": 6,
+      "bind": "tail",
+      "rect": [
+        0.64,
+        0.705,
+        0.25,
+        0.25
+      ]
+    },
+    {
+      "name": "foot_r",
+      "cell": 5,
+      "bind": "other_leg",
+      "rect": [
+        0.475,
+        0.807,
+        0.169,
+        0.188
+      ],
+      "axis": [
+        0.585,
+        0.877,
+        0.524,
+        0.971
+      ]
+    },
+    {
+      "name": "foot_l",
+      "cell": 4,
+      "bind": "leg",
+      "rect": [
+        0.277,
+        0.805,
+        0.178,
+        0.19
+      ],
+      "axis": [
+        0.418,
+        0.87,
+        0.338,
+        0.97
+      ]
+    },
+    {
+      "name": "hand_r",
+      "cell": 3,
+      "bind": "other_arm",
+      "rect": [
+        0.013,
+        0.442,
+        0.37,
+        0.375
+      ],
+      "axis": [
+        0.322,
+        0.555,
+        0.105,
+        0.72
+      ]
+    },
+    {
+      "name": "body",
+      "cell": 1,
+      "bind": "body",
+      "rect": [
+        0.152,
+        0.395,
+        0.683,
+        0.49
+      ]
+    },
+    {
+      "name": "face",
+      "cell": 0,
+      "bind": "head",
+      "rect": [
+        0.064,
+        0.009,
+        0.761,
+        0.54
+      ]
+    },
+    {
+      "name": "hand_l",
+      "cell": 2,
+      "bind": "arm",
+      "rect": [
+        0.604,
+        0.425,
+        0.389,
+        0.365
+      ],
+      "axis": [
+        0.663,
+        0.595,
+        0.917,
+        0.6
+      ]
+    }
+  ],
+  "prompt": "Paint an accurate mobile game CUTOUT PUPPET asset atlas for the exact bird in the reference image. Entirely new separate pieces, with clean continuous outlines and fully painted hidden areas. Match charming chunky 2-D silhouette, outlines deep chocolate black consistent width, two-tone cel-painted shading and round feather groups. A true transparent background. A landscape canvas in ratio 4:2, divided into an INVISIBLE grid of exactly FOUR columns and TWO rows of equally sized square cells. Each specified piece is fully centered and kept strictly within its own cell, one discrete piece per cell. 15% transparent buffer each side. No lines, labels, shadows, text, layout marks, whole assembled bird, detached extra fragments or empty slots unless requested. The direction of the original head is facing screen-left. Small parts can be large on their cell, they will all be resized. Sparrow with buff hood-like tawny crown, warm brown band across face, white cheek streak, one round bright white-ringed dark eye; compact orange-gold beak, chest of fluffed ivory and peach feathers, cinnamon wings, small dark feet. ROW 1, from left: (1) a whole head including crown, beak, eye, cheek and completed softly rounded neck seam, NO body; (2) whole headless, limbless cream breast/torso with pale warm feather marks and scalloped lower edge, both flanks and feather-covered waist completed; (3) near rust-orange wing, compact scapular oval joint at the LEFT with three round-edged feathers fanning toward RIGHT; (4) far rust wing, joint at RIGHT and stubby feathers extending down LEFT, slightly darker. ROW 2, from left: (1) one small entire dark brown rounded boot-like bird foot including short shank, canted down-left; (2) the matching second individual short dark brown foot; (3) a single compact stubby tail plume group in deep burnt brown. Orient its base toward upper left, feather tips at lower right; (4) leave this final square COMPLETELY EMPTY TRANSPARENT. Exactly seven islands. No cloud or sky."
+}

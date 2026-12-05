@@ -1,0 +1,125 @@
+{
+  "cols": 4,
+  "rows": 2,
+  "parts": [
+    {
+      "name": "backpack",
+      "cell": 7,
+      "bind": "body",
+      "rect": [
+        0.6,
+        0.271,
+        0.396,
+        0.445
+      ]
+    },
+    {
+      "name": "foot_r",
+      "cell": 5,
+      "bind": "other_leg",
+      "rect": [
+        0.524,
+        0.843,
+        0.157,
+        0.15
+      ],
+      "axis": [
+        0.578,
+        0.888,
+        0.609,
+        0.97
+      ]
+    },
+    {
+      "name": "foot_l",
+      "cell": 4,
+      "bind": "leg",
+      "rect": [
+        0.238,
+        0.844,
+        0.181,
+        0.15
+      ],
+      "axis": [
+        0.365,
+        0.887,
+        0.28,
+        0.972
+      ]
+    },
+    {
+      "name": "body",
+      "cell": 1,
+      "bind": "body",
+      "rect": [
+        0.135,
+        0.483,
+        0.626,
+        0.437
+      ]
+    },
+    {
+      "name": "comb",
+      "cell": 6,
+      "bind": "head",
+      "rect": [
+        0.326,
+        0.008,
+        0.318,
+        0.242
+      ],
+      "axis": [
+        0.381,
+        0.214,
+        0.398,
+        0.085
+      ]
+    },
+    {
+      "name": "face",
+      "cell": 0,
+      "bind": "head",
+      "rect": [
+        0.168,
+        0.212,
+        0.548,
+        0.44
+      ]
+    },
+    {
+      "name": "hand_l",
+      "cell": 2,
+      "bind": "arm",
+      "rect": [
+        0.59,
+        0.579,
+        0.335,
+        0.355
+      ],
+      "axis": [
+        0.656,
+        0.646,
+        0.824,
+        0.857
+      ]
+    },
+    {
+      "name": "hand_r",
+      "cell": 3,
+      "bind": "other_arm",
+      "rect": [
+        0.013,
+        0.431,
+        0.242,
+        0.373
+      ],
+      "axis": [
+        0.205,
+        0.524,
+        0.076,
+        0.715
+      ]
+    }
+  ],
+  "prompt": "Paint an accurate mobile game CUTOUT PUPPET asset atlas for the exact bird in the reference image. Entirely new separate pieces, with clean continuous outlines and fully painted hidden areas. Match charming chunky 2-D silhouette, outlines deep chocolate black consistent width, two-tone cel-painted shading and round feather groups. A true transparent background. A landscape canvas in ratio 4:2, divided into an INVISIBLE grid of exactly FOUR columns and TWO rows of equally sized square cells. Each specified piece is fully centered and kept strictly within its own cell, one discrete piece per cell. 15% transparent buffer each side. No lines, labels, shadows, text, layout marks, whole assembled bird, detached extra fragments or empty slots unless requested. The direction of the original head is facing screen-left. Small parts can be large on their cell, they will all be resized. Draw the small cream-white hiking chicken with orange explorer vest and pumpkin-orange backpack, bright poppy red comb, mellow yellow beak, black dot eye, rounded cheek wattle the same ivory as head. ROW 1 LEFT to RIGHT: (1) one complete white chicken HEAD with yellow beak pointing left, dot eye, white cheek wattle of the reference and closed scalp, absolutely NO red comb because comb is separate, no neck/body/wings/hat; (2) warm orange vest enclosing the headless rounded chicken body, same single centre fastening, cream belly below hem, absent wings and feet, simple smoothly closed shoulder caps; (3) entire near cream wing drooping/feather tips DOWN RIGHT from a round shoulder upper left, three plump oval primary feathers; (4) entire opposing cream wing, shorter, turned so feathers point DOWN LEFT from a rounded upper-right wing root. ROW 2 LEFT to RIGHT: (1) one separate short small brown round stubby foot plus shank; (2) one other matching single brown foot; (3) red two-lobed cockscomb with a complete round folded root, simple red highlight; (4) full orange/tan hiking backpack in side three-quarter view, rounded upper dome, dark piping, short feet and compact back panel toward LEFT. One bag only, both inner flank and bottom painted, no chicken attached, no hanging straps. Exactly 8 isolated pieces."
+}

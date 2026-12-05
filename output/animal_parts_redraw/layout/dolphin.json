@@ -1,0 +1,150 @@
+{
+  "cols": 3,
+  "rows": 3,
+  "parts": [
+    {
+      "name": "tail_base",
+      "cell": 5,
+      "crop": [
+        849,
+        557,
+        1215,
+        730
+      ],
+      "rect": [
+        0.472,
+        0.754,
+        0.355,
+        0.174
+      ],
+      "bind": "body",
+      "axis": [
+        0.544,
+        0.873,
+        0.797,
+        0.795
+      ]
+    },
+    {
+      "name": "tail_fluke",
+      "cell": 6,
+      "crop": [
+        85,
+        898,
+        353,
+        1177
+      ],
+      "rect": [
+        0.754,
+        0.605,
+        0.243,
+        0.29
+      ],
+      "bind": "tail_base",
+      "axis": [
+        0.791,
+        0.782,
+        0.951,
+        0.757
+      ]
+    },
+    {
+      "name": "dorsal_fin",
+      "cell": 2,
+      "crop": [
+        907,
+        136,
+        1144,
+        329
+      ],
+      "rect": [
+        0.535,
+        0.18,
+        0.31,
+        0.25
+      ],
+      "bind": "head"
+    },
+    {
+      "name": "hand_l",
+      "cell": 3,
+      "crop": [
+        50,
+        539,
+        388,
+        730
+      ],
+      "rect": [
+        0.035,
+        0.548,
+        0.272,
+        0.19
+      ],
+      "bind": "arm",
+      "axis": [
+        0.286,
+        0.593,
+        0.092,
+        0.642
+      ]
+    },
+    {
+      "name": "face",
+      "cell": 0,
+      "crop": [
+        23,
+        90,
+        400,
+        389
+      ],
+      "rect": [
+        0.003,
+        0.006,
+        0.701,
+        0.624
+      ],
+      "bind": "head"
+    },
+    {
+      "name": "body",
+      "cell": 1,
+      "crop": [
+        460,
+        81,
+        805,
+        412
+      ],
+      "rect": [
+        0.202,
+        0.439,
+        0.55,
+        0.551
+      ],
+      "bind": "body"
+    },
+    {
+      "name": "hand_r",
+      "cell": 4,
+      "crop": [
+        493,
+        507,
+        738,
+        771
+      ],
+      "rect": [
+        0.529,
+        0.567,
+        0.228,
+        0.255
+      ],
+      "bind": "other_arm",
+      "axis": [
+        0.684,
+        0.597,
+        0.611,
+        0.772
+      ]
+    }
+  ],
+  "prompt": "Fresh professional original clean illustrated cutout animation asset sheet, produced as FULL DETACHED individual sprites right from the painting stage. The attached image is Character art direction reference. Match face, proportions, dot eyes, exact local colours, dark brown/near-black strong consistent ink outlines and soft cel-shading, minimal highlights, flat mobile game chibi visual language. Render a SQUARE TRUE TRANSPARENT canvas of 3 equal columns x 3 equal rows, each part fully contained and centered in its own invisible cell with ample transparent gutters. Each piece is drawn in the neutral original perspective ready for a collage/puppet; no cast shadow, no text/numbers, no gridlines, no labels, no character assembly, no stray marks. Closed painterly silhouette and correct continuous interior including all formerly hidden surfaces. Scale up small parts in their own cells for detail. Strict cell by cell layout, LEFT to RIGHT then down. The cyan smiling LEFT-facing dolphin with traditional cream karate gi and black belt in the reference. Exactly 7 island items in 7 occupied cells; leave last two transparent. Row 1 left: ONE whole left-facing turquoise dolphin HEAD ONLY with short protruding beak, cream lower muzzle and cheek, dark eye, three little teal gill marks and pale reflection on upper forehead; smoothly rounded bottom neck, omit dorsal fin, no jacket or body. Row 1 center: ONE complete small pear-shaped limbless gi-clad torso, warm white crossover V-neck karate jacket with neat lapels, ties and black belt/knot, curving cyan lower pelvis slightly at hem, no head, no arms, no tail. Row 1 right: one small full isolated triangular turquoise back/dorsal fin, round base on LEFT, shape projecting to RIGHT. Row 2 left: complete horizontally LEFT-pointing far flipper with shoulder root to the right, cyan above and cream below, short oval tip, no jacket. Row 2 center: bent dangling near flipper, rounded turquoise tapered limb with small oval cream inward underside, round root at upper-right, flipper points down-left. Row 2 right: complete smooth turquoise flexible TAIL STALK segment directed horizontally to right; thick round root at LEFT, neck tapers to closed rounded narrow tip at RIGHT, gently upcurving; no forks, no fin tips and no body. Row 3 left: a separate complete CYAN FORKED TAIL FIN: sideways-profile fork matching the reference, short rounded attachment pad toward LEFT CENTER, broad upper-right and lower-right tapered lobe tips; need both lobes on right so this V-shaped fluke attaches to the separate upcurved stalk. Row 3 center and right are completely empty."
+}

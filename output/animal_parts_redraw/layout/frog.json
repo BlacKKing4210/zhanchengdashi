@@ -1,0 +1,150 @@
+{
+  "cols": 3,
+  "rows": 3,
+  "parts": [
+    {
+      "name": "foot_l",
+      "cell": 5,
+      "crop": [
+        927,
+        496,
+        1168,
+        793
+      ],
+      "rect": [
+        0.364,
+        0.796,
+        0.166,
+        0.202
+      ],
+      "bind": "leg",
+      "axis": [
+        0.451,
+        0.862,
+        0.428,
+        0.967
+      ]
+    },
+    {
+      "name": "foot_r",
+      "cell": 6,
+      "crop": [
+        91,
+        895,
+        328,
+        1195
+      ],
+      "rect": [
+        0.602,
+        0.8,
+        0.166,
+        0.198
+      ],
+      "bind": "other_leg",
+      "axis": [
+        0.69,
+        0.862,
+        0.665,
+        0.968
+      ]
+    },
+    {
+      "name": "hand_r",
+      "cell": 4,
+      "crop": [
+        477,
+        561,
+        791,
+        724
+      ],
+      "rect": [
+        0.687,
+        0.549,
+        0.31,
+        0.178
+      ],
+      "bind": "other_arm",
+      "axis": [
+        0.768,
+        0.636,
+        0.925,
+        0.622
+      ]
+    },
+    {
+      "name": "staff",
+      "cell": 2,
+      "crop": [
+        962,
+        32,
+        1126,
+        436
+      ],
+      "rect": [
+        0.014,
+        0.132,
+        0.241,
+        0.84
+      ],
+      "bind": "hand_l"
+    },
+    {
+      "name": "hand_l",
+      "cell": 3,
+      "crop": [
+        67,
+        560,
+        377,
+        729
+      ],
+      "rect": [
+        0.108,
+        0.556,
+        0.27,
+        0.162
+      ],
+      "bind": "arm",
+      "axis": [
+        0.295,
+        0.633,
+        0.166,
+        0.619
+      ]
+    },
+    {
+      "name": "body",
+      "cell": 1,
+      "crop": [
+        438,
+        129,
+        833,
+        392
+      ],
+      "rect": [
+        0.255,
+        0.531,
+        0.631,
+        0.355
+      ],
+      "bind": "body"
+    },
+    {
+      "name": "face",
+      "cell": 0,
+      "crop": [
+        16,
+        74,
+        417,
+        422
+      ],
+      "rect": [
+        0.202,
+        0.011,
+        0.739,
+        0.647
+      ],
+      "bind": "head"
+    }
+  ],
+  "prompt": "Fresh professional original clean illustrated cutout animation asset sheet, produced as FULL DETACHED individual sprites right from the painting stage. The attached image is Character art direction reference. Match face, proportions, dot eyes, exact local colours, dark brown/near-black strong consistent ink outlines and soft cel-shading, minimal highlights, flat mobile game chibi visual language. Render a SQUARE TRUE TRANSPARENT canvas of 3 equal columns x 3 equal rows, each part fully contained and centered in its own invisible cell with ample transparent gutters. Each piece is drawn in the neutral original perspective ready for a collage/puppet; no cast shadow, no text/numbers, no gridlines, no labels, no character assembly, no stray marks. Closed painterly silhouette and correct continuous interior including all formerly hidden surfaces. Scale up small parts in their own cells for detail. Strict cell by cell layout, LEFT to RIGHT then down. The happy olive-green adventure frog from the reference. ALL proportions and visual language match. Seven occupied cells; two empty. 1st ROW: left = isolated entire soft rounded green frog HEAD with two protruding cream eye mounds integrated at top, two round black pupils, nostrils, broad pale buttery muzzle, black curved smiling open mouth showing coral tongue like reference, fully closed smooth chin and cheek outline; no neck, no staff or body. Center = complete small olive-green limbless torso with warm pale chest, two nested simple olive curved arch lines on belly and bright ochre-orange waist sash, smooth shoulder surfaces, no head or appendages. Right = one complete staff as an all-in-one independent sprite: short straight slightly leaning smooth brown wooden hiking staff, round brown stone-shaped knob at the top, one orange ferrule below knob, complete uninterrupted shaft and foot. 2nd ROW: left = whole LEFT-extending bent olive arm and small slightly clenched rounded grasping ochre-green mitten, fist at LEFT tip and dark green shoulder/root on RIGHT; draw fully closed knuckles at grasp point, no staff, no hole. Center = entire short extended OTHER olive arm to the RIGHT with rounded softly lighter fingertip, root at left, NO human fingers. Right = one complete short leg with smooth rounded olive upper thigh and cute dark brown rounded left-facing boot at lower end. 3rd ROW: left = the matching other short leg and dark brown rounded boot; center and right EMPTY. Cute original squat little soft frog, no additional detail, no extra parts."
+}

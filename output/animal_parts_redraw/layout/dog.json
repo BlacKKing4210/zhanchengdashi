@@ -1,0 +1,167 @@
+{
+  "cols": 3,
+  "rows": 3,
+  "parts": [
+    {
+      "name": "foot_l",
+      "cell": 6,
+      "crop": [
+        0,
+        860,
+        460,
+        1220
+      ],
+      "rect": [
+        0.273,
+        0.805,
+        0.161,
+        0.191
+      ],
+      "bind": "leg",
+      "axis": [
+        0.399,
+        0.847,
+        0.341,
+        0.965
+      ]
+    },
+    {
+      "name": "foot_r",
+      "cell": 7,
+      "crop": [
+        460,
+        860,
+        852,
+        1220
+      ],
+      "rect": [
+        0.533,
+        0.806,
+        0.169,
+        0.19
+      ],
+      "bind": "other_leg",
+      "axis": [
+        0.612,
+        0.838,
+        0.644,
+        0.965
+      ]
+    },
+    {
+      "name": "hand_r",
+      "cell": 4,
+      "crop": [
+        460,
+        475,
+        852,
+        860
+      ],
+      "rect": [
+        0.602,
+        0.558,
+        0.238,
+        0.184
+      ],
+      "bind": "other_arm",
+      "axis": [
+        0.652,
+        0.59,
+        0.792,
+        0.678
+      ]
+    },
+    {
+      "name": "body",
+      "cell": 1,
+      "crop": [
+        460,
+        0,
+        852,
+        475
+      ],
+      "rect": [
+        0.216,
+        0.505,
+        0.525,
+        0.416
+      ],
+      "bind": "body"
+    },
+    {
+      "name": "face",
+      "cell": 0,
+      "crop": [
+        0,
+        0,
+        460,
+        475
+      ],
+      "rect": [
+        0.055,
+        0.002,
+        0.782,
+        0.572
+      ],
+      "bind": "head"
+    },
+    {
+      "name": "bone_club",
+      "cell": 5,
+      "crop": [
+        852,
+        475,
+        1240,
+        860
+      ],
+      "rect": [
+        0.015,
+        0.558,
+        0.292,
+        0.211
+      ],
+      "bind": "hand_l"
+    },
+    {
+      "name": "hand_l",
+      "cell": 3,
+      "crop": [
+        0,
+        475,
+        460,
+        860
+      ],
+      "rect": [
+        0.142,
+        0.567,
+        0.272,
+        0.184
+      ],
+      "bind": "arm",
+      "axis": [
+        0.376,
+        0.6,
+        0.187,
+        0.691
+      ]
+    },
+    {
+      "name": "shield",
+      "cell": 2,
+      "crop": [
+        852,
+        0,
+        1240,
+        475
+      ],
+      "rect": [
+        0.535,
+        0.449,
+        0.46,
+        0.52
+      ],
+      "bind": "hand_r"
+    }
+  ],
+  "prompt": "Production-ready cutout animation sprite source sheet as NEW art from an original portrait, with every anatomical element originally painted as its own separately closed, solid shape. Match reference at game size exactly: 2D cel shading, coherent thick dark outline, original colors, appealing chibi proportions and same three-quarter screen-left view. TRANSPARENT RGBA background. Rigging kit arranged in exactly three columns x three rows of equal invisible cells. Each ordered nonempty cell contains one completely separate centered and unoccluded part surrounded by ample transparent space. No shadows below objects, no border, no panel outlines, no labels, no sketches, no assembled character, no animation frames, no marginal decoration, no detached glints; only fully outlined reusable parts. Every arm includes the entire shoulder to fingertip as one connected piece and rounded shoulder cap, each leg includes the whole shin & paw, no severed straight cuts. Use same exact perspective for parts when assembled. Character: tall tan dog knight facing left with thick soft charcoal contours, cream muzzle, big dark oval nose and little black eyes, triangular dog ears, white tunic with grey linked collar, dark waist belt, black-brown boots, violet bone-emblem shield and small cream bone club. 8 pieces. Row1: (1) entire detachable head, both pointy ears included, round complete muzzle and chin, original eye expression. (2) complete headless sleeveless white tunic body, dark thin belt and gray linked collar at neckline, no arms legs shield or bone on it. (3) entire silver-border purple heater SHIELD, clear cream bone emblem, same angled stance; no hand attached. Row2: (1) complete screen-left cream/tan arm reaching from round shoulder at right toward a small closed mitten paw at left, no weapon, compact; (2) complete screen-right tan arm reaching from rounded shoulder at left toward small slightly bent gripping paw at right which will sit behind shield; (3) entire cream little dog bone club, wide knob at upper-left and other knob at lower-right, fully closed and unobstructed no hand. Row3: (1) complete short screen-left leg with dark brown boot toe slightly left; (2) other complete leg and dark brown boot, toe slightly right; (3) empty. Exactly eight islands with distinctly different paw/club/shield. Full original four-limb stickering art, not pixel art. PAY SPECIAL ATTENTION to both arms. Their fur is warm TAN all the way from the shoulder to the paw. End each arm in a compact oval golden-brown closed paw, with two tiny brown curved knuckle lines suggesting fingers. These tan arms look like soft rounded dog paws, in no way bone-shaped. The one ivory colored BONE is isolated in row2 cell3 and it is the only bone-shaped item. Dark coat sleeve cuff on both shoulders. Depict the tan hands ready to grasp, fingertips facing inward, with no held items."
+}

@@ -187,6 +187,16 @@ function setPart(i) {
   updateArrangement();
   selectedPart=i;
   const p=focusAnimal.skeleton.parts[i];
+  let originalPart=$("#source-part");
+  if(p?.source_png && !originalPart){
+    originalPart=document.createElement("a");
+    originalPart.id="source-part";originalPart.target="_blank";originalPart.rel="noopener";
+    $(".file-links").prepend(originalPart);
+  }
+  if(originalPart){
+    originalPart.hidden=!p?.source_png;
+    if(p?.source_png){originalPart.href=p.source_png;originalPart.textContent="打开"+partLabel(p.name)+"透明原图";}
+  }
   $("#part-info").textContent=p ? partLabel(p.name)+" · "+p.artwork+" · "+p.bones.length+" 根关联骨骼" : (focusAnimal.fully_redrawn?"全身由独立重绘的闭合部件组合。":"组合显示全部图层");
   $("#part-list").querySelectorAll("button").forEach((button,k)=>button.setAttribute("aria-pressed",String(k===i+1)));
   const zoom=$("#part-zoom");zoom.hidden=i<0;zoom.textContent=zoomPart?"切换到全身比例":"局部放大";

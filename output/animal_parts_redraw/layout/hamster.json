@@ -1,0 +1,150 @@
+{
+  "cols": 3,
+  "rows": 3,
+  "parts": [
+    {
+      "name": "foot_l",
+      "cell": 5,
+      "crop": [
+        926,
+        502,
+        1150,
+        772
+      ],
+      "rect": [
+        0.361,
+        0.831,
+        0.145,
+        0.166
+      ],
+      "bind": "leg",
+      "axis": [
+        0.452,
+        0.895,
+        0.414,
+        0.972
+      ]
+    },
+    {
+      "name": "foot_r",
+      "cell": 6,
+      "crop": [
+        106,
+        905,
+        334,
+        1174
+      ],
+      "rect": [
+        0.676,
+        0.836,
+        0.146,
+        0.16
+      ],
+      "bind": "other_leg",
+      "axis": [
+        0.725,
+        0.895,
+        0.727,
+        0.967
+      ]
+    },
+    {
+      "name": "hand_r",
+      "cell": 4,
+      "crop": [
+        476,
+        549,
+        773,
+        725
+      ],
+      "rect": [
+        0.744,
+        0.651,
+        0.232,
+        0.156
+      ],
+      "bind": "other_arm",
+      "axis": [
+        0.785,
+        0.733,
+        0.9,
+        0.731
+      ]
+    },
+    {
+      "name": "shovel",
+      "cell": 2,
+      "crop": [
+        901,
+        47,
+        1161,
+        412
+      ],
+      "rect": [
+        0.038,
+        0.292,
+        0.272,
+        0.686
+      ],
+      "bind": "hand_l"
+    },
+    {
+      "name": "hand_l",
+      "cell": 3,
+      "crop": [
+        80,
+        542,
+        362,
+        728
+      ],
+      "rect": [
+        0.199,
+        0.645,
+        0.205,
+        0.167
+      ],
+      "bind": "arm",
+      "axis": [
+        0.363,
+        0.721,
+        0.254,
+        0.728
+      ]
+    },
+    {
+      "name": "body",
+      "cell": 1,
+      "crop": [
+        459,
+        112,
+        811,
+        398
+      ],
+      "rect": [
+        0.3,
+        0.547,
+        0.6,
+        0.398
+      ],
+      "bind": "body"
+    },
+    {
+      "name": "face",
+      "cell": 0,
+      "crop": [
+        20,
+        62,
+        403,
+        417
+      ],
+      "rect": [
+        0.229,
+        0.006,
+        0.757,
+        0.659
+      ],
+      "bind": "head"
+    }
+  ],
+  "prompt": "Fresh professional original clean illustrated cutout animation asset sheet, produced as FULL DETACHED individual sprites right from the painting stage. The attached image is Character art direction reference. Match face, proportions, dot eyes, exact local colours, dark brown/near-black strong consistent ink outlines and soft cel-shading, minimal highlights, flat mobile game chibi visual language. Render a SQUARE TRUE TRANSPARENT canvas of 3 equal columns x 3 equal rows, each part fully contained and centered in its own invisible cell with ample transparent gutters. Each piece is drawn in the neutral original perspective ready for a collage/puppet; no cast shadow, no text/numbers, no gridlines, no labels, no character assembly, no stray marks. Closed painterly silhouette and correct continuous interior including all formerly hidden surfaces. Scale up small parts in their own cells for detail. Strict cell by cell layout, LEFT to RIGHT then down. The friendly stocky hamster miner in the supplied reference. 7 occupied cells, two cells blank. Row 1 left: WHOLE complete grey-taupe hamster head with tiny rounded ears and mauve inner ears, puffy cream cheek tufts & muzzle, small black eyes and nose, the friendly small smile, brown elastic headband and gold circular headlamp with yellow lens at forehead, complete unbroken rounded jaw; lamp and band stay painted on head. No body, no arms, no shovel. Row 1 center: complete original limbless rounded pear-shaped hamster TORSO, taupe shoulders, a large cream belly, thin dark chest fur notches high on belly and neutral light hem; round closed neck and flat bottom edge, no arms legs head or clothes other than what is shown in reference. Row 1 right: one whole upright small mining shovel, grey-violet metal spade blade at TOP LEFT, a little metal collar, straight dark brown wooden shaft slants from upper LEFT to LOWER RIGHT, rounded unobscured handle end at bottom, no hand. Row 2 left: one complete short left-reaching near arm for the grip, full rounded grey-taupe shoulder root on RIGHT and tan cream paw toward LEFT slightly curled, subtle digit groove, entire fingers and wrist, no tool glued inside. Center: full other short soft arm, root on LEFT and warm cream rounded paw pointing RIGHT, grey fur at shoulder root, minimal outlines around digits. Right: one complete short stubby grey-brown left leg with a tiny round cocoa-toed foot below, visible rounded thigh on top and heel. Row 3 left: matching opposite stubby leg with small complete brown foot; center and right EMPTY. Flat stylized painting like reference, charming little miner."
+}

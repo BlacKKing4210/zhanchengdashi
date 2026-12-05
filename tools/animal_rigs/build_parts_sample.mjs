@@ -21,19 +21,23 @@ const {decodePng, encodePng} = await moduleAt('mcp/png.js');
 const {Workspace, loadProject} = await moduleAt('mcp/tools.js');
 const {save} = await moduleAt('mcp/edits.js');
 const workspace = await Workspace.open([root]);
-const sampleFolder = path.join(root,'output/animal_parts_sample');
+const partsFirst = process.argv.includes('--parts-first');
+const sampleFolder = path.join(root,'output',partsFirst ? 'animal_parts_redraw' : 'animal_parts_sample');
 const sourceFolder = path.join(sampleFolder, 'rigs');
 const runtimeFolder = path.join(sampleFolder, 'runtime');
-const qaFolder = path.join(root, 'temp/qa/animal-rig/build');
+const qaFolder = path.join(root, 'temp/qa',partsFirst ? 'animal-parts-first' : 'animal-rig','build');
 for (const dir of [sourceFolder, runtimeFolder, qaFolder]) await fs.mkdir(dir, {recursive:true});
 const manifest = JSON.parse(await fs.readFile(path.join(root,'tools/animal_rigs/landmarks.json'),'utf8'));
 const sample = ['rabbit','mouse','sparrow','frog','chicken','pigeon','hamster','cat','dog','dolphin'];
-const ids = process.argv.length > 3 ? process.argv.slice(3) : sample;
+const selected=process.argv.slice(3).filter(id=>id!=='--parts-first');
+const ids = selected.length ? selected : sample;
 if (ids.some(id=>!sample.includes(id))) throw Error('This review is limited to the ten approved examples');
-const cutouts=ids.filter(id=>!['rabbit','dolphin'].includes(id));
+if (partsFirst) execFileSync(process.env.ANIMAL_RIG_PYTHON || 'python',
+  [path.join(root,'tools/animal_rigs/assemble_parts_first.py'), ...ids], {cwd:root,stdio:'inherit',windowsHide:true});
+const cutouts=partsFirst ? [] : ids.filter(id=>!['rabbit','dolphin'].includes(id));
 if (cutouts.length) execFileSync(process.env.ANIMAL_RIG_PYTHON || 'python',
   [path.join(root,'tools/animal_rigs/layers.py'), ...cutouts], {cwd:root,stdio:'inherit',windowsHide:true});
-const painted=ids.filter(id=>['rabbit','dolphin'].includes(id));
+const painted=partsFirst ? [] : ids.filter(id=>['rabbit','dolphin'].includes(id));
 if (painted.length) execFileSync(process.env.ANIMAL_RIG_PYTHON || 'python',
   [path.join(root,'tools/animal_rigs/sample_art/render.py'), ...painted], {cwd:root,stdio:'inherit',windowsHide:true});
 const sha = data => createHash('sha256').update(data).digest('hex');
@@ -172,7 +176,7 @@ function bindPortrait(work, image, parts, report, layers) {
   // the face or coat behind it. Apply the rigid prop mask on a shared mesh
   // only for artwork that was deliberately kept in the base layer.
   const baseLayer=layers.find(layer=>layer.base);
-  const baseParts = parts.map(part => part.outline && layers.some(layer => !layer.base && layer.bind === part.name)
+  const baseParts = parts.map(part => partsFirst || (part.outline && layers.some(layer => !layer.base && layer.bind === part.name))
     ? {...part, prop:null, outline:null} : part);
   const n=parts[1].keepout ? 24 : 12, grid=[], uvs=[], weights=[], triangles=[];
   // Rigby lists the boundary first, followed by interior vertices.
@@ -184,7 +188,7 @@ function bindPortrait(work, image, parts, report, layers) {
   for(let j=1;j<n;j++) for(let i=1;i<n;i++) grid.push([i,j]);
   grid.forEach(([x,y],k)=>byCell.set(y*(n+1)+x,k));
   for(const [x,y] of grid) {
-    const p=[x/n,y/n], point=world(p), scores=influences(p,baseParts), links=[];
+    const p=[x/n,y/n], point=world(p), scores=partsFirst ? parts.map(part=>part.name==='body'?1:0) : influences(p,baseParts), links=[];
     uvs.push(...p);
     for(const [i,part] of parts.entries()) {
       const chain=chains[part.name];
@@ -207,7 +211,7 @@ function bindPortrait(work, image, parts, report, layers) {
     }
     // A leaf touching the cheek must stay on the prop bone at their seam.
     const propCore=baseParts.reduce((best,part)=>Math.max(best,outlineWeight(p,part.outline,0,.018)),0);
-    const faceMask=outlineWeight(p,parts[1].keepout,.014,.055)*(1-propCore);
+    const faceMask=partsFirst ? 0 : outlineWeight(p,parts[1].keepout,.014,.055)*(1-propCore);
     if(faceMask>0) {
       for(const link of links) link.weight*=1-faceMask;
       const head=indices.get('head'), existing=links.find(link=>link.bone===head);

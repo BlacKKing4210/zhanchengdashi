@@ -1,0 +1,119 @@
+{
+  "cols": 4,
+  "rows": 2,
+  "parts": [
+    {
+      "name": "tail",
+      "cell": 6,
+      "bind": "tail",
+      "rect": [
+        0.64,
+        0.696,
+        0.263,
+        0.204
+      ]
+    },
+    {
+      "name": "foot_r",
+      "cell": 5,
+      "bind": "other_leg",
+      "rect": [
+        0.54,
+        0.827,
+        0.137,
+        0.166
+      ],
+      "axis": [
+        0.6,
+        0.881,
+        0.629,
+        0.975
+      ]
+    },
+    {
+      "name": "foot_l",
+      "cell": 4,
+      "bind": "leg",
+      "rect": [
+        0.338,
+        0.829,
+        0.142,
+        0.164
+      ],
+      "axis": [
+        0.437,
+        0.878,
+        0.385,
+        0.971
+      ]
+    },
+    {
+      "name": "hand_r",
+      "cell": 3,
+      "bind": "other_arm",
+      "rect": [
+        0.008,
+        0.202,
+        0.336,
+        0.436
+      ],
+      "axis": [
+        0.289,
+        0.573,
+        0.102,
+        0.325
+      ]
+    },
+    {
+      "name": "face",
+      "cell": 0,
+      "bind": "head",
+      "rect": [
+        0.193,
+        0.008,
+        0.473,
+        0.519
+      ]
+    },
+    {
+      "name": "body",
+      "cell": 1,
+      "bind": "body",
+      "rect": [
+        0.203,
+        0.394,
+        0.566,
+        0.517
+      ]
+    },
+    {
+      "name": "hand_l",
+      "cell": 2,
+      "bind": "arm",
+      "rect": [
+        0.493,
+        0.152,
+        0.501,
+        0.553
+      ],
+      "axis": [
+        0.568,
+        0.622,
+        0.902,
+        0.306
+      ]
+    },
+    {
+      "name": "mailbag",
+      "cell": 7,
+      "bind": "body",
+      "rect": [
+        0.147,
+        0.505,
+        0.355,
+        0.326
+      ]
+    }
+  ],
+  "prompt": "Paint an accurate mobile game CUTOUT PUPPET asset atlas for the exact bird in the reference image. Entirely new separate pieces, with clean continuous outlines and fully painted hidden areas. Match charming chunky 2-D silhouette, outlines deep chocolate black consistent width, two-tone cel-painted shading and round feather groups. A true transparent background. A landscape canvas in ratio 4:2, divided into an INVISIBLE grid of exactly FOUR columns and TWO rows of equally sized square cells. Each specified piece is fully centered and kept strictly within its own cell, one discrete piece per cell. 15% transparent buffer each side. No lines, labels, shadows, text, layout marks, whole assembled bird, detached extra fragments or empty slots unless requested. The direction of the original head is facing screen-left. Small parts can be large on their cell, they will all be resized. The messenger pigeon facing LEFT, gray-lilac head with pale beige oval eye-ring and dark pupil, tiny pale peach beak pointing left, warm lilac and apricot breast, dramatic asymmetrically coloured wings (cream stripe on near wing), leather postal satchel with rectangular gold buckle. ROW 1 LEFT to RIGHT: (1) entire violet gray pigeon HEAD with beak eye and very short rounded neck joint, head to neckline fully painted, no body; (2) complete bare headless and wingless pigeon torso, gray-lilac upper breast and peach-cream belly, with a diagonal ochre-brown messenger strap crossing breast only FROM upper RIGHT to lower LEFT painted onto whole body, no bag attached; (3) near wing with bulbous shoulder at lower LEFT, three or four scalloped lilac feather tips pointing mostly UP and RIGHT, broad ivory central patch as in reference, complete outer and inner contour; (4) far wing, entire DARK plum-violet wing with rounded shoulder at lower RIGHT, three plum feather tips pointing UP and LEFT, without ivory. ROW 2 LEFT to RIGHT: (1) one short lump-like dark brown foot with shank; (2) matching other single separate foot; (3) one whole dark violet-gray tail group, scrolled closed base at upper left and two rounded short tips lower right; (4) entire rectangular warm brown leather postman's satchel matching reference with flap and distinct golden buckle on front, and soft fuller right side. Whole bag, no long strap attached. Exactly 8 separated pieces."
+}
