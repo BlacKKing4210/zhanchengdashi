@@ -151,6 +151,7 @@ func capture(label: String) -> void:
 func results_contract() -> void:
 	reset_results()
 	app.last_gacha_cards = MIX.duplicate()
+	app._ensure_gacha().results_visible = true
 	for width in [720, 360]:
 		viewport.size = Vector2i(width, width * 1280 / 720)
 		app._layout(viewport.size)
@@ -212,7 +213,9 @@ func input_contract(count: int, touch: bool, width: int) -> void:
 	check(inventory_count() == before + count and app.gacha_tickets == 30 - count, "animation blocks duplicate grant")
 	app._update_gacha_animation(app.GACHA_FX_SECONDS + 0.01)
 	await redraw()
-	if gpu:
+	if count == 1:
+		check(app._new_hero_reveal_active() and app.gacha_hero_reveal.repeat_draw, "single owned result uses the brief portrait stage")
+	elif gpu:
 		check(app.faces.size() + app.backs.size() == count, "opening animation keeps all result slots", [app.faces.size(), app.backs.size()])
 		for back in app.backs: check(back.rect == app._gacha_reward_card_rect(back.index, count), "card back shares resting slot")
 	await capture("opening-" + str(count))

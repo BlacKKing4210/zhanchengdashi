@@ -6596,12 +6596,19 @@ func _reveal_next_gacha_card() -> void:
 	GameAudio.play_sfx("gacha_reveal")
 	gacha_card_flip_timers.append(GACHA_CARD_FLIP_SECONDS)
 	selected_card_id = card_id
-	if gacha_new_card_ids.has(card_id):
+	var first_animal = gacha_new_card_ids.has(card_id)
+	var card = _card_by_id(card_id)
+	var single_animal = gacha_pending_cards.is_empty() and last_gacha_cards.size() == 1 and CardRules.is_animal_card(card)
+	if first_animal or single_animal:
 		gacha_new_card_ids.erase(card_id)
 		if gacha_hero_reveal == null:
 			gacha_hero_reveal = GachaNewHeroReveal.new(self)
 			gacha_hero_reveal.hero_revealed.connect(_on_gacha_new_hero_revealed)
-		gacha_hero_reveal.enqueue(_card_by_id(card_id))
+		if first_animal:
+			gacha_hero_reveal.enqueue(card)
+		else:
+			gacha_card_flip_timers[0] = 0.0
+			gacha_hero_reveal.show_repeat(card)
 	if gacha_pending_cards.is_empty():
 		_toast("获得%d张卡牌" % last_gacha_cards.size())
 	else:

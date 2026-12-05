@@ -127,7 +127,7 @@ func first_then_duplicate(rarity: String) -> void:
 	await check_result_drawing(rarity + "-single-result")
 	viewport.size = Vector2i(360, 640)
 	await tap(app._gacha_draw_rect().get_center())
-	await advance(1.3)
+	await advance(1.55)
 	check(not app._new_hero_reveal_active() and app.gacha_new_card_ids.is_empty(), rarity + " duplicate has no new hero")
 	check(GameAudio.get_sfx_play_count("gacha_new_hero") == surprised + 1, rarity + " duplicate has no surprise sound")
 	check(app.gacha_tickets == 18 and app._card_total_count(card.id) == 2 and app.wallet_gold == 333, rarity + " duplicate economy unchanged")

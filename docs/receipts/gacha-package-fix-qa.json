@@ -1,0 +1,77 @@
+{
+  "baseline_commit": "ad6651ce659403022fcb85147f6ebd0b3710b249",
+  "artifacts": [
+    {
+      "path": "build/android/JungleLaw-gacha-fix-20261205-r2.apk",
+      "sha256": "5aadbbfc8fcb046b1c978f9b03d04d61eb545852edf6ece6f71ab9ccdd4033c1",
+      "bytes": 87025392
+    },
+    {
+      "path": "build/windows/JungleLaw-gacha-fix-20261205-r2.exe",
+      "sha256": "bd469fd34bd5a7cbaeebbff266811fa2bd897cbcc597e3d63a52519d16de1b64",
+      "bytes": 163411056
+    },
+    {
+      "path": "output/qa/gacha-package-fix/exported-draw-comparison.png",
+      "sha256": "d6f72d204134596da642d3bec3d4335dee48d4596a9b0d8509c0a74645c3a807",
+      "bytes": 280715
+    },
+    {
+      "path": "output/qa/gacha-package-fix/android-installed-single.png",
+      "sha256": "fa50d0a4ffb13e39e9e9fa0a9a31c9aa3032af763d9c9586b47a905948e69306",
+      "bytes": 178516
+    }
+  ],
+  "updated_android_game_scripts": {
+    "assets/scripts/app/ui/gacha_new_hero_reveal.gdc": [
+      "f1bbab8602e8583e3d037cc87de1c9fa13d23b12e53b8c7be4d7e208b4caf1c8",
+      "4c24a6d94cf84f2deea29fdd65b5a36d0f5d00c5879fe971c9491d4c2db1059a"
+    ],
+    "assets/scripts/app/ui/gacha_view.gdc": [
+      "c9d863a19e1753b538018a81f6dc184b19030d21056ceaba44cbd27c8e9ec71d",
+      "2dd5ecf508e1c304bfd6b015d90a7b1547a2c7bd81090776d5e4382816404bdd"
+    ],
+    "assets/scripts/app/main.gdc": [
+      "7500e5fd92ee22dcd68a1fc86c9b91b5369fc2a1238441fb29141c61277c1d25",
+      "8ab2e35a940033510239486553865e55b3fc0582d2ef115a9c7056067e7ff5dc"
+    ]
+  },
+  "android_version_name": "1.0.20261205.2",
+  "android_version_code": 26120502,
+  "android_signature": "same certificate as previous debug export; v2/v3 verify",
+  "android_device": "MuMu Android 12, 1080\u00d71920, installed actual APK, launcher and native tap, owned hamster enlarged and auto-returned",
+  "windows_native_input": [
+    "duplicate animal single reveal through its result",
+    "three-card fan opening for ten draws through finished 2-3-3-2 results"
+  ],
+  "export_baseline": [
+    "duplicate single mouse directly flips to small result",
+    "ten starts with the original static card back"
+  ],
+  "regressions": {
+    "test_gacha_approved_art": {
+      "checks": 176,
+      "failures": 0
+    },
+    "test_gacha_new_hero_reveal": {
+      "checks": 1342,
+      "failures": 0
+    },
+    "test_gacha_reveal_integration": {
+      "checks": 62,
+      "failures": 0
+    },
+    "test_gacha_spaced_layout": {
+      "checks": 604,
+      "failures": 0
+    },
+    "test_gacha_polish": {
+      "checks": 103,
+      "failures": 0
+    },
+    "test_gacha_slogan_reveal": {
+      "checks": 332,
+      "failures": 0
+    }
+  }
+}

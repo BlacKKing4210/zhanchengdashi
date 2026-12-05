@@ -7,6 +7,7 @@ const Effects = preload("res://scripts/app/ui/gacha_effects.gd")
 const MOUSE = preload("res://assets/ui/approved/gacha/mouse.webp")
 const REVEAL_SECONDS = 2.0
 const FLIP_SECONDS = 0.56
+const REPEAT_HOLD_SECONDS = 0.60
 const SIZE = Vector2(720, 1280)
 const LIGHT_CENTER = Vector2(360, 535)
 const RARITY_ENERGY = {"common": 0.27, "rare": 0.49, "epic": 0.73, "legendary": 1.0}
@@ -18,6 +19,7 @@ var pending: Array = []
 var stage = ""
 var elapsed = 0.0
 var completed_count = 0
+var repeat_draw = false
 
 
 func _init(owner) -> void:
@@ -43,6 +45,12 @@ func active() -> bool:
 	return not current.is_empty()
 
 
+func show_repeat(card: Dictionary) -> void:
+	current = card.duplicate(true)
+	repeat_draw = true
+	_show_hero()
+
+
 func update(delta: float) -> void:
 	if not active():
 		return
@@ -51,6 +59,8 @@ func update(delta: float) -> void:
 		_begin_flip()
 	elif stage == "flip" and elapsed >= FLIP_SECONDS:
 		_show_hero()
+	elif repeat_draw and elapsed >= REPEAT_HOLD_SECONDS:
+		_begin_next()
 
 
 func tap() -> bool:
@@ -66,6 +76,7 @@ func tap() -> bool:
 
 
 func _begin_next() -> void:
+	repeat_draw = false
 	current = pending.pop_front() if not pending.is_empty() else {}
 	stage = "rarity" if not current.is_empty() else ""
 	elapsed = 0.0
@@ -79,11 +90,12 @@ func _begin_flip() -> void:
 
 
 func _show_hero() -> void:
-	if not active() or stage != "flip":
+	if not active() or (stage != "flip" and not repeat_draw):
 		return
 	stage = "hero"
 	elapsed = 0.0
-	hero_revealed.emit(current.duplicate(true))
+	if not repeat_draw:
+		hero_revealed.emit(current.duplicate(true))
 
 
 func draw() -> void:
@@ -151,7 +163,8 @@ func _draw_hero(color: Color, energy: float) -> void:
 		Effects.draw_woodland_landing(app, foot, color, elapsed - 0.16, energy)
 	_draw_portrait(Rect2(center - art_size * 0.5, art_size))
 	_text(String(current.get("name", current.get("id", ""))), Rect2(64, 840, 592, 64), 46, Color("fff6d8"))
-	_draw_slogan()
+	if not repeat_draw:
+		_draw_slogan()
 	app.draw_style_box(UISkin.panel(UISkin.PRIMARY, 18, true), Rect2(138, 1112, 444, 76))
 	_text("继续", Rect2(138, 1112, 444, 76), 34)
 

@@ -114,8 +114,10 @@ func test_single_and_duplicate() -> void:
 	app._layout(viewport.size)
 	await tap(app._gacha_draw_rect().get_center())
 	check(app._card_total_count(card.id) == 2 and app.gacha_tickets == 18, "360px viewport native input duplicate draw still gives one card")
-	await advance(1.3)
-	check(not app._new_hero_reveal_active() and app.gacha_new_card_ids.is_empty(), "duplicate card never opens first-ownership scene")
+	await advance(0.85)
+	check(app._new_hero_reveal_active() and app.gacha_hero_reveal.repeat_draw and app.gacha_new_card_ids.is_empty(), "duplicate single gets a brief full-size reveal without first-ownership status")
+	await advance(0.65)
+	check(not app._is_gacha_animating(), "duplicate single returns to results without a tap")
 	check(app.wallet_gold == 333, "draw presenter never mutates wallet")
 	app.gacha_tickets = 0
 	await tap(app._gacha_draw_rect().get_center())

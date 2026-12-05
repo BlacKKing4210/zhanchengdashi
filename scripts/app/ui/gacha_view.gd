@@ -123,12 +123,7 @@ func _draw_poster() -> void:
 func _draw_results_or_opening() -> void:
 	var count = app.last_gacha_cards.size() + app.gacha_pending_cards.size()
 	if app.gacha_fx_timer > 0.0:
-		app._draw_background()
-		app._draw_top_bar()
-		app._draw_text_center("抽卡", Rect2(40, 68, 640, 58), 44, Color("fff7da"))
-		app._draw_text_center("伙伴即将登场", Rect2(62, 265, 596, 60), 35, Color("fff5c9"))
-		Effects.draw(app, Vector2(360, 618), 402, app.ui_time, true)
-		app._draw_gacha_card_back(Rect2(228, 460, 264, 316), 0)
+		_draw_opening(count, 1.0 - app.gacha_fx_timer / app.GACHA_FX_SECONDS)
 	else:
 		# Original approved08slots and exact names remain unchanged.
 		_draw_results_background()
@@ -143,6 +138,28 @@ func _draw_results_or_opening() -> void:
 			else:
 				app._draw_gacha_card_back(app._gacha_reward_card_rect(index, count), index)
 	_draw_actions(app._is_gacha_animating())
+
+
+func _draw_opening(count: int, phase: float) -> void:
+	var view: Rect2 = app._battle_view_rect()
+	app._draw_forest(view)
+	app.draw_rect(view, Color(0.025, 0.10, 0.16, 0.76))
+	app._draw_top_bar()
+	app._draw_text_center("抽卡", Rect2(40, 68, 640, 58), 44, Color("fff7da"))
+	app._draw_text_center("伙伴即将登场", Rect2(62, 265, 596, 60), 35, Color("fff5c9"))
+	var center = Vector2(360, 618)
+	var charge = smoothstep(0.02, 0.70, phase)
+	var burst_age = 1.0 if phase < 0.74 else (phase - 0.74) * 1.55
+	Effects.draw_woodland_reveal(app, center, UISkin.GOLD, 0.64, charge, burst_age)
+	var fan = smoothstep(0.0, 0.39, phase) * (1.0 - 0.80 * smoothstep(0.50, 0.84, phase))
+	var squeeze = lerpf(1.0, 0.27, smoothstep(0.57, 1.0, phase))
+	if count > 1:
+		var side_size = Vector2(154 * squeeze, 213)
+		for side in [-1, 1]:
+			var side_center = center + Vector2(side * 148.0 * fan, 33.0 * fan)
+			app._draw_gacha_card_back(Rect2(side_center - side_size * 0.5, side_size), 0)
+	var front_size = Vector2(248 * squeeze, lerpf(310.0, 282.0, charge))
+	app._draw_gacha_card_back(Rect2(center - front_size * 0.5, front_size), 0)
 
 
 func _draw_results_background() -> void:
