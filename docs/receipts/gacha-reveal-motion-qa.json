@@ -1,0 +1,79 @@
+{
+  "request_id": "REQ-20261205-GACHA-REVEAL-MOTION",
+  "baseline": "9736b1fa2740a853f59f369b7f853c6bc70e34a9",
+  "engine": "Godot 4.6.2 stable / OpenGL Compatibility",
+  "regressions": {
+    "native_capture_baseline": 8,
+    "native_capture_candidate": 8,
+    "approved_gpu": 176,
+    "real_reveal_gpu": 61,
+    "all_animals": 1342,
+    "slogans": 76,
+    "ten_layout": 421,
+    "candidate_failures": 0,
+    "baseline_existing_failures": [
+      "dog-deck upgrade assertion, reproduced on original commit and candidate"
+    ]
+  },
+  "word_layout": "two native Word page PNGs, verified",
+  "windows": "standalone startup exit 0",
+  "android": "ARM64 debug, v2/v3 signatures verified, no device playback",
+  "sources": [
+    {
+      "path": "scripts/app/main.gd",
+      "sha256": "63be529db9ba5d87619d33e6c4c81cc078303767cdcc30fc77d4fdab1da438ed",
+      "bytes": 419282
+    },
+    {
+      "path": "scripts/app/ui/gacha_effects.gd",
+      "sha256": "6d1dc6c1ace24f2e8fe5abc495d9179be6189af856c1b6682fbc602c8de39c54",
+      "bytes": 7461
+    },
+    {
+      "path": "scripts/app/ui/gacha_new_hero_reveal.gd",
+      "sha256": "b94e883db8f1314d277dd48f17d5af2e1397af0d2f3cc9bb5c78d1bf30d5db3d",
+      "bytes": 8230
+    }
+  ],
+  "builds": [
+    {
+      "path": "build/windows/JungleLaw-gacha-reveal-20261205.exe",
+      "sha256": "0d5c36ee079dd2314374cb8a586c399f14350ea54588179f913732eb94f2692b",
+      "bytes": 163409872
+    },
+    {
+      "path": "build/android/JungleLaw-gacha-reveal-20261205-debug.apk",
+      "sha256": "16eca063a49b65478887a12fda8efc09418dbcaf976016b63ad2832ef68a8f11",
+      "bytes": 87021296
+    }
+  ],
+  "evidence": [
+    {
+      "path": "output/qa/gacha-reveal-motion/animal-reveal.webp",
+      "sha256": "ac54ac0a4676ddddc3a73a285997be018b270dc2bc7926a251bb28203412ac7f",
+      "bytes": 570354
+    },
+    {
+      "path": "output/qa/gacha-reveal-motion/reveal-beats.png",
+      "sha256": "6573e70df623c0102a7c174044e6a995ea3682fc319252fa6f05645081515894",
+      "bytes": 399745
+    },
+    {
+      "path": "docs/GAME_PRESENTATION_REFERENCE_WORKFLOW.docx",
+      "sha256": "94d5d0ec47e4242bdd6e86b61c6fb7b8e46f694461480cac7efc3b8226ee288e",
+      "bytes": 436684
+    }
+  ],
+  "reference": {
+    "official_video": "https://www.youtube.com/watch?v=WEY708twW_g&t=326s",
+    "sample_increment_seconds": 0.25,
+    "observed_video_seconds": {
+      "epic_ready": 326.75,
+      "flash_around": 327.0,
+      "silhouette_around": 328.0,
+      "full_color_around": 330.0,
+      "nameplate_around": 330.5
+    },
+    "boundary": "edited official trailer; physical tap timing unobserved"
+  }
+}

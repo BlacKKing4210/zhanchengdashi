@@ -23,6 +23,7 @@ const GachaService = preload("res://scripts/foundation/gacha/gacha_service.gd")
 const PageRouter = preload("res://scripts/foundation/ui/page_router.gd")
 const MainPageLayout = preload("res://scripts/foundation/ui/main_page_layout.gd")
 const HanddrawnSkin = preload("res://scripts/app/ui/handdrawn_ui_skin.gd")
+const GachaEffects = preload("res://scripts/app/ui/gacha_effects.gd")
 const BattleWoodland = preload("res://scripts/app/ui/battle_woodland.gd")
 var drawing_battle_world: bool = false
 var canvas_view_size = Vector2(720, 1280)
@@ -8004,6 +8005,9 @@ func _draw_gacha_reward_card(index: int, card: Dictionary, count: int) -> void:
 	var flip_timer = float(gacha_card_flip_timers[index]) if index < gacha_card_flip_timers.size() else 0.0
 	if flip_timer > 0.0:
 		var progress = 1.0 - flip_timer / GACHA_CARD_FLIP_SECONDS
+		var single_animal = count == 1 and CardRules.is_animal_card(card)
+		if single_animal and progress >= 0.5:
+			GachaEffects.draw_single_reward_light(self, rect, HanddrawnSkin.rarity(String(card.get("rarity", "common"))), progress)
 		var width_scale = maxf(0.08, absf(cos(progress * PI)))
 		# Rotate the complete resting card; never reflow its portrait into a thin rectangle.
 		_set_tracked_draw_transform(canvas_offset + Vector2(rect.get_center().x * (1.0 - width_scale), 0) * canvas_scale, 0.0, Vector2(width_scale, 1.0) * canvas_scale)
@@ -8012,7 +8016,7 @@ func _draw_gacha_reward_card(index: int, card: Dictionary, count: int) -> void:
 		else:
 			_draw_gacha_showcase_card(rect, card)
 		_set_tracked_draw_transform(canvas_offset, 0.0, Vector2.ONE * canvas_scale)
-		if progress >= 0.5: _draw_gacha_card_glow(rect, progress)
+		if not single_animal and progress >= 0.5: _draw_gacha_card_glow(rect, progress)
 		return
 	_draw_gacha_showcase_card(rect, card)
 

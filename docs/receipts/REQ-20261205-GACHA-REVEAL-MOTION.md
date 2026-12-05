@@ -1,0 +1,13 @@
+# Animal reveal animation
+
+The producer requested a stronger animal reveal using Brawl Stars as a reference for pacing, and a reusable workflow for the same kind of reference request. Baseline commit: `9736b1fa2740a853f59f369b7f853c6bc70e34a9`. The passing project context binds `F-ZC-GACHA-NEW-001` to the existing first-acquisition, speech bubble and 2–3–3–2 rules. Codex-primary owns this bounded presentation edit. No competing active writer was found.
+
+Use the existing 720×1280 Godot draw surface, current animal portraits, actual rarity and existing game sound cues. The proposed first-acquisition sequence is woodland stage, restrained anticipation, inward contraction, a brief silhouette, then a landing accent and readable name, slogan and Continue. The single result uses a shorter accent. Keep the approved ten-result layout, reveal order, inventory and grant timing, queue, and modal input rules. Evaluate at target size, compact size and on a tall viewport through both tap and timeout. Preserve historical builds. Capture the baseline and candidate with the same fixture and timing.
+
+## Evidence
+
+The official June 2023 Starr Drops Brawl Talk and Supercell's support page identify the reference. The source video was sampled at quarter-second intervals from 5:26 onward. The epic drop is visible at 5:26.75, followed by contraction and flash around 5:27, a silhouette around 5:28, and a full-color character around 5:30. The trailer is edited and the player's touch is out of shot. The implementation uses its own 0.30-second silhouette onset and 0.56-second color reveal after the flip starts. The visual landing follows about 0.20 seconds later. The original reveal cue fires once with the color reveal.
+
+The same native touch capture routes exercised a new common mouse, a new legendary bear and a duplicate mouse before and after the change. The target view was 720×1280, with a 360×800 tall view for the bear. The art director accepted the runtime look with no open P0/P1 issue. The approved art GPU test passed 176 checks, the all-animal presenter passed 1,342, slogan passed 76 and ten-layout passed 421. An older dog-deck integration case still fails one upgrade assertion at the original baseline and in this change, outside the reveal work. Windows starts independently. Android debug signature schemes v2 and v3 pass, with device playback pending.
+
+The editable two-page method is in `docs/GAME_PRESENTATION_REFERENCE_WORKFLOW.docx`. It records the workflow separately from the game's effect parameters. Its project example uses images from actual Godot playback. Animation and static proof are in `output/qa/gacha-reveal-motion/`.

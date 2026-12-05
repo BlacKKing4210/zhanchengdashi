@@ -4,6 +4,75 @@ extends RefCounted
 static var _bloom: GradientTexture2D
 static var _spark: GradientTexture2D
 static var _action_scrim: GradientTexture2D
+static var _woodland_halo: GradientTexture2D
+
+
+static func _reveal_halo() -> GradientTexture2D:
+	if _woodland_halo == null:
+		_woodland_halo = _radial(PackedColorArray([Color.WHITE, Color(1, 1, 1, 0.55), Color(1, 1, 1, 0)]), PackedFloat32Array([0, 0.46, 1]))
+	return _woodland_halo
+
+
+static func draw_woodland_reveal(app, center: Vector2, hue: Color, energy: float, charge: float, burst_age: float) -> void:
+	var burst = 1.0 - clampf(burst_age / 0.62, 0, 1)
+	var radius = 186.0 + 103.0 * charge + 320.0 * burst * (1.0 - burst) + burst * 72.0 * energy
+	var glow = hue.lerp(Color("fff4c9"), 0.34 + 0.37 * burst)
+	glow.a = 0.30 + 0.25 * charge + 0.26 * burst * energy
+	app.draw_texture_rect(_reveal_halo(), Rect2(center - Vector2.ONE * radius, Vector2.ONE * radius * 2.0), false, glow)
+	if burst <= 0.0:
+		if charge > 0.10:
+			_draw_leaf_sparks(app, center, hue, charge, 0.0, energy)
+		return
+	var ray_alpha = pow(burst, 1.45) * (0.27 + 0.59 * energy)
+	for i in range(9):
+		var angle = -PI * 0.94 + float(i) * PI / 8.1
+		var tip = 246.0 + 140.0 * (1.0 - burst) + 66.0 * energy + 34.0 * float(i % 3)
+		var spread = 0.067 + 0.025 * float(i % 3)
+		var base = center + Vector2.from_angle(angle) * 46.0
+		var left = center + Vector2.from_angle(angle - spread) * tip
+		var right = center + Vector2.from_angle(angle + spread) * tip
+		var warm = hue.lerp(Color("fff6ce"), 0.72)
+		app.draw_polygon(PackedVector2Array([base, left, right]), PackedColorArray([Color(warm, ray_alpha), Color(warm, 0.0), Color(warm, 0.0)]))
+	_draw_leaf_sparks(app, center, hue, charge, burst_age, energy)
+
+
+static func _draw_leaf_sparks(app, center: Vector2, hue: Color, charge: float, burst_age: float, energy: float) -> void:
+	var travel = clampf(burst_age / 0.62, 0, 1)
+	var count = roundi(7.0 + energy * 7.0)
+	for i in range(count):
+		var angle = TAU * float(i) / float(count) + 0.19 * sin(i * 2.1)
+		var direction = Vector2.from_angle(angle)
+		var side = direction.orthogonal()
+		var distance = 170.0 + 56.0 * float(i % 3) + 105.0 * travel - charge * 94.0
+		var point = center + direction * distance + Vector2(0, travel * travel * 55.0)
+		var length = (8.0 + float(i % 4) * 3.0 + 7.0 * energy) * (1.0 - 0.35 * travel)
+		var tone = hue.lerp(Color("ffefad"), 0.62 if i % 2 == 0 else 0.24)
+		tone.a = lerpf(0.25, 0.89, maxf(charge, travel)) * (1.0 - travel * travel)
+		app.draw_colored_polygon(PackedVector2Array([point + direction * length, point + side * length * 0.36, point - direction * length * 0.58, point - side * length * 0.28]), tone)
+
+
+static func draw_woodland_landing(app, foot: Vector2, hue: Color, age: float, energy: float) -> void:
+	var travel = clampf(age / 0.46, 0, 1)
+	var radius = 34.0 + travel * (130.0 + 41.0 * energy)
+	var points = PackedVector2Array()
+	for i in range(65):
+		var angle = TAU * float(i) / 64.0
+		points.append(foot + Vector2(cos(angle), sin(angle) * 0.24) * radius)
+	app.draw_polyline(points, Color(hue.lerp(Color("fff4c9"), 0.68), (1.0 - travel) * 0.73), 3.0, true)
+
+
+static func draw_single_reward_light(app, rect: Rect2, hue: Color, progress: float) -> void:
+	var age = clampf((progress - 0.5) * 2.0, 0, 1)
+	var envelope = sin(age * PI)
+	if envelope <= 0.0:
+		return
+	var flare = rect.grow(24.0 + 39.0 * age)
+	app.draw_texture_rect(_reveal_halo(), flare, false, Color(hue.lerp(Color("fff3b5"), 0.58), envelope * 0.84))
+	var accent = Color(hue.lerp(Color("fff4cf"), 0.72), envelope * 0.86)
+	for direction in [-1.0, 1.0]:
+		var p = rect.get_center() + Vector2((rect.size.x * 0.5 + 15.0 + age * 32.0) * direction, -52.0 - 48.0 * age)
+		app.draw_line(p - Vector2(4, 11), p + Vector2(4, 11), accent, 3.0, true)
+		app.draw_line(p - Vector2(8, -3), p + Vector2(8, -3), accent, 3.0, true)
 
 
 static func draw_action_scrim(app) -> void:

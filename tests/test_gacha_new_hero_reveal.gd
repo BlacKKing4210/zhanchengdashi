@@ -29,12 +29,14 @@ class DrawProbe extends RefCounted:
 		return Rect2(0, 0, 1, 1)
 	func _set_tracked_draw_transform(_origin: Vector2, _rotation: float, _scale: Vector2) -> void: pass
 	func draw_rect(_rect: Rect2, color: Color) -> void: colors.append(color)
-	func draw_circle(_center: Vector2, _radius: float, color: Color) -> void: colors.append(color)
+	func draw_circle(_center: Vector2, _radius: float, color: Color, _filled: bool = true, _width: float = -1.0, _antialiased: bool = false) -> void: colors.append(color)
 	func draw_line(_a: Vector2, _b: Vector2, _color: Color, _width: float, _antialias: bool) -> void: pass
 	func draw_style_box(style: StyleBoxFlat, _rect: Rect2) -> void: colors.append(style.bg_color)
 	func draw_colored_polygon(_polygon: PackedVector2Array, color: Color) -> void: colors.append(color)
+	func draw_polygon(_polygon: PackedVector2Array, _colors: PackedColorArray) -> void: pass
 	func draw_polyline(_polygon: PackedVector2Array, _color: Color, _width: float, _antialias: bool) -> void: pass
-	func draw_texture_rect_region(texture: Texture2D, target: Rect2, source: Rect2) -> void:
+	func draw_texture_rect(_texture: Texture2D, _rect: Rect2, _tile: bool, _tint: Color) -> void: pass
+	func draw_texture_rect_region(texture: Texture2D, target: Rect2, source: Rect2, _tint: Color = Color.WHITE) -> void:
 		portraits.append({"texture": texture.resource_path, "target": target, "source": source})
 	func reset() -> void:
 		texts.clear()
