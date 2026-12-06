@@ -2,16 +2,22 @@
 <html lang="zh-CN">
 <head>
   <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>一阶属性宠物 · 动作试映</title><link rel="stylesheet" href="stage.css">
+  <title>一阶属性宠物 · 全套动作</title><link rel="stylesheet" href="stage.css">
 </head>
 <body><main>
-  <header><div><p class="kicker">属性宠物图册 · 第一阶</p><h1>动作试映</h1></div>
+  <header><div><p class="kicker">属性宠物图册 · 第一阶</p><h1>全套动作试映</h1></div>
     <nav aria-label="选择试作角色"><button id="gecko" aria-pressed="true">热尾点</button><button id="jelly" aria-pressed="false">小蹦母</button></nav>
   </header>
+  <nav id="actions" class="actions" aria-label="选择动作">
+    <button type="button" data-clip="idle">待机</button><button type="button" data-clip="move">移动</button>
+    <button type="button" data-clip="attack">攻击</button><button type="button" data-clip="spawn">登场</button>
+    <button type="button" data-clip="celebrate">庆祝</button><button type="button" data-clip="hurt">受击</button>
+    <button type="button" data-clip="defeat">倒地</button>
+  </nav>
   <section class="pair" aria-label="一阶原画与动画同机位对照">
     <article><div class="caption"><div><small>图册原画</small><h2 id="species">卷尾火守</h2></div><span id="sourceid">P003-A</span></div>
       <div class="stage"><canvas id="source" width="420" height="360" aria-label="原册第一阶"></canvas></div></article>
-    <article><div class="caption"><div><small>拆件动画</small><h2 id="move">热尾点</h2></div>
+    <article><div class="caption"><div><small>拆件动画</small><h2 id="move"></h2></div>
       <label><input type="checkbox" id="rig"> 显示骨骼</label></div>
       <div class="stage"><canvas id="motion" width="420" height="360" aria-label="用分件制作的独立动作"></canvas></div></article>
   </section>
@@ -22,9 +28,9 @@
     <div class="toolbar"><div class="buttons"><button id="prev" aria-label="上一帧">‹</button><button id="play">暂停</button><button id="next" aria-label="下一帧">›</button>
       <select id="speed" aria-label="播放速度"><option value="1">1×</option><option value=".5">0.5×</option><option value=".25">0.25×</option></select>
       <select id="size" aria-label="角色静姿显示宽度"><option value="0">自适应</option><option value="80">80 px</option><option value="64">64 px</option></select></div>
-      <span id="duration"></span></div>
+      <div class="buttons"><label><input type="checkbox" id="loop"> 循环</label><span id="duration"></span></div></div>
     <div class="beats" id="beats" aria-label="跳转到关键姿势"></div>
   </section>
   <details id="parts"><summary>查看拆件 <span id="count"></span></summary><div id="gallery"></div><div class="links"><a id="riglink">下载可编辑骨骼</a><a id="artlink">查看一阶原图</a></div></details>
-  <footer><a href="preview.webp">两只一起看</a><a href="motion-direction.docx" download>动作理念与制作示例（Word）</a><a href="../../../tatalike/design/pet-selection/formal-pets.html">原始五阶图册</a><a href="https://wuyashuwu.feishu.cn/wiki/wikcnmMSDmGIJ5FzoLujHg05Uxg">飞书运动规律手册</a></footer>
+  <footer><a href="preview.webp">两只一起看</a><a href="motion-direction.docx" download>首轮试作动作理念（Word）</a><a href="../../../tatalike/design/pet-selection/formal-pets.html">原始五阶图册</a><a href="https://wuyashuwu.feishu.cn/wiki/wikcnmMSDmGIJ5FzoLujHg05Uxg">飞书运动规律手册</a></footer>
 </main><script src="gecko/actor.js"></script><script src="jelly/actor.js"></script><script src="stage.js"></script></body></html>

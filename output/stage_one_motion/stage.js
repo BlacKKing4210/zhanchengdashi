@@ -6,7 +6,8 @@
     jelly: {id:'P008-C', species:'弹伞蹦母', rig:'jelly.rigby'}
   };
   const assets = new Map();
-  let active, id, frame=0, lastFrame=0, seconds=0, lastTime=0, playing=false, request=0;
+  let active, id, clipId='idle', clip, frame=0, seconds=0, lastTime=0, playing=false, request=0;
+  const actionButtons=[...el('actions').querySelectorAll('button')];
   function context(canvas) {
     const ratio=Math.min(2,devicePixelRatio||1);
     const w=Math.max(1,Math.round(canvas.clientWidth*ratio)), h=Math.max(1,Math.round(canvas.clientHeight*ratio));
@@ -23,36 +24,78 @@
     }
     return ctx;
   }
-  function contactShadow(ctx,phase) {
+  function contactShadow(ctx,phase,action) {
     if(!active.heightAboveGround)return;
-    const lift=Math.min(1,active.heightAboveGround(phase)/74);
+    const lift=Math.min(1,active.heightAboveGround(phase,action)/74);
     ctx.save();ctx.translate(210,297);ctx.scale(63-19*lift,7-1.5*lift);
     const shade=ctx.createRadialGradient(0,0,0,0,0,1);
     shade.addColorStop(0,'rgba(69,77,91,'+(.23-.13*lift)+')');shade.addColorStop(1,'rgba(69,77,91,0)');
     ctx.fillStyle=shade;ctx.fillRect(-1,-1,2,2);ctx.restore();
   }
   function draw() {
-    if(!active)return;
-    const phase=frame/lastFrame;
-    const ctx=context(el('motion'));contactShadow(ctx,phase);ctx.save();active.draw(ctx,phase,{rig:el('rig').checked});ctx.restore();
-    el('counter').value=frame+' / '+lastFrame+' 帧';el('seek').value=frame;
-    const beat=active.beats.filter(b=>Math.round(b.t*lastFrame)<=frame).at(-1) || active.beats[0];
+    if(!active||!clip)return;
+    const phase=frame/clip.lastFrame;
+    const ctx=context(el('motion'));
+    contactShadow(ctx,phase,clipId);
+    ctx.save();
+    active.draw(ctx,phase,{rig:el('rig').checked,clip:clipId});
+    ctx.restore();
+    el('counter').value=frame+' / '+clip.lastFrame+' 帧';
+    el('seek').value=frame;
+    const beat=clip.beats.findLast(b=>Math.round(b.t*clip.lastFrame)<=frame)||clip.beats[0];
     el('beatName').textContent=beat.label;
-    [...el('beats').children].forEach((b,i)=>b.setAttribute('aria-current',active.beats[i]===beat?'step':'false'));
+    [...el('beats').children].forEach((b,i)=>b.setAttribute('aria-current',clip.beats[i]===beat?'step':'false'));
   }
   function original() {
     if(!active)return;
     const ctx=context(el('source')), img=assets.get(id).image;
-    contactShadow(ctx,0);ctx.drawImage(img,...active.restBounds);
+    contactShadow(ctx,0,'attack');ctx.drawImage(img,...active.restBounds);
   }
-  function play(value){playing=value;lastTime=performance.now();el('play').textContent=value?'暂停':'播放';}
-  function seek(n){if(!active)return;frame=Math.max(0,Math.min(lastFrame,n));seconds=frame/lastFrame*active.seconds;play(false);draw();}
+  function play(value){
+    playing=value;
+    lastTime=performance.now();
+    el('play').textContent=value?'暂停':clip&&frame===clip.lastFrame?'重播':'播放';
+  }
+  function seek(n){
+    if(!active||!clip)return;
+    frame=Math.max(0,Math.min(clip.lastFrame,n));
+    seconds=frame/clip.lastFrame*clip.seconds;
+    play(false);
+    draw();
+  }
   function tick(now){
-    if(active&&playing){
-      seconds=(seconds+Math.max(0,now-lastTime)/1000*Number(el('speed').value))%active.seconds;
-      const n=Math.round(seconds/active.seconds*lastFrame);if(frame!==n){frame=n;draw();}
+    if(active&&clip&&playing){
+      seconds+=Math.max(0,now-lastTime)/1000*Number(el('speed').value);
+      const duration=clip.seconds;
+      if(el('loop').checked)seconds%=duration;
+      else seconds=Math.min(duration,seconds);
+      const next=Math.round(seconds/duration*clip.lastFrame);
+      if(frame!==next){frame=next;draw();}
+      if(seconds===duration)play(false);
     }
     lastTime=now;requestAnimationFrame(tick);
+  }
+  function selectClip(action){
+    clipId=action;
+    clip=active.clips[action];
+    seconds=0;
+    frame=0;
+    el('loop').checked=clip.loop;
+    el('move').textContent=clip.move;
+    el('seek').max=clip.lastFrame;
+    el('duration').textContent=clip.seconds.toFixed(2)+' 秒';
+    for(const button of actionButtons)button.setAttribute('aria-pressed',String(button.dataset.clip===action));
+    el('beats').replaceChildren(...clip.beats.map(beat=>{
+      const button=document.createElement('button');
+      const number=document.createElement('small');
+      const next=Math.round(beat.t*clip.lastFrame);
+      number.textContent=String(next).padStart(2,'0');
+      button.append(number,beat.label);
+      button.onclick=()=>seek(next);
+      return button;
+    }));
+    draw();
+    play(true);
   }
   async function select(key) {
     const rev=++request;active=null;play(false);delete document.documentElement.dataset.ready;
@@ -66,24 +109,25 @@
       }
       await assets.get(key).ready;
       if(rev!==request)return;
-      active=actor;id=key;seconds=0;frame=0;lastFrame=actor.lastFrame??Math.round(actor.seconds*30);
+      active=actor;id=key;
       el('sourceid').textContent=meta[key].id;el('species').textContent=meta[key].species;
-      el('move').textContent=actor.move;el('seek').max=lastFrame;el('duration').textContent=actor.seconds.toFixed(2)+' 秒';
       el('count').textContent=actor.parts.length+' 件';el('artlink').href=key+'/original.png';
       el('riglink').href=key+'/'+meta[key].rig;el('riglink').download=meta[key].rig;
-      el('beats').replaceChildren(...actor.beats.map(beat=>{
-        const b=document.createElement('button'),num=document.createElement('small'),n=Math.round(beat.t*lastFrame);
-        num.textContent=String(n).padStart(2,'0');b.append(num,beat.label);b.onclick=()=>seek(n);return b;
-      }));
       el('gallery').replaceChildren(...actor.parts.map(part=>{
         const f=document.createElement('figure'),image=new Image(),c=document.createElement('figcaption');
         image.src=part.src;image.alt=part.label;c.textContent=part.label;f.append(image,c);return f;
       }));
-      original();draw();el('status').textContent='';document.documentElement.dataset.ready=key;play(true);
+      original();selectClip(clipId);el('status').textContent='';document.documentElement.dataset.ready=key;
     } catch(e){if(request===rev){assets.delete(key);active=null;el('status').textContent='载入失败 · '+e.message;}}
   }
   for(const key of Object.keys(meta))el(key).onclick=()=>{if(id!==key||!active)select(key);};
-  el('play').onclick=()=>{if(active)play(!playing);};el('next').onclick=()=>seek(frame+1);el('prev').onclick=()=>seek(frame-1);
+  for(const button of actionButtons)button.onclick=()=>{if(active)selectClip(button.dataset.clip);};
+  el('play').onclick=()=>{
+    if(!active||!clip)return;
+    if(!playing&&frame===clip.lastFrame)seek(0);
+    play(!playing);
+  };
+  el('next').onclick=()=>seek(frame+1);el('prev').onclick=()=>seek(frame-1);
   el('seek').oninput=e=>seek(Number(e.target.value));el('rig').onchange=draw;
   el('size').onchange=()=>{original();draw();};
   new ResizeObserver(()=>{original();draw();}).observe(el('motion'));
