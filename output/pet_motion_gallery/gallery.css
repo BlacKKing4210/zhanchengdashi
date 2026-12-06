@@ -101,6 +101,9 @@ input[type="range"], input[type="checkbox"] { accent-color: #9f512e; }
 .detail-views canvas { display: block; width: 100%; height: auto; border-radius: 7px; background: #efebdd; }
 .detail-views figcaption, #parts figcaption { text-align: center; margin-top: 4px; }
 .detail-controls { margin: 12px 0; flex-wrap: wrap; }
+.detail-views.dark canvas { background: #29453d; }
+#attack-beats { display:flex; gap:5px; flex-wrap:wrap; }
+#attack-beats:empty { display:none; }
 summary { cursor: pointer; font-weight: 700; }
 #parts { display: grid; grid-template-columns: repeat(auto-fit, minmax(86px, 1fr)); gap: 7px; margin-top: 10px; }
 #parts figure { background: #efebdd; padding: 6px; border-radius: 8px; font-size: 13px; }

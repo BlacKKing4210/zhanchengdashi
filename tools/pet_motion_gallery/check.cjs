@@ -192,6 +192,24 @@ async function inspectPage(page, url, pixels) {
     await page.locator("#compact").uncheck();
   }
   await checkNarrowScreen(page);
+  await select(page,'attack');
+  await page.locator('.pet-cell[data-pet="P027-B"][data-stage="5"]').click();
+  for(const [label,key] of [['蓄力','windup'],['命中','contact'],['收势','catch']]){
+    await page.locator('#attack-beats').getByRole('button',{name:label,exact:true}).click();
+    const atBeat=await page.evaluate(key=>{
+      const p=PetMotionRoster.find(p=>p.id==='P027-B'),r=PetGalleryMotion.describe(p,p.forms[4]);
+      const state=PetMotionGallery.state();
+      return !state.playing && Math.abs(state.phase*state.period-
+        PetAttackPoses.events(p)[key]*PetGalleryMotion.duration(r,'attack'))<.00001;
+    },key);
+    assert(atBeat,'关键姿势定位错误 '+label);
+  }
+  await page.locator('#dark-mat').check();
+  assert.equal(await page.locator('#enlarged').evaluate(c=>getComputedStyle(c).backgroundColor),'rgb(41, 69, 61)');
+  await page.locator('#close').click();
+  // A previous action's late decode must not rewind a later user choice.
+  await page.evaluate(()=>['hurt','spawn','celebrate'].forEach(id=>document.querySelector('[data-action="'+id+'"]').click()));
+  await page.waitForFunction(()=>PetMotionGallery.state().action==='celebrate' && !document.getElementById('status').textContent);
   assert.deepEqual(errors,[],"浏览器脚本异常");assert.deepEqual(failures,[],"资源读取失败");
   summary.servedPNGs=pngSuccess.size;return summary;
 }

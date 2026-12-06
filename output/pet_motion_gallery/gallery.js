@@ -12,6 +12,21 @@
   let action='idle',phase=0,period=1,playing=false,last=0,lastDraw=-1,ready=false,selected=null;
   let request=0;
   let lastPaint=-1;
+  let chosen=null, clipSheets=new Map();
+
+  function gridPose(rig,t,uniform){
+    const item=clipSheets.get(rig.form.asset);
+    const ctx=rig.canvas.getContext('2d'), w=rig.canvas.width,h=rig.canvas.height;
+    if(!item){draw(ctx,w,h,rig,action,t,{uniform});return;}
+    const {clip,image}=item,{times,cols}=clip;
+    let lo=0,hi=times.length-1;
+    while(lo<hi){const mid=(lo+hi)>>1;if(times[mid]<t)lo=mid+1;else hi=mid;}
+    const frame=lo>0&&t-times[lo-1]<times[lo]-t?lo-1:lo;
+    const scale=uniform?.93/(.79+rig.form.stage*.037):1;
+    ctx.clearRect(0,0,w,h);
+    ctx.drawImage(image,(frame%cols)*clip.w,Math.floor(frame/cols)*clip.h,clip.w,clip.h,
+      w*.5+(clip.x-w*.5)*scale,h*.82+(clip.y-h*.82)*scale,clip.w*scale,clip.h*scale);
+  }
 
   function setPlay(run){
     playing=run;
@@ -27,7 +42,7 @@
     const uniform=el('uniform').checked;
     for(const rig of rigs){
       const t=['idle','move'].includes(action)?phase:Math.min(1,elapsed/duration(rig,action));
-      draw(rig.canvas.getContext('2d'),rig.canvas.width,rig.canvas.height,rig,action,t,{uniform});
+      gridPose(rig,t,uniform);
     }
     if(selected){
       const canvas=el('enlarged');
@@ -57,8 +72,23 @@
     request=requestAnimationFrame(animationFrame);
   }
 
-  function setAction(next){
-    if(!ready)return;
+  async function setAction(next){
+    const token=Symbol(next);
+    chosen=token;
+    setPlay(false);
+    if(next!==action||clipSheets.size===0){
+      el('status').textContent='正在载入动作…';
+      const entries=await Promise.all(rigs.filter(r=>!r.prior).map(async rig=>{
+        const clip=window.PetPreviewClips[rig.form.asset+'/'+next];
+        try{
+          const image=new Image();image.src=clip.src;await image.decode();
+          return [rig.form.asset,{image,clip}];
+        }catch{return [rig.form.asset,null];} // Use this rig's live joints if the sheet cannot load.
+      }));
+      if(chosen!==token)return;
+      clipSheets=new Map(entries);
+    }
+    el('status').textContent='';
     action=next;
     period=Math.max(...rigs.map(rig=>duration(rig,action)));
     phase=0;
@@ -86,6 +116,19 @@
     const {pet,form,prior}=rig;
     el('detail-title').textContent=pet.name+' · 第 '+form.stage+' 阶 · '+form.title;
     el('detail-action').textContent=buttons.get(action).textContent;
+    const beats=el('attack-beats');
+    beats.replaceChildren();
+    if(action==='attack'){
+      const clip=prior?.clips.attack;
+      const events=clip?null:window.PetAttackPoses.events(pet);
+      const stops=clip?clip.beats.map(beat=>[beat.label,beat.t]):
+        [['蓄力',events.windup],...events.contacts.map((v,i)=>[events.contacts.length>1?'命中 '+(i+1):'命中',v]),['收势',events.catch]];
+      for(const [name,local] of stops){
+        const button=document.createElement('button');button.type='button';button.textContent=name;
+        button.onclick=()=>{setPlay(false);phase=local*duration(rig,action)/period;paint();};
+        beats.append(button);
+      }
+    }
     const original=el('reference');
     draw(original.getContext('2d'),original.width,original.height,rig,action,0,{original:true});
     el('parts').replaceChildren(...(prior?prior.parts:form.parts).map(part=>{
@@ -159,13 +202,13 @@
       addRow(pet);
     }
     await Promise.all(rigs.map(load));
+    await setAction('idle');
     ready=true;
     document.documentElement.dataset.ready='true';
     el('status').textContent='';
     for(const button of buttons.values())button.disabled=false;
     el('play').disabled=false;
     el('restart').disabled=false;
-    setAction('idle');
     request=requestAnimationFrame(animationFrame);
   }
 
@@ -173,6 +216,7 @@
   el('restart').onclick=el('detail-replay').onclick=replay;
   el('seek').oninput=event=>{phase=Number(event.target.value)/1000;setPlay(false);paint();};
   el('uniform').onchange=el('joints').onchange=()=>{if(ready)paint();};
+  el('dark-mat').onchange=event=>document.querySelector('.detail-views').classList.toggle('dark',event.target.checked);
   el('compact').onchange=event=>document.body.classList.toggle('compact',event.target.checked);
   el('close').onclick=()=>el('detail').close();
   el('detail').addEventListener('close',()=>{selected=null;});

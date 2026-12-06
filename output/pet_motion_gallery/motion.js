@@ -10,18 +10,6 @@
   const lerp = (a,b,t) => a+(b-a)*t;
   const clamp = n => Math.min(1, Math.max(0,n));
   const clampNeg = n => Math.max(-1,Math.min(n,1));
-  const attacking = new Map([
-    ['tail', [.07, .23, .35, .57, 4]],
-    ['claw', [.03, .20, .30, .55, 3]],
-    ['horn', [.12, .36, .48, .67, 3]],
-    ['wave', [.13, .29, .40, .64, 4]],
-    ['pinch',[.04, .30, .39, .62, 3]],
-    ['wing', [.06, .23, .34, .55, 4]],
-    ['pounce',[.04, .31, .40, .63, 4]],
-    ['shell',[.11, .37, .52, .69, 3]],
-    ['peck', [.03, .22, .29, .55, 3]],
-    ['screech',[.09, .28, .37, .64, 4]],
-  ]);
   const wingRoles = new Set(['wing','wing_l','wing_r','membrane']);
   const feet = new Set(['front','hind','left','right','fore','leg','paw','foot']);
   const headRoles = new Set(['head','horn','ear','crest','beak']);
@@ -50,11 +38,13 @@
 
   function duration(rig,action) {
     if(rig.prior)return rig.prior.clips[action].seconds;
-    return lengths[action] * (1+(rig.mass-1)*(action==='idle'?.3:.57));
+    const time=action==='attack'?window.PetAttackPoses.duration(rig.pet):lengths[action];
+    return time * (1+(rig.mass-1)*(action==='idle'?.3:.57));
   }
 
   function angles(rig, action, t) {
     const {pet,form,side,energy}=rig;
+    if(action==='attack')return window.PetAttackPoses.at(rig,t);
     const fly = pet.gait==='float'||pet.gait==='glide';
     const hop = pet.gait==='hop'||pet.gait==='float';
     const large=form.stage>=4;
@@ -80,22 +70,12 @@
         lift=Math.max(0,Math.sin(s))*.22; x=shift*.075;tilt=-shift*7;
         squash=.08*Math.max(0,Math.cos(s)); opened=shift;
       }else{
-        x=shift*(pet.gait==='side'?.1:.039);lift=(1-impact)*.012;
-        tilt=shift*(pet.gait==='heavy'?2:4);squash=.034*(1-impact);opened=shift;
+        x=shift*(pet.gait==='side'?.104:pet.gait==='crawl'?.055:.038);
+        lift=(1-impact)*(pet.gait==='heavy'?.017:pet.gait==='crawl'?.007:.027);
+        tilt=shift*(pet.gait==='heavy'?2.8:pet.gait==='crawl'?5.8:4);
+        squash=.038*(1-impact);opened=shift;
       }
       look=-shift*5;tip=Math.sin(s-.85)*13+9.77;
-    }else if(action==='attack'){
-      const [coil,hit,follow,recover,amplitude]=attacking.get(pet.attack);
-      const thrust=pet.attack==='horn'||pet.attack==='pounce'||pet.attack==='peck';
-      [x,lift,tilt,squash,look,tip,sweep,opened,strike]=curve([
-        [0,0,0,0,0,0,0,0,0,0],
-        [coil,-.035,0,4,.10,-4,-11,-.6,-.25,0],
-        [hit,thrust?.14:.048,pet.attack==='wave'?.20:pet.attack==='pounce'?.15:.046,-10,-.11,11,18,1,1,1],
-        [follow,.045,pet.attack==='wave'?.13:.028,-4,-.018,7,27,.66,.64,.5],
-        [recover,-.018,0,2,.046,-3,-7,-.20,-.14,0],
-        [1,0,0,0,0,0,0,0,0,0],
-      ],t);
-      tip*=amplitude/3;
     }else if(action==='spawn'){
       [x,lift,tilt,squash,look,tip,sweep,opened]=curve([
         [0,-.23,.23,-12,.12,-9,-19,-.2,-.58],
@@ -126,12 +106,18 @@
         [1,-.080,-.019,large?-20:-29,.25,24,-42,-.72,-.63],
       ],t);
     }
+    if(action==='celebrate'){
+      if(pet.gait==='heavy'){lift*=.75;squash*=1.14;tip*=1.24;}
+      if(pet.gait==='hop'||pet.gait==='stride'){lift*=1.2;opened*=1.16;}
+      if(pet.gait==='glide'||pet.gait==='float'){lift*=1.1;tilt*=1.17;opened*=1.23;}
+    }
     if(form.inverted){lift*=.31;tilt*=.54;}
     return {x:x*f*side,lift:lift*f,tilt:tilt*f*side,squash:squash*f,look:look*f,
             tip:tip*f,sweep:sweep*f,opened:opened*f,strike:strike*f,s,side};
   }
 
   function movePart(part, slot, rig, action, t, pose) {
+    if(action==='attack')return window.PetAttackPoses.limb(part,slot,rig,pose);
     const {role}=part;
     const x=part.pivot[0]/rig.form.width;
     const side=part.side??(role==='left'?-1:role==='right'?1:x<.51?-1:1);
@@ -143,11 +129,6 @@
     if(role==='body')return {angle,dx,dy,scaleX,scaleY,counter};
     if(role==='tail'){
       angle=pose.tip*side;
-      if(action==='attack'&&rig.pet.attack==='tail'){
-        angle=pose.tip*.72 + pose.sweep*29;
-        scaleX=1+pose.strike*.137;
-        scaleY=1-pose.strike*.053;
-      }
     }else if(wingRoles.has(role)){
       angle=side*(travel*22 + pose.sweep*7)+(action==='idle'?pose.tip*.58:0);
       scaleY=1+travel*.155;
@@ -155,7 +136,6 @@
     }else if(role==='shell'){
       angle=pose.tip*.23;
       dy=-travel*.009;
-      if(action==='attack'&&rig.pet.attack==='shell'){angle=pose.sweep*11; dx=pose.strike*.013;}
     }else if(waves.has(role)){
       angle=side*(pose.tip*.20 + pose.sweep*(role==='canopy'?3:16));
       dy=-travel*(role==='canopy'?.009:.018);
@@ -167,21 +147,18 @@
       dx=side*pose.strike*.012;
     }else if(headRoles.has(role)){
       angle=pose.look*(role==='crest'||role==='ear'?1.28:1);
-      if(action==='attack'&&['horn','peck','screech'].includes(rig.pet.attack)){
-        dx=-pose.strike*.043*direction;
-        dy=(rig.pet.attack==='peck'?.067:-.022)*pose.strike;
-        angle+=pose.sweep*(rig.pet.attack==='peck'?20:9);
-      }
       if(action==='hurt'||action==='defeat'){scaleY=1+Math.max(0,pose.squash)*.46;}
     }else if(feet.has(role)){
       counter=.74;
-      const step=t*2+(side===1?.5:0)+(role==='hind'?.24:0)+slot*.046;
+      const pair=side===1?.5:0;
+      const step=t+pair+(role==='hind'?.46:0)+slot*.037;
       const circular=(step%1+1)%1;
       const up=Math.sin(Math.PI*clamp((circular-.54)/.46));
       if(action==='move'){
-        angle=motion*(up*20-5)*side;
-        dy=-up*(rig.pet.gait==='heavy'?.035:.083);
-        dx=up*.054*direction;
+        const travelArc=Math.cos(circular*Math.PI*2);
+        angle=motion*(up*23-4)*side;
+        dy=-up*(rig.pet.gait==='heavy'?.045:.097);
+        dx=-travelArc*(rig.pet.gait==='heavy'?.034:.057)*direction;
         if(rig.pet.gait==='glide'||rig.pet.gait==='float')angle=pose.opened*16*side;
       }else{
         const aerial=Math.max(0,pose.lift);
@@ -217,12 +194,10 @@
       return;
     }
     const {form}=rig;
-    const [original, ...images] = await Promise.all([
-      loadImage(form.asset+'/original.png'),
-      ...form.parts.map(p=>loadImage(form.asset+'/'+p.id+'.png')),
+    const [original] = await Promise.all([
+      loadImage(form.asset+'/original.png'),window.PetGallerySkin.prepare(rig,loadImage)
     ]);
     rig.original=original;
-    rig.images=images;
   }
 
   function ground(ctx,x,y,r,lift) {
@@ -262,11 +237,7 @@
     }
     const root=[iw*.5,form.inverted?0:ih*.91];
     const baseX=w/2-iw*k/2,baseY=h*.82-ih*k;
-    const fixed = form.parts.findIndex(part=>part.role==='anchor');
-    if(fixed>=0){
-      const {offset}=form.parts[fixed], image=rig.images[fixed];
-      ctx.drawImage(image,baseX+offset[0]*k,baseY+offset[1]*k,image.width*k,image.height*k);
-    }
+    const fixedMatrix=ctx.getTransform().translate(baseX,baseY).scale(k);
     ctx.save();
     ctx.translate(w/2+(pose.x*ih)*(form.inverted?.12:1)*k,baseY+(root[1]-pose.lift*ih)*k);
     ctx.scale(k,k);
@@ -276,23 +247,34 @@
     const headIndex=form.parts.findIndex(part=>part.role==='head');
     const head=headIndex>=0?form.parts[headIndex]:null;
     const headMove=head?movePart(head,headIndex,rig,action,t,pose):null;
+    const base=ctx.getTransform(),matrices=[];
+    let ankle=null;
     for(const [index,part] of form.parts.entries()){
-      if(part.role==='anchor')continue;
-      const child=head&&(['horn','beak'].includes(part.role)||
+      if(part.role==='anchor'){matrices.push(fixedMatrix);continue;}
+      const crest=head&&part.role==='crest'&&rig.pet.id==='P027-B'&&form.stage>=3;
+      const child=head&&(crest||['horn','beak'].includes(part.role)||
         (part.role==='crest'&&rig.pet.id==='P051-A'&&form.stage===4));
       const move=child?headMove:movePart(part,index,rig,action,t,pose);
-      const [px,py]=(child?head:part).pivot, image=rig.images[index];
-      ctx.save();
-      ctx.translate(px+move.dx*ih,py+move.dy*ih+pose.lift*ih*move.counter*.15);
-      ctx.rotate(radians(move.angle-pose.tilt*move.counter));
-      ctx.scale(move.scaleX,move.scaleY);
-      ctx.drawImage(image,part.offset[0]-px,part.offset[1]-py);
-      if(opts.joints&&part.role!=='body'){
-        ctx.lineWidth=2/k;
-        ctx.strokeStyle='#ffcb64';
-        ctx.beginPath();ctx.arc(0,0,3.1/k,0,tau);ctx.stroke();
+      const [px,py]=(child?head:part).pivot;
+      const matrix=base.translate(px+move.dx*ih,py+move.dy*ih+pose.lift*ih*move.counter*.15)
+        .rotate(move.angle-pose.tilt*move.counter).scale(move.scaleX,move.scaleY).translate(-px,-py);
+      if(crest){
+        const [cx,cy]=part.pivot,tip=movePart(part,index,rig,action,t,pose);
+        matrix.translateSelf(cx,cy).rotateSelf((tip.angle-move.angle)*.55).translateSelf(-cx,-cy);
       }
-      ctx.restore();
+      if(rig.pet.id==='P027-B'&&form.stage===5&&part.id==='part-2'&&action==='attack'&&pose.sweep>0){
+        const a=radians(-move.angle*.54);
+        ankle={index,x:iw*.377,y:ih*.936,cos:Math.cos(a),sin:Math.sin(a)};
+      }
+      matrices.push(matrix);
+    }
+    window.PetGallerySkin.render(ctx,rig,matrices,k,ankle);
+    if(opts.joints){
+      ctx.resetTransform();ctx.strokeStyle='#ffcb64';ctx.lineWidth=2;
+      for(let i=1;i<matrices.length;i++){
+        const [x,y]=form.parts[i].pivot,m=matrices[i];
+        ctx.beginPath();ctx.arc(m.a*x+m.c*y+m.e,m.b*x+m.d*y+m.f,3.1,0,tau);ctx.stroke();
+      }
     }
     ctx.restore();
   }
