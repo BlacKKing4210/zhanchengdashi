@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>塔塔 · 宠物动作对照</title><link rel="stylesheet" href="studio.css"></head>
+<body><main>
+<header><div><h1>宠物动作对照</h1><p>塔塔冒险队 <span> / </span> 界面宠物攻击动画</p></div>
+<nav aria-label="选择角色"><button id="bird" aria-pressed="true">芽鸟</button><button id="dog" aria-pressed="false">雷犬</button></nav></header>
+<section class="comparison" aria-label="同步动作对照">
+  <article><div class="caption"><div><p>原版参考</p><h2 id="sourceName">Bird</h2></div><span>0.51.1</span></div>
+    <div class="stage"><div id="refwrap" class="layer"><canvas id="original" aria-label="原包网格动作"></canvas></div><p id="refStatus" class="status"></p></div></article>
+  <article><div class="caption"><div><p>原创试作</p><h2 id="newName">翠翎</h2></div><label class="check"><input id="rig" type="checkbox">骨骼与网格</label></div>
+    <div class="stage"><div id="madewrap" class="layer"><canvas id="made" aria-label="原创顶点动画"></canvas><canvas id="guides" aria-hidden="true"></canvas></div><p id="artStatus" class="status" role="status"></p></div></article>
+</section>
+<section class="transport" aria-label="播放控制">
+  <div class="timelineTop"><h3 id="move">反翼挑击</h3><output id="counter"></output></div>
+  <input id="seek" type="range" min="0" max="26" value="0" aria-label="动作帧">
+  <div class="controls"><div class="buttons"><button id="prev" aria-label="上一帧" title="上一帧">‹</button><button id="play">暂停</button><button id="next" aria-label="下一帧" title="下一帧">›</button><select id="speed" aria-label="播放速度"><option value=".25">0.25×</option><option value=".5">0.5×</option><option value="1" selected>1×</option></select></div><span id="timing"></span></div>
+  <div class="beats" id="beats" aria-label="跳到关键姿势"></div>
+</section>
+<details id="parts"><summary>查看原创分件 <span id="partCount"></span></summary><div id="gallery"></div><p class="sourceLinks"><a id="editable">编辑姿势与网格</a><a id="rigFile" hidden>打开骨骼工程</a></p></details>
+<details id="method"><summary>查看制作方法与原版依据</summary><div class="method">
+<p>原版查看器以分件图集绘制三角网格。每帧从纹理读出顶点位置和透明度，决定部件的形状与显隐。当前解出的资料覆盖宠物界面，制作端的原始骨架与绑点尚待证实。</p>
+<ol><li><b>确定动作。</b> 逐帧找出支撑脚、轮廓变化最大的两三个姿势和恢复时间。</li><li><b>按动作出图。</b> 为近远肢、露出的接缝、翼形或嘴形绘制独立的完整部件。</li><li><b>定姿与变形。</b> 先安排重心和支撑脚，再给耳尖、尾部、翼尖加滞后与局部弯曲。切换「骨骼与网格」可查看试作。</li><li><b>烘焙与复验。</b> 将试作各帧的顶点位置与透明度写进纹理，用同一进度播放原版和试作，检查发力点、落地和首尾衔接。</li></ol>
+<p id="brief"></p>
+<p class="sourceLinks"><a href="../../../TataAdventurePC/reconstruction/html/art/pet-model/index.html">原版动作查看器</a><a href="https://github.com/zxzAndyMAC/Spine-SKILL/blob/main/skills/spine-animation/references/motion-and-rig.md">动作设计参考</a><a href="https://github.com/studioigor/ref2game/blob/main/codex/references/animation.md">分件绘制参考</a></p>
+</div></details>
+</main><script>window.TRIAL_BAKED={};</script><script src="mesh.js"></script><script src="vat.js"></script><script src="reference.js"></script><script src="bird/actor.js"></script><script src="dog/actor.js"></script><script src="bird/baked.js"></script><script src="dog/baked.js"></script><script src="studio.js"></script></body></html>
