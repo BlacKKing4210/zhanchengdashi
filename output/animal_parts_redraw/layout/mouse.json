@@ -126,19 +126,10 @@
         852,
         860
       ],
-      "rect": [
-        0.007,
-        0.476,
-        0.385,
-        0.213
-      ],
+      "rect": [0.039, 0.611, 0.351, 0.164],
       "bind": "arm",
-      "axis": [
-        0.341,
-        0.561,
-        0.071,
-        0.53
-      ]
+      "axis": [0.329, 0.68, 0.088, 0.708],
+      "revision_note": "Repaint the far forelimb as a compact three-toed mouse paw with a rounded shoulder, shallow wrist and blue-lavender underside. Lower the attachment to the shoulder below the cheek."
     },
     {
       "name": "body",
