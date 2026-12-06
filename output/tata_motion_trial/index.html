@@ -2,16 +2,16 @@
 <html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>塔塔 · 宠物动作对照</title><link rel="stylesheet" href="studio.css"></head>
 <body><main>
 <header><div><h1>宠物动作对照</h1><p>塔塔冒险队 <span> / </span> 界面宠物攻击动画</p></div>
-<nav aria-label="选择角色"><button id="bird" aria-pressed="true">芽鸟</button><button id="dog" aria-pressed="false">雷犬</button></nav></header>
+<nav aria-label="选择角色"><button id="dog" aria-pressed="true">火团犬</button><button id="bird" aria-pressed="false">水滴鸟</button></nav></header>
 <section class="comparison" aria-label="同步动作对照">
-  <article><div class="caption"><div><p>原版参考</p><h2 id="sourceName">Bird</h2></div><span>0.51.1</span></div>
+  <article><div class="caption"><div><p>原版参考</p><h2 id="sourceName">DogElectric</h2></div><span>0.51.1</span></div>
     <div class="stage"><div id="refwrap" class="layer"><canvas id="original" aria-label="原包网格动作"></canvas></div><p id="refStatus" class="status"></p></div></article>
-  <article><div class="caption"><div><p>原创试作</p><h2 id="newName">翠翎</h2></div><label class="check"><input id="rig" type="checkbox">骨骼与网格</label></div>
+  <article><div class="caption"><div><p>原创试作</p><h2 id="newName">火团犬</h2></div><label class="check"><input id="rig" type="checkbox">骨骼与网格</label></div>
     <div class="stage"><div id="madewrap" class="layer"><canvas id="made" aria-label="原创顶点动画"></canvas><canvas id="guides" aria-hidden="true"></canvas></div><p id="artStatus" class="status" role="status"></p></div></article>
 </section>
 <section class="transport" aria-label="播放控制">
-  <div class="timelineTop"><h3 id="move">反翼挑击</h3><output id="counter"></output></div>
-  <input id="seek" type="range" min="0" max="26" value="0" aria-label="动作帧">
+  <div class="timelineTop"><h3 id="move">蓄火吼</h3><output id="counter"></output></div>
+  <input id="seek" type="range" min="0" max="70" value="0" aria-label="动作帧">
   <div class="controls"><div class="buttons"><button id="prev" aria-label="上一帧" title="上一帧">‹</button><button id="play">暂停</button><button id="next" aria-label="下一帧" title="下一帧">›</button><select id="speed" aria-label="播放速度"><option value=".25">0.25×</option><option value=".5">0.5×</option><option value="1" selected>1×</option></select></div><span id="timing"></span></div>
   <div class="beats" id="beats" aria-label="跳到关键姿势"></div>
 </section>

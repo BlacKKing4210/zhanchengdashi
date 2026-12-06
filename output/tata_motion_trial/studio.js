@@ -4,7 +4,7 @@
   const actors=window.TRIAL_ACTORS, baked=window.TRIAL_BAKED;
   const info={
     bird:{source:'Bird',move:'反翼挑击'},
-    dog:{source:'DogElectric',move:'仰首雷吼'}
+    dog:{source:'DogElectric',move:'蓄火吼'}
   };
   const library='../../../TataAdventurePC/reconstruction/html/art/pet-model/';
   const prepared=new Map();
@@ -69,8 +69,8 @@
     el('editable').href=id+'/actor.js';
     el('rigFile').href=id+'/'+id+'.rigby';el('rigFile').download=id+'.rigby';el('rigFile').hidden=false;
     el('brief').textContent=id==='bird'
-      ?'芽鸟的出图约束：三分之四侧视、面朝右，青绿叶羽、金黄胸绒、珊瑚橙短喙。ImageGen 先画透明九宫格，分别放凝视与张喙躯干、双叶冠、折翼、展翼、远翼、承重爪、收拢爪和尾羽。每件画全连接面，两张躯干保持头身比例。'
-      :'雷犬的出图约束：三分之四侧视、面朝右，杏金色毛皮、深靛描边、薄荷绿闪电状毛簇。ImageGen 先画无耳头、躯干、尾、近耳和近侧前后腿。再以头图补画鼓颊和长啸两种表情，以近侧附件补画较暗的远耳和远侧两腿。每张保留透明背景和完整接头。';
+      ?'水滴鸟以圆身、短喙和一枚水滴冠定形。收翼时先看清水滴和脸；出翼时让桨形近翼伸出躯干，抬起的脚与承重脚分开。在 64 像素的静立高度复看一遍，再放大检查翼根。'
+      :'火团犬以圆身、短耳、豆脚和一团火焰尾定形。蓄力时看仰首和鼓颊，压身时看张嘴与撑地的前脚。在 64 像素的静立高度复看一遍，检查耳朵和尾焰之间的空隙。';
     el('gallery').replaceChildren(...actor.parts.map(part=>{
       const box=document.createElement('figure'),img=new Image(),caption=document.createElement('figcaption');
       img.src=part.src;img.alt=part.label;caption.textContent=part.label;box.append(img,caption);return box;
@@ -129,5 +129,5 @@
     if(event.key==='ArrowLeft'||event.key==='ArrowRight'){event.preventDefault();seek(frame+(event.key==='ArrowLeft'?-1:1));}
     if(event.code==='Space'){event.preventDefault();el('play').click();}
   });
-  select('bird');requestAnimationFrame(advance);
+  select('dog');requestAnimationFrame(advance);
 })();

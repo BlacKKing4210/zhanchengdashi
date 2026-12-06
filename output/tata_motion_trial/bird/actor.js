@@ -1,12 +1,12 @@
-/* 翠翎 · 反翼挑击
+/* 水滴鸟 · 反翼挑击
    Source pose sheet at 30 Hz. Joint coordinates are local to the load-bearing foot.
    Shape weights and joint values are intentionally editable, before VAT baking. */
 (() => {
   "use strict";
   const parts = Object.entries({
-    core: "躯干 · 凝视", shout: "躯干 · 鸣击", crest: "双叶冠",
+    core: "躯干 · 凝视", shout: "躯干 · 鸣击", crest: "水滴冠",
     wing: "近翼 · 折叠", blade: "近翼 · 展翅", back: "远翼",
-    foot: "承重爪", tuck: "收拢爪", tail: "三枚尾羽"
+    foot: "承重豆脚", tuck: "收拢豆脚", tail: "短尾"
   }).map(([id, label]) => ({id, label, src: "bird/" + id + ".png"}));
 
   const beats = [
@@ -22,8 +22,8 @@
     [4,    3, 2, 1.10,.86,-2,  6, -9, 11, -27, 0, 0.50,  20,  0,  0, 0],
     [6,    2, 0, 1.04,1.01,0,  5, -15,14, -45, 0, 0.56,   7,  6,  2, 0],
     [7,    1,-7, .94,1.13, 1,  3,  -5,13, -46, 0, 0.62, -14,  9,  9, 0],
-    [8,    0,-14,.93,1.23, 2, -2,   5, 4, -38, 0, 0.66, -44, 14, 19, 0],
-    [9,   -3,-15,.96,1.26, 4, -4,  13,-8, -28, 1, 0.73, -52, 16, 22, 1],
+    [8,    0,-16,.93,1.27, 2, -2,   5, 4, -38, 0, 0.66, -44, 14, 19, 0],
+    [9,   -3,-14,.96,1.25, 4, -4,  13,-8, -28, 1, 0.73, -52, 16, 22, 1],
     [10,  -5,-14,.99,1.27, 6, -5,  16,-17,-20,1, 0.83, -41, 11, 22, 1],
     [12,  -5,-12,1.03,1.25, 6,-5,  14,-20, -14,1, 0.98, -26,  1, 21, 1],
     [14,  -4,-10,1.04,1.24, 6,-4,   9,-11, -13,1, 1.00, -19, -6, 20, 1],
@@ -36,8 +36,8 @@
     [26,   0, 0, 1, 1, 0, 0,  0, -4, -3,   0, 0.46,  27,  0,  0, 0]
   ];
   const skeleton = {
-    hip:[0,0], chest:[0,-86], shoulder:[-19,-83], otherShoulder:[21,-79],
-    skull:[2,-128], leafRoot:[-19,-149], tailRoot:[-48,-43], heel:[9,-9]
+    hip:[0,0], chest:[0,-79], shoulder:[-35,-72], otherShoulder:[28,-72],
+    skull:[2,-128], dropRoot:[-12,-150], tailRoot:[-53,-44], heel:[9,-9]
   };
   const textures = {};
   const grids = new Map();
@@ -120,52 +120,52 @@
     // The orange planted toes stay on the stage through the extension;
     // use the other foot's tucked drawing when its toes are actually off the floor.
     at(ctx,baseX+dx*.5-25-lift*1.3,baseY-1-lift,0,()=>{
-      if(lift>4) limb(ctx,-lift*.13,0,4-lift*.95,1,1,"tuck",28,32,{x:.44,y:.91});
-      else limb(ctx,0,0,0,1,1,"foot",33,27,{x:.48,y:1});
+      if(lift>4) limb(ctx,-lift*.13,0,4-lift*.95,1,1,"tuck",26,22,{x:.44,y:.91});
+      else limb(ctx,0,0,0,1,1,"foot",32,19,{x:.48,y:1});
     });
     // Carry the belly a little longer through the last wing sweep. Grounded
     // toes retain their contact as the leg length compensates above them.
     const liftOut=Math.max(0,Math.min(1,(frame-16)/3,(24-frame)/3));
     const returnHeight=10.5*liftOut*liftOut*(3-2*liftOut);
     const heelOffset=Math.min(0,dy-returnHeight)*.62;
-    limb(ctx,baseX+9,baseY,0,1,1,"foot",39,28-heelOffset,{x:.38,y:1});
+    limb(ctx,baseX+9,baseY,0,1,1,"foot",40,21-heelOffset,{x:.38,y:1});
     at(ctx,baseX+dx,baseY+dy-returnHeight,-lean,()=>{
       ctx.scale(sx,sy);
       const j=skeleton;
       at(ctx,...j.tailRoot,tailAngle,()=>{
-        surface(ctx,"tail",71,48,[.94,.68],5,2,(u,v)=>[0,(1-u)*(1-u)*(-.45*tailAngle+2*v)],rig);
+        surface(ctx,"tail",48,28,[.94,.68],5,2,(u,v)=>[0,(1-u)*(1-u)*(-.45*tailAngle+2*v)],rig);
       });
-      limb(ctx,...j.otherShoulder,18+foldAngle*.5,1,1,"back",49,64,{x:.66,y:.2});
-      // The tiny plant lags the body, with the tip following a different arc from its base.
-      at(ctx,...j.leafRoot,crestAngle,()=>{
-        // Secondary upward whip travels from the roots to the leaf tips a moment
+      limb(ctx,...j.otherShoulder,18+foldAngle*.5,1,1,"back",45,40,{x:.66,y:.2});
+      // The waterdrop crest lags the body, with the tip following a different arc from its base.
+      at(ctx,...j.dropRoot,crestAngle,()=>{
+        // Secondary upward whip travels from the waterdrop base to its tip a moment
         // after the compression. It lengthens the silhouette without stretching the face.
         const rise=Math.max(0,1-Math.abs(frame-8)/4);
-        surface(ctx,"crest",58,52,[.45,.96],3,3,(u,v)=>[(1-v)*(1-v)*crestAngle*.31,
-          (1-v)*Math.abs(u-.45)*crestAngle*.12 - (1-v)*(1-v)*22*rise],rig);
+        surface(ctx,"crest",48,55,[.45,.96],3,3,(u,v)=>[(1-v)*(1-v)*crestAngle*.31,
+          (1-v)*Math.abs(u-.45)*crestAngle*.12 - (1-v)*(1-v)*14*rise],rig);
       });
       at(ctx,-2,-10,0,()=>{
-        surface(ctx,shout?"shout":"core",155,155,[.49,.99],5,5,(u,v)=>{
+        surface(ctx,shout?"shout":"core",166,155,[.49,.99],5,5,(u,v)=>{
           const weight=(1-v)*(1-v);
           return [curve*weight,Math.sin(Math.PI*u)*weight*-Math.abs(curve)*.32];
         },rig);
       });
       at(ctx,...j.shoulder,open?-bladeAngle:foldAngle,()=>{
         if(open) {
-          // Local U runs from wrist into the primary feathers. Mirroring at the
+          // Local U runs from wrist into the paddle tip. Mirroring at the
           // shoulder sends the strike screen-left while the beak keeps its facing.
           ctx.scale(-1,1);
-          surface(ctx,"blade",136*length,67*(.72+.28*length),[.10,.28],6,3,(u,v)=>{
+          surface(ctx,"blade",118*length,63*(.72+.28*length),[.10,.57],6,3,(u,v)=>{
             const radius=Math.max(0,(u-.10)/.90),k=radius*radius;
             return [k*(v-.5)*bend*.22,k*bend+(1-v)*k*3];
           },rig);
         } else {
-          surface(ctx,"wing",58,75,[.76,.18],3,4,(u,v)=>[v*v*foldAngle*.11,v*(1-u)*foldAngle*.08],rig);
+          surface(ctx,"wing",51,52,[.76,.18],3,4,(u,v)=>[v*v*foldAngle*.11,v*(1-u)*foldAngle*.08],rig);
         }
       });
       if(rig) {
         ctx.lineWidth=2;ctx.strokeStyle="#fc5564";ctx.fillStyle="#ffef95";
-        [[j.hip,j.chest,j.skull,j.leafRoot],[j.chest,j.shoulder],[j.chest,j.otherShoulder],[j.hip,j.tailRoot],[j.hip,j.heel]].forEach(chain=>{
+        [[j.hip,j.chest,j.skull,j.dropRoot],[j.chest,j.shoulder],[j.chest,j.otherShoulder],[j.hip,j.tailRoot],[j.hip,j.heel]].forEach(chain=>{
           ctx.beginPath();chain.forEach(([x,y],i)=>i?ctx.lineTo(x,y):ctx.moveTo(x,y));ctx.stroke();
         });
         Object.values(j).forEach(([x,y])=>{ctx.beginPath();ctx.arc(x,y,2.6,0,Math.PI*2);ctx.fill()});
@@ -174,5 +174,5 @@
     ctx.restore();
   }
   window.TRIAL_ACTORS=window.TRIAL_ACTORS||{};
-  window.TRIAL_ACTORS.bird={title:"翠翎",clip:"Attack",seconds:.9000000357627869,beats,parts,load,draw,skeleton,poses:keys};
+  window.TRIAL_ACTORS.bird={title:"水滴鸟",clip:"Attack",seconds:.9000000357627869,beats,parts,load,draw,skeleton,poses:keys};
 })();

@@ -1,9 +1,9 @@
-// 金穗 · 雷鸣。All angles are in degrees. Time is a fraction of the attack clip.
+// 火团犬。All angles are in degrees. Time is a fraction of the attack clip.
 (() => {
   'use strict';
   const labels = {
-    head:'常态脸', head_charge:'鼓颊脸', head_bark:'长啸脸', body:'躯干与领巾',
-    tail:'蓬尾', ear:'近耳', ear_far:'远耳', front:'近前腿',
+    head:'常态脸', head_charge:'闭眼蓄气', head_bark:'张口吠叫', body:'杏色圆身',
+    tail:'双瓣火尾', ear:'近侧炭耳', ear_far:'远侧炭耳', front:'近前腿',
     front_far:'远前腿', hind:'近后腿', hind_far:'远后腿',
   };
   const parts = Object.entries(labels).map(([id,label]) => ({id,label,src:'dog/'+id+'.png'}));
@@ -73,21 +73,21 @@
     }
     return {uv,tris};
   }
-  const grids={ torso:makeGrid(5,4), ear:makeGrid(3,3), tail:makeGrid(4,5), leg:makeGrid(3,4) };
+  const grids={ torso:makeGrid(5,4), ear:makeGrid(3,3), tail:makeGrid(4,5), leg:makeGrid(3,4), jaw:makeGrid(2,12) };
   function deform(ctx,img,grid,point) {
     const xy=[];
     for(let i=0;i<grid.uv.length;i+=2) xy.push(...point(grid.uv[i],grid.uv[i+1]));
     window.TrialMesh.paint(ctx,img,xy,grid.uv,grid.tris);
   }
   const feet = [
-    {id:'hind_far',x:-38,y:10,ground:272,width:31,offset:0,rootU:.42,press:-2},
-    {id:'front_far',x:39,y:10,ground:271,width:29,offset:8,rootU:.40,press:6},
-    {id:'hind',x:-49,y:13,ground:280,width:41,offset:0,rootU:.37,press:-4},
-    {id:'front',x:24,y:15,ground:280,width:34,offset:4,rootU:.39,press:7},
+    {id:'hind_far',x:-27,y:18,ground:273,width:25,offset:-1,rootU:.42,press:-2},
+    {id:'front_far',x:63,y:17,ground:273,width:25,offset:1,rootU:.40,press:4},
+    {id:'hind',x:-45,y:15,ground:280,width:30,offset:0,rootU:.37,press:-3},
+    {id:'front',x:24,y:16,ground:280,width:29,offset:4,rootU:.39,press:4},
   ];
   const skeleton={
-    hip:[0,0], neck:[35,-23], tailRoot:[-60,-6],
-    earNear:[-39,-48], earFar:[25,-50], legs:feet,
+    hip:[0,0], neck:[28,-43], tailRoot:[-76,-3],
+    earNear:[-51,-46], earFar:[15,-54], legs:feet,
   };
   function stroke(ctx,from,to) {
     ctx.beginPath();ctx.moveTo(...from);ctx.lineTo(...to);ctx.stroke();
@@ -102,7 +102,7 @@
     const [bodyX,bodyY,bodyAngle,width,depth]=sample(trunk,acted);
     const [chinX,chinY,chinAngle]=sample(head,acted), [tailRoot,tailTip]=sample(tail,t);
     const [nearEar,nearBend,farEar,farBend]=sample(ears,t);
-    // Short six-frame breath pulses have a planted silhouette. Fur tips catch
+    // Short six-frame breath pulses have a planted silhouette. Flame tips catch
     // up after the chest; only the attack sustain carries the repeated motion.
     const envelope=limit((frame-13)/3)*limit((60-frame)/3);
     const cycle=(frame-14)*Math.PI/3;
@@ -110,14 +110,14 @@
     const follow=Math.sin(cycle-.85)*envelope;
     const tipFollow=Math.sin(cycle-1.45)*envelope;
     const brace=limit((frame-10)/4)*limit((59-frame)/4);
-    const dx=bodyX*.43+breath*1.2, dy=bodyY*.22+breath*.85+2.25*brace;
+    const dx=bodyX*.43+breath*1.2, dy=bodyY*.22+breath*2.3+2.25*brace;
     const ang=bodyAngle*.27+breath*.45;
     const sx=1+(width-1)*.54+breath*.009, sy=1+(depth-1)*.13-breath*.005;
     const hx=chinX*.32+breath*.65, hy=chinY*.11+breath*.55+.75*brace, hr=chinAngle*.24+follow*1.0;
     const tr=tailRoot*.75+follow*12, tw=tailTip*.80+tipFollow*12;
     const en=nearEar*.55+follow*4, et=nearBend*.60+tipFollow*4.5;
     const ef=farEar*.18-follow*2, eft=farBend*.26-tipFollow*2.5;
-    const rot=radians(ang), ox=208+dx, oy=218+dy;
+    const rot=radians(ang), ox=216+dx, oy=217+dy;
     function toWorld(x,y) {
       return [ox+Math.cos(rot)*x*sx-Math.sin(rot)*y*sy,
               oy+Math.sin(rot)*x*sx+Math.cos(rot)*y*sy];
@@ -129,7 +129,7 @@
       // Far forepaw lifts briefly with the chin; the near hind paw remains planted.
       const raised=part.id==='front_far' ? sample([[0,0],[.067,1],[.115,7],[.15,6],[.21,0],[1,0]],t)[0] : 0;
       const groundY=part.ground-raised;
-      const toeX=208+part.x+part.offset+Math.max(0,load)*part.press;
+      const toeX=216+part.x+part.offset+Math.max(0,load)*part.press;
       const soft=Math.max(0,load)*(part.id.startsWith('hind')?-4:2);
       deform(ctx,art[part.id],grids.leg,(u,v)=>{
         const skin=v*v*(3-2*v);
@@ -156,7 +156,7 @@
     ctx.save();ctx.translate(...skeleton.tailRoot);ctx.rotate(radians(tr));
     deform(ctx,art.tail,grids.tail,(u,v)=>{
       const weight=Math.pow(1-v,1.55);
-      return [(u-.70)*73+tw*.82*weight,(v-.88)*87+tw*.30*weight*(1-u)];
+      return [(u-.70)*82+tw*.85*weight,(v-.88)*73+tw*.33*weight*(1-u)];
     });
     ctx.restore();ctx.restore();
     leg(feet[2]);leg(feet[3]);
@@ -164,21 +164,32 @@
     deform(ctx,art.body,grids.torso,(u,v)=>{
       // Mid-belly carries the breath between chest and anchored hip.
       const belly=Math.sin(u*Math.PI)*v*v;
-      return [-75+u*146+Math.sin(v*Math.PI)*load*(u-.38)*5,
-              -44+v*84+belly*load*2.8];
+      const up=(1-v)*(1-v);
+      return [-79+u*165+Math.sin(v*Math.PI)*load*(u-.38)*5+hx*up,
+              -111+v*151+belly*load*2.8+up*(hy+hr*.75+breath*2.2) ];
     });
     ctx.translate(skeleton.neck[0]+hx,skeleton.neck[1]+hy);ctx.rotate(radians(hr));
-    ear('ear_far',...skeleton.earFar,48,55,ef,eft,true);
+    ear('ear_far',...skeleton.earFar,34,42,ef,eft,true);
     const charge=(acted>=.067&&acted<.177)||(acted>=.785&&acted<.848);
     const bark=acted>=.177&&acted<.785;
     // Keep the same slot order through every pose so a VAT bake can encode swaps.
     const faceAlpha={head:!charge&&!bark,head_charge:charge,head_bark:bark};
+    // Slide the entire facial plane inward during the inhale. Pin both swaps to
+    // the same nose location; only vertices below the upper lip open the jaw.
+    const faceX=-38-8*limit((frame-2)/5)*limit((65-frame)/7);
     for(const id of ['head','head_charge','head_bark']) {
       ctx.save();ctx.globalAlpha*=Number(faceAlpha[id]);
-      window.TrialMesh.sprite(ctx,art[id],-64,-79,132,125+(id==='head_bark'?.9*follow:0));
+      if(id==='head_bark') {
+        const jaw=follow*20-3*envelope;
+        deform(ctx,art[id],grids.jaw,(u,v)=>[
+          faceX+102*u,-31+84*v+jaw*limit((v-.62)/.30)
+        ]);
+      } else {
+        window.TrialMesh.sprite(ctx,art[id],faceX,-31,102,84);
+      }
       ctx.restore();
     }
-    ear('ear',...skeleton.earNear,66,53,en,et,false);
+    ear('ear',...skeleton.earNear,45,47,en,et,false);
     ctx.restore();
     if(opts.rig) {
       ctx.save();ctx.strokeStyle='#064760';ctx.fillStyle='#8ef8e2';ctx.lineWidth=2.5;
@@ -200,7 +211,7 @@
     }
     ctx.restore();
   }
-  const actor={title:'金穗雷犬',clip:'Attack',seconds:2.366666793823242,skeleton,
+  const actor={title:'火团犬',clip:'Attack',seconds:2.366666793823242,skeleton,
     poses:{trunk,head,tail,ears},
     beats:[{t:0,label:'立定'},{t:.115,label:'仰首吸气'},{t:.215,label:'压身开嗓'},
            {t:.615,label:'蓄足再吼'},{t:.875,label:'收声回弹'}],parts,draw,
