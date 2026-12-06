@@ -11,8 +11,8 @@
   ];
   const parts=specs.map(([id,label])=>({id,label,src:'gecko/'+id+'.png'}));
   const images={};let loading;
-  function load(){return loading ||= Promise.all(parts.map(async({id,src})=>{
-    const im=new Image();im.src=src;await im.decode();images[id]=im;
+  function load(base=''){return loading ||= Promise.all(parts.map(async({id,src})=>{
+    const im=new Image();im.src=base+src;await im.decode();images[id]=im;
   })).catch(e=>{loading=null;throw e});}
   const clamp=x=>Math.min(1,Math.max(0,x)),rad=x=>x*Math.PI/180;
   // Frame, hip x/y, chest pitch, head pitch, gaze x/y, tail root/mid/wrist/tip

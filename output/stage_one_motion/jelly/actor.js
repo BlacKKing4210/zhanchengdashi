@@ -101,9 +101,9 @@
       beats:d.beats.map(([frame,label])=>({t:frame/d.last,label}))};
   }
   const images={};let loading;
-  function load(){
+  function load(base=""){
     if(!loading)loading=Promise.all(parts.map(({id,src})=>new Promise((resolve,reject)=>{
-      const img=new Image();img.onload=()=>{images[id]=img;resolve()};img.onerror=()=>reject(Error("图件加载失败 "+src));img.src=src;
+      const img=new Image();img.onload=()=>{images[id]=img;resolve()};img.onerror=()=>reject(Error("图件加载失败 "+src));img.src=base+src;
     }))).catch(e=>{loading=null;throw e});
     return loading;
   }

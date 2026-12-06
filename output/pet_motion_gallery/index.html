@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>属性宠物 · 五阶动作对照</title>
+  <link rel="stylesheet" href="gallery.css">
+</head>
+<body>
+  <header class="masthead">
+    <div>
+      <p class="eyebrow">属性宠物图册</p>
+      <h1>五阶动作对照</h1>
+      <p class="intro">10 只宠物 · 50 个形态。切换动作后从同一拍开始。</p>
+    </div>
+    <nav id="pets" aria-label="跳转到属性"></nav>
+  </header>
+
+  <div class="controls">
+    <nav id="actions" aria-label="动作"></nav>
+    <div class="timeline">
+      <div class="playback">
+        <button type="button" id="play" aria-label="暂停" disabled>暂停</button>
+        <button type="button" id="restart" disabled>从头播放</button>
+        <select id="speed" aria-label="播放速度">
+          <option value="1">1×</option><option value=".5">0.5×</option><option value=".25">0.25×</option>
+        </select>
+      </div>
+      <label class="scrub"><input id="seek" type="range" min="0" max="1000" value="0" aria-label="全体动作进度"><output id="count">0%</output></label>
+      <div class="options"><label><input type="checkbox" id="loop"> 循环</label><label><input type="checkbox" id="uniform"> 同尺寸</label><label><input type="checkbox" id="compact"> 全览</label></div>
+    </div>
+  </div>
+  <main>
+    <p id="status" role="status">正在载入原画与动画…</p>
+    <div class="board" aria-label="五阶动作网格">
+      <div class="stage-headings" aria-hidden="true"><span>宠物</span><b>第 1 阶</b><b>第 2 阶</b><b>第 3 阶</b><b>第 4 阶</b><b>第 5 阶</b></div>
+      <div id="matrix"></div>
+    </div>
+    <p class="footnote">点任一形态可放大，对照原画或查看关节与拆件。</p>
+  </main>
+  <dialog id="detail">
+    <div class="detail-head"><h2 id="detail-title"></h2><button type="button" id="close" aria-label="关闭">关闭</button></div>
+    <div class="detail-views">
+      <figure><canvas id="reference" width="420" height="300"></canvas><figcaption>图册原画</figcaption></figure>
+      <figure><canvas id="enlarged" width="420" height="300"></canvas><figcaption id="detail-action"></figcaption></figure>
+    </div>
+    <div class="detail-controls">
+      <label><input type="checkbox" id="joints"> 显示关节</label>
+      <button type="button" id="detail-play">暂停</button>
+      <button type="button" id="detail-replay">从头播放</button>
+    </div>
+    <details><summary>查看拆件</summary><div id="parts"></div></details>
+  </dialog>
+  <script src="../stage_one_motion/gecko/actor.js"></script>
+  <script src="../stage_one_motion/jelly/actor.js"></script>
+  <script src="roster.js"></script>
+  <script src="motion.js"></script>
+  <script src="gallery.js"></script>
+</body>
+</html>
