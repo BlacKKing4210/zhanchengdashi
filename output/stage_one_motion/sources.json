@@ -1,0 +1,21 @@
+{
+  "album": "../../../tatalike/design/pet-selection/formal-pets.html",
+  "registry": "../../../tatalike/evidence/pet-selection/formal/roster.json",
+  "manual": "https://wuyashuwu.feishu.cn/wiki/wikcnmMSDmGIJ5FzoLujHg05Uxg",
+  "subjects": [
+    {
+      "id": "P003-A", "name": "卷尾火守", "form": 1, "formName": "热尾点",
+      "atlas": "../../../tatalike/design/pet-selection/art-formal/P003-A-five-stages.png",
+      "sha256": "fd0313cf82f6ab57e461ca94df409bd2b2eef7f9f4941509344717f673ee4946",
+      "atlasCropXYXY": [135, 432, 376, 581],
+      "original": "gecko/original.png", "editable": "gecko/gecko.rigby"
+    },
+    {
+      "id": "P008-C", "name": "弹伞蹦母", "form": 1, "formName": "小蹦母",
+      "atlas": "../../../tatalike/design/pet-selection/art-disney-age/element-aura/P008-C-five-stages.png",
+      "sha256": "a6f0a7973eb5cc40850ba3102dc0040dc019f88f6b1056e6f2e7301c1802a8a6",
+      "atlasCropXYXY": [51, 430, 218, 595],
+      "original": "jelly/original.png", "editable": "jelly/jelly.rigby"
+    }
+  ]
+}
